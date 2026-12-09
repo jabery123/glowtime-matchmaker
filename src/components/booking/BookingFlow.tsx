@@ -36,6 +36,7 @@ const planKey = (p: Suggestion) => `${p.day}|${p.items.map((i) => `${i.serviceId
 
 export function BookingFlow({ catalog }: { catalog: Catalog }) {
   const slug = catalog.salon.slug;
+  const showDurations = catalog.salon.showDurations;
   // serviceId -> chosen specialist (null = no preference)
   const [chosen, setChosen] = useState<Record<string, string | null>>({});
   const [day, setDay] = useState<string | null>(null);
@@ -124,7 +125,12 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
         <p className="mt-4 font-bold">
           {jalaliLong(done.plan.day)}، ساعت {clock(done.plan.start)}
         </p>
-        <PlanItems plan={done.plan} serviceName={serviceName} specialistName={specialistName} />
+        <PlanItems
+          plan={done.plan}
+          serviceName={serviceName}
+          specialistName={specialistName}
+          showTimes={showDurations}
+        />
         <p className="mt-4 font-bold">جمع: {toman(done.plan.total)}</p>
         <Button
           className="mt-6 rounded-full"
@@ -210,7 +216,8 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                                 >
                                   {specialistName.get(offer.specialistId)}
                                   <span className="ms-2 text-xs opacity-80">
-                                    {minutesText(offer.duration)}، {toman(offer.price)}
+                                    {offer.duration !== null && `${minutesText(offer.duration)}، `}
+                                    {toman(offer.price)}
                                   </span>
                                 </button>
                               ))}
@@ -300,16 +307,23 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                   <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
                     <div className="min-w-0">
                       <p className="text-2xl font-extrabold">
-                        {clock(plan.start)} تا {clock(plan.end)}
+                        {showDurations ? `${clock(plan.start)} تا ${clock(plan.end)}` : `ساعت ${clock(plan.start)}`}
                       </p>
                       <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                         <Clock className="size-4 shrink-0" />
-                        حضور {minutesText(plan.end - plan.start)}
+                        {showDurations
+                          ? `حضور ${minutesText(plan.end - plan.start)}`
+                          : `پایان حدود ساعت ${clock(plan.end)}`}
                       </p>
                     </div>
                     <p className="shrink-0 font-bold">{toman(plan.total)}</p>
                   </div>
-                  <PlanItems plan={plan} serviceName={serviceName} specialistName={specialistName} />
+                  <PlanItems
+                    plan={plan}
+                    serviceName={serviceName}
+                    specialistName={specialistName}
+                    showTimes={showDurations}
+                  />
                   {isSelected ? (
                     <form onSubmit={submit} className="mt-4 space-y-3 border-t pt-4" noValidate>
                       <div className="space-y-1">
@@ -375,10 +389,13 @@ function PlanItems({
   plan,
   serviceName,
   specialistName,
+  showTimes,
 }: {
   plan: Suggestion;
   serviceName: Map<string, string>;
   specialistName: Map<string, string>;
+  /** False when the salon keeps service durations private. */
+  showTimes: boolean;
 }) {
   const parallel = plan.items.some((a, i) => plan.items.some((b, j) => i < j && a.start < b.end && b.start < a.end));
   return (
@@ -390,10 +407,15 @@ function PlanItems({
       )}
       <ul className="space-y-1.5 rounded-xl bg-muted p-3 text-sm">
         {plan.items.map((item) => (
-          <li key={`${item.serviceId}-${item.start}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-            <span className="font-bold tabular-nums">
-              {clock(item.start)} تا {clock(item.end)}
-            </span>
+          <li
+            key={`${item.serviceId}-${item.start}`}
+            className={cn("grid gap-3", showTimes && "grid-cols-[auto_minmax(0,1fr)]")}
+          >
+            {showTimes && (
+              <span className="font-bold tabular-nums">
+                {clock(item.start)} تا {clock(item.end)}
+              </span>
+            )}
             <span className="min-w-0 truncate">
               {serviceName.get(item.serviceId)}
               <span className="text-muted-foreground">، {specialistName.get(item.specialistId)}</span>

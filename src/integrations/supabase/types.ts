@@ -175,7 +175,9 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
+          parallel_enabled: boolean
           phone: string
+          show_durations: boolean
           slot_step_min: number
           slug: string
           tagline: string
@@ -188,7 +190,9 @@ export type Database = {
           id?: string
           is_active?: boolean
           name: string
+          parallel_enabled?: boolean
           phone?: string
+          show_durations?: boolean
           slot_step_min?: number
           slug: string
           tagline?: string
@@ -200,7 +204,9 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
+          parallel_enabled?: boolean
           phone?: string
+          show_durations?: boolean
           slot_step_min?: number
           slug?: string
           tagline?: string
@@ -314,6 +320,7 @@ export type Database = {
       }
       specialists: {
         Row: {
+          allows_parallel: boolean
           id: string
           is_active: boolean
           name: string
@@ -322,6 +329,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          allows_parallel?: boolean
           id?: string
           is_active?: boolean
           name: string
@@ -329,6 +337,7 @@ export type Database = {
           title?: string
         }
         Update: {
+          allows_parallel?: boolean
           id?: string
           is_active?: boolean
           name?: string

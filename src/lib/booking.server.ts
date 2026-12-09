@@ -61,7 +61,7 @@ export async function loadCatalog(slug: string) {
   const db = publicClient();
   const { data: salon, error } = await db
     .from("salons")
-    .select("id, name, slug, tagline, phone, address, city, slot_step_min")
+    .select("id, name, slug, tagline, phone, address, city, slot_step_min, parallel_enabled, show_durations")
     .eq("slug", slug)
     .maybeSingle();
   if (error) {
@@ -72,7 +72,7 @@ export async function loadCatalog(slug: string) {
   const [lines, services, specialists, offers, hours] = await Promise.all([
     db.from("lines").select("id, name").eq("salon_id", salon.id).order("sort"),
     db.from("services").select("id, line_id, name, zone, allows_parallel").eq("salon_id", salon.id).order("sort"),
-    db.from("specialists").select("id, name, title").eq("salon_id", salon.id).order("name"),
+    db.from("specialists").select("id, name, title, allows_parallel").eq("salon_id", salon.id).order("name"),
     db
       .from("specialist_services")
       .select("specialist_id, service_id, duration_min, cleanup_min, price")
@@ -89,6 +89,8 @@ export async function loadCatalog(slug: string) {
       address: salon.address,
       city: salon.city,
       step: salon.slot_step_min,
+      parallelEnabled: salon.parallel_enabled,
+      showDurations: salon.show_durations,
     },
     lines: check(lines),
     services: check(services).map((s) => ({
@@ -98,7 +100,12 @@ export async function loadCatalog(slug: string) {
       zone: s.zone,
       parallel: s.allows_parallel,
     })),
-    specialists: check(specialists),
+    specialists: check(specialists).map((s) => ({
+      id: s.id,
+      name: s.name,
+      title: s.title,
+      parallel: s.allows_parallel,
+    })),
     offers: check(offers).map((o) => ({
       specialistId: o.specialist_id,
       serviceId: o.service_id,
@@ -127,6 +134,8 @@ async function engineData(catalog: Catalog, from: string, to: string): Promise<E
     offers: catalog.offers,
     windows: catalog.windows,
     step: catalog.salon.step,
+    parallelEnabled: catalog.salon.parallelEnabled,
+    soloSpecialists: catalog.specialists.filter((s) => !s.parallel).map((s) => s.id),
     busy: busy.map((b) => ({ specialistId: b.specialist_id, day: b.day, start: b.start_min, end: b.end_min })),
   };
 }

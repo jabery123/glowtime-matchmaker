@@ -8,6 +8,13 @@
       "when": 1796819141441,
       "tag": "0000_core_booking_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796820589374,
+      "tag": "0001_salon_parallel_and_duration_settings",
+      "breakpoints": true
     }
   ]
 }

@@ -13,8 +13,18 @@ export const getCatalog = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const catalog = await loadCatalog(data.slug);
     if (!catalog) return null;
-    const { windows: _windows, ...publicCatalog } = catalog;
-    return publicCatalog;
+    const { windows: _windows, offers, ...publicCatalog } = catalog;
+    // A salon may keep service durations to itself: then they never leave the server.
+    const show = catalog.salon.showDurations;
+    return {
+      ...publicCatalog,
+      offers: offers.map((o) => ({
+        specialistId: o.specialistId,
+        serviceId: o.serviceId,
+        price: o.price,
+        duration: show ? o.duration : null,
+      })),
+    };
   });
 
 export const findSuggestions = createServerFn({ method: "POST" })

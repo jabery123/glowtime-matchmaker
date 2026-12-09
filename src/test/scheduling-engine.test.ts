@@ -25,6 +25,8 @@ const base: EngineData = {
     end: 1080,
   })),
   busy: [],
+  parallelEnabled: true,
+  soloSpecialists: [],
 };
 const any = (serviceId: string) => ({ serviceId, specialistId: null });
 const overlap = (a: { start: number; end: number }, b: { start: number; end: number }) =>
@@ -90,6 +92,43 @@ describe("smart booking", () => {
     expect(findPlans(base, [any("cut")], { days: ["2026-12-11"] })).toEqual([]);
     const plans = findPlans(base, [any("cut")], { days: [DAY], notBefore: { day: DAY, minute: 700 } });
     expect(Math.min(...plans.map((p) => p.start))).toBe(705);
+  });
+});
+
+describe("salon choices for simultaneous services", () => {
+  const noOverlap = (data: EngineData) => {
+    const plans = findPlans(data, [any("cut"), any("nails")], { days: [DAY] });
+    expect(plans.length).toBeGreaterThan(0);
+    for (const plan of plans) {
+      const [a, b] = plan.items;
+      expect(a && b && overlap(a, b)).toBe(false);
+    }
+  };
+
+  it("books everything one after another when the salon turns simultaneous services off", () => {
+    noOverlap({ ...base, parallelEnabled: false });
+  });
+
+  it("never pairs a specialist the salon left out, as either of the two", () => {
+    noOverlap({ ...base, soloSpecialists: ["nailA"] });
+    const hairOut = { ...base, soloSpecialists: ["hairA", "hairB"] };
+    noOverlap(hairOut);
+    expect(
+      validatePlan(hairOut, DAY, [
+        { serviceId: "cut", specialistId: "hairB", start: 600 },
+        { serviceId: "nails", specialistId: "nailA", start: 600 },
+      ]),
+    ).toEqual({ ok: false, error: "customer" });
+  });
+
+  it("still pairs the specialists who take part when a colleague is left out", () => {
+    const data = { ...base, soloSpecialists: ["hairA"] };
+    const best = suggest(findPlans(data, [any("cut"), any("nails")], { days: [DAY] })).find((p) =>
+      p.tags.includes("shortest"),
+    );
+    const [a, b] = best?.items ?? [];
+    expect(a && b && overlap(a, b)).toBe(true);
+    expect(best?.items.some((i) => i.specialistId === "hairA")).toBe(false);
   });
 });
 

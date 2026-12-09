@@ -54,6 +54,10 @@ export interface EngineData {
   windows: WorkWindow[];
   busy: Busy[];
   step: number;
+  /** Salon-wide switch: when false every service of a customer runs one after another. */
+  parallelEnabled: boolean;
+  /** Specialists who never work on a customer at the same time as a colleague. */
+  soloSpecialists: string[];
 }
 export interface SearchOptions {
   days: string[];
@@ -128,6 +132,8 @@ interface DayContext {
   windowsBySpecialist: Map<string, WorkWindow[]>;
   busyBySpecialist: Map<string, Busy[]>;
   step: number;
+  parallelEnabled: boolean;
+  solo: Set<string>;
 }
 
 function dayContext(data: EngineData, day: string): DayContext {
@@ -148,6 +154,8 @@ function dayContext(data: EngineData, day: string): DayContext {
     windowsBySpecialist,
     busyBySpecialist,
     step: data.step,
+    parallelEnabled: data.parallelEnabled,
+    solo: new Set(data.soloSpecialists),
   };
 }
 
@@ -172,7 +180,13 @@ function slotProblem(
     }
     if (overlaps(start, end, p.start, p.end)) {
       const other = ctx.serviceById.get(p.serviceId);
-      if (!other || !canOverlap(service, other)) return "customer";
+      const allowed =
+        ctx.parallelEnabled &&
+        other !== undefined &&
+        canOverlap(service, other) &&
+        !ctx.solo.has(offer.specialistId) &&
+        !ctx.solo.has(p.specialistId);
+      if (!allowed) return "customer";
     }
   }
   return null;
