@@ -1,0 +1,38 @@
+const number = new Intl.NumberFormat("fa-IR");
+const twoDigits = new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2, useGrouping: false });
+const longDay = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+const weekdayName = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { weekday: "short", timeZone: "UTC" });
+const dayOfMonth = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric", timeZone: "UTC" });
+const monthName = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { month: "short", timeZone: "UTC" });
+
+const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
+
+export const faNumber = (n: number) => number.format(n);
+export const toman = (n: number) => `${number.format(n)} تومان`;
+export const clock = (minute: number) =>
+  `${twoDigits.format(Math.floor(minute / 60))}:${twoDigits.format(minute % 60)}`;
+export const minutesText = (m: number) => {
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  if (h === 0) return `${faNumber(rest)} دقیقه`;
+  return rest === 0 ? `${faNumber(h)} ساعت` : `${faNumber(h)} ساعت و ${faNumber(rest)} دقیقه`;
+};
+export const jalaliLong = (day: string) => longDay.format(asDate(day));
+export const jalaliParts = (day: string) => ({
+  weekday: weekdayName.format(asDate(day)),
+  day: dayOfMonth.format(asDate(day)),
+  month: monthName.format(asDate(day)),
+});
+
+/** Turns Persian or Arabic digits into Latin ones and strips separators. */
+export const normalizePhone = (raw: string) =>
+  raw
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\s-]/g, "")
+    .replace(/^\+98/, "0");

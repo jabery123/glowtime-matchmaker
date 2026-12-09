@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All scheduling decisions live in the pure module `src/lib/scheduling/engine.ts` (no I/O); server code only loads data and calls it. Why: one tested source of truth for availability, suggestions and booking re-validation.
+- Times are stored as a salon-local `day` (date) plus minutes from midnight, never timestamps. Why: salons run on local wall-clock time and this avoids timezone conversion bugs.
+- Bookings are written only through the `create_booking` database function, called by the server after `validatePlan`; the exclusion constraint on `booking_items` is the final guard against double-booking a specialist. Why: atomic insert and no client-side writes to booking tables.
+- Customer-facing reads of other people's bookings go through `get_busy_intervals` (intervals only). Why: booking rows hold names and phone numbers.
+- UI text is Persian, RTL, Jalali dates via `src/lib/format.ts`; engine tests live in `src/test/`.

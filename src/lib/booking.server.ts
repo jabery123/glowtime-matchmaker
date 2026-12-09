@@ -1,0 +1,205 @@
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import {
+  findPlans,
+  suggest,
+  validatePlan,
+  type EngineData,
+  type SearchOptions,
+  type Suggestion,
+  type Wanted,
+} from "./scheduling/engine";
+
+const TEHRAN_OFFSET_MIN = 210; // Iran has had no daylight saving since 2022.
+const BOOKING_HORIZON_DAYS = 14;
+const LEAD_TIME_MIN = 30;
+
+function publicClient() {
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+  return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const h = new Headers(init?.headers);
+        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+        h.set("apikey", key);
+        return fetch(input, { ...init, headers: h });
+      },
+    },
+  });
+}
+
+function salonNow() {
+  const local = new Date(Date.now() + TEHRAN_OFFSET_MIN * 60_000);
+  return { day: local.toISOString().slice(0, 10), minute: local.getUTCHours() * 60 + local.getUTCMinutes() };
+}
+
+function bookableDays(): string[] {
+  const start = new Date(`${salonNow().day}T00:00:00Z`).getTime();
+  return Array.from({ length: BOOKING_HORIZON_DAYS }, (_, i) =>
+    new Date(start + i * 86_400_000).toISOString().slice(0, 10),
+  );
+}
+
+function check<T>(result: { data: T | null; error: { message: string } | null }): T {
+  if (result.error || result.data === null) {
+    console.error(result.error);
+    throw new Error("Could not load salon data");
+  }
+  return result.data;
+}
+
+export async function listSalons() {
+  const rows = check(
+    await publicClient().from("salons").select("name, slug, tagline, city, address").order("name"),
+  );
+  return rows;
+}
+
+export async function loadCatalog(slug: string) {
+  const db = publicClient();
+  const { data: salon, error } = await db
+    .from("salons")
+    .select("id, name, slug, tagline, phone, address, city, slot_step_min")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) {
+    console.error(error);
+    throw new Error("Could not load salon data");
+  }
+  if (!salon) return null;
+  const [lines, services, specialists, offers, hours] = await Promise.all([
+    db.from("lines").select("id, name").eq("salon_id", salon.id).order("sort"),
+    db.from("services").select("id, line_id, name, zone, allows_parallel").eq("salon_id", salon.id).order("sort"),
+    db.from("specialists").select("id, name, title").eq("salon_id", salon.id).order("name"),
+    db
+      .from("specialist_services")
+      .select("specialist_id, service_id, duration_min, cleanup_min, price")
+      .eq("salon_id", salon.id),
+    db.from("work_hours").select("specialist_id, weekday, start_min, end_min").eq("salon_id", salon.id),
+  ]);
+  return {
+    salon: {
+      id: salon.id,
+      name: salon.name,
+      slug: salon.slug,
+      tagline: salon.tagline,
+      phone: salon.phone,
+      address: salon.address,
+      city: salon.city,
+      step: salon.slot_step_min,
+    },
+    lines: check(lines),
+    services: check(services).map((s) => ({
+      id: s.id,
+      lineId: s.line_id,
+      name: s.name,
+      zone: s.zone,
+      parallel: s.allows_parallel,
+    })),
+    specialists: check(specialists),
+    offers: check(offers).map((o) => ({
+      specialistId: o.specialist_id,
+      serviceId: o.service_id,
+      duration: o.duration_min,
+      cleanup: o.cleanup_min,
+      price: o.price,
+    })),
+    windows: check(hours).map((h) => ({
+      specialistId: h.specialist_id,
+      weekday: h.weekday,
+      start: h.start_min,
+      end: h.end_min,
+    })),
+    days: bookableDays(),
+  };
+}
+
+type Catalog = NonNullable<Awaited<ReturnType<typeof loadCatalog>>>;
+
+async function engineData(catalog: Catalog, from: string, to: string): Promise<EngineData> {
+  const busy = check(
+    await publicClient().rpc("get_busy_intervals", { p_salon: catalog.salon.id, p_from: from, p_to: to }),
+  );
+  return {
+    services: catalog.services,
+    offers: catalog.offers,
+    windows: catalog.windows,
+    step: catalog.salon.step,
+    busy: busy.map((b) => ({ specialistId: b.specialist_id, day: b.day, start: b.start_min, end: b.end_min })),
+  };
+}
+
+const PERIODS = {
+  any: {},
+  morning: { startBefore: 12 * 60 },
+  afternoon: { startFrom: 12 * 60, startBefore: 16 * 60 },
+  evening: { startFrom: 16 * 60 },
+} satisfies Record<string, Pick<SearchOptions, "startFrom" | "startBefore">>;
+export type Period = keyof typeof PERIODS;
+
+export async function searchSuggestions(input: {
+  slug: string;
+  wanted: Wanted[];
+  day: string | null;
+  period: Period;
+}): Promise<Suggestion[]> {
+  const catalog = await loadCatalog(input.slug);
+  if (!catalog) return [];
+  const days = input.day ? catalog.days.filter((d) => d === input.day) : catalog.days;
+  const first = days[0];
+  const last = days[days.length - 1];
+  if (!first || !last) return [];
+  const now = salonNow();
+  const data = await engineData(catalog, first, last);
+  const plans = findPlans(data, input.wanted, {
+    days,
+    notBefore: { day: now.day, minute: now.minute + LEAD_TIME_MIN },
+    ...PERIODS[input.period],
+  });
+  return suggest(plans);
+}
+
+export type BookingResult =
+  | { ok: true; code: string }
+  | { ok: false; reason: "taken" | "invalid" | "failed" };
+
+export async function placeBooking(input: {
+  slug: string;
+  day: string;
+  items: { serviceId: string; specialistId: string; start: number }[];
+  name: string;
+  phone: string;
+}): Promise<BookingResult> {
+  const catalog = await loadCatalog(input.slug);
+  if (!catalog || !catalog.days.includes(input.day)) return { ok: false, reason: "invalid" };
+  const now = salonNow();
+  const data = await engineData(catalog, input.day, input.day);
+  const checked = validatePlan(data, input.day, input.items, now);
+  if (!checked.ok) {
+    return { ok: false, reason: checked.error === "specialist" ? "taken" : "invalid" };
+  }
+  // Privileged insert: the plan was fully re-validated above, and the database
+  // itself refuses a second booking for the same specialist and time.
+  const { data: code, error } = await supabaseAdmin.rpc("create_booking", {
+    p_salon: catalog.salon.id,
+    p_day: input.day,
+    p_name: input.name,
+    p_phone: input.phone,
+    p_items: checked.plan.items.map((i) => ({
+      service_id: i.serviceId,
+      specialist_id: i.specialistId,
+      start_min: i.start,
+      end_min: i.end,
+      busy_end_min: i.busyEnd,
+      price: i.price,
+    })),
+  });
+  if (error || !code) {
+    if (error?.code === "23P01") return { ok: false, reason: "taken" };
+    console.error(error);
+    return { ok: false, reason: "failed" };
+  }
+  return { ok: true, code };
+}
