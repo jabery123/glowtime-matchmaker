@@ -167,6 +167,39 @@ export type Database = {
           },
         ]
       }
+      salon_members: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          role: string
+          salon_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          role?: string
+          salon_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          role?: string
+          salon_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salon_members_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       salons: {
         Row: {
           address: string
@@ -467,6 +500,7 @@ export type Database = {
           start_min: number
         }[]
       }
+      is_salon_manager: { Args: { _salon: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

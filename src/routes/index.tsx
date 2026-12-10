@@ -36,7 +36,12 @@ function Index() {
   const { data: salons } = useSuspenseQuery(salonsQuery);
   return (
     <main className="mx-auto min-h-screen max-w-3xl px-5 py-10 sm:py-16">
-      <p className="text-sm font-bold tracking-wide text-primary">SalonOS</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-bold tracking-wide text-primary">SalonOS</p>
+        <Link to="/panel" className="rounded-full border px-4 py-1.5 text-sm font-bold">
+          پنل مدیران سالن
+        </Link>
+      </div>
       <h1 className="mt-3 text-3xl leading-snug font-extrabold text-balance sm:text-5xl sm:leading-tight">
         همه خدمات زیبایی شما، در یک مراجعه و بهترین زمان
       </h1>
