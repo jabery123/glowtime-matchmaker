@@ -4,6 +4,10 @@
 
 فقط از محدودیت هایت اطلاع ندارم. در روز چقدر میتوانم برایت فایل آپلود کنم؟ تو در روز چقدر میتوانی فایل آماده تحویل دهی یا با چه دقت و قدرتی میتوانی ایده ها را به عمل تبدیل کنی
 
+## Project guide
+
+Start here: [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md) (what the product is, technology, folders, database, scheduling algorithm, coding standards), then [AGENTS.md](AGENTS.md) (binding rules) and [roadmap.md](roadmap.md) (open tasks).
+
 This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://glowtime-matchmaker.lovable.app

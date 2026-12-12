@@ -1,0 +1,161 @@
+# SalonOS (Glowtime Matchmaker) — Project Guide
+
+> راهنمای کامل پروژه برای هر توسعه‌دهنده یا مدل هوش مصنوعی که کار را ادامه می‌دهد.
+> پیش از هر تغییر، این فایل، `AGENTS.md` و `roadmap.md` را بخوانید.
+
+Read this file, `AGENTS.md` (binding rules) and `roadmap.md` (open tasks) before changing anything.
+Keep all three current: when a feature, table or rule changes, update this guide in the same change.
+
+## 1. What the product is
+
+A smart appointment platform for beauty salons in Iran.
+
+- Many salons, each with lines (hair, nails, ...), services and specialists.
+- Each specialist sets their own duration, cleanup time and price for each service.
+- A customer picks one or more services, optionally a specialist for each, and gets a short list
+  of the best visits ("smart booking"): soonest, cheapest, shortest, plus other days and times.
+- Some services of one customer may run at the same time with two specialists
+  (e.g. nail repair during a haircut). Each salon decides whether and where this is allowed.
+- Owner: Atila Jabery (non-technical, Persian speaker). The UI is Persian, right-to-left,
+  Jalali (Shamsi) dates, prices in Toman.
+- Deferred until just before market launch, on purpose: SMS and online payment.
+- Origin: the owner's Python prototype "SalonOS 4.0". It was reviewed and rebuilt from scratch here;
+  none of its code is in this repository.
+
+## 2. Technology
+
+| Layer | Choice |
+| --- | --- |
+| Language | TypeScript, strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`) |
+| Framework | TanStack Start v1 (React 19, TanStack Router file routes, server functions), Vite |
+| Data fetching | TanStack Query (`ensureQueryData` in loaders, `useSuspenseQuery` in components) |
+| Styling | Tailwind CSS v4 with semantic tokens in `src/styles.css`; shadcn/ui components in `src/components/ui`; Vazirmatn font |
+| Validation | zod 4 (in every server function's `inputValidator`) |
+| Database | PostgreSQL on Lovable Cloud (Supabase-compatible), row-level security on every table |
+| Sign-in | Google and "Sign in with Lovable" (social only, no passwords) |
+| Tests | Vitest (`bunx vitest run`) |
+| Hosting | Lovable (Cloudflare Workers runtime: no Node-only APIs in server code) |
+| Package manager | bun |
+
+Commands: `bun install`, `bun run dev`, `bunx vitest run`, `bun run lint`.
+
+## 3. Folder map
+
+```text
+AGENTS.md                      binding project rules (read first)
+roadmap.md                     open and finished tasks
+docs/PROJECT_GUIDE.md          this file
+drizzle/migrations/            database migrations, in order (managed by Lovable; do not edit by hand)
+src/
+  routes/                      one file per page (file-based routing)
+    __root.tsx                 app shell: <html lang="fa" dir="rtl">, fonts, 404 and error pages
+    index.tsx                  /            list of salons
+    salon.$slug.tsx            /salon/:slug customer booking page
+    auth.tsx                   /auth        sign-in for salon managers
+    _authenticated/route.tsx   guard: everything below needs a signed-in user
+    _authenticated/panel.index.tsx   /panel        salons the user manages
+    _authenticated/panel.$slug.tsx   /panel/:slug  salon settings
+  components/booking/BookingFlow.tsx   the customer booking flow (services -> time -> suggestions -> confirm)
+  components/ui/               shadcn/ui primitives
+  lib/
+    scheduling/engine.ts       the scheduling engine: pure functions, no I/O
+    booking.functions.ts       public server functions (catalog, suggestions, create booking)
+    booking.server.ts          server-only data loading for booking
+    panel.functions.ts         signed-in server functions for the salon panel
+    panel.server.ts            server-only data access for the panel (runs as the signed-in user)
+    format.ts                  Persian digits, Toman, clock times, Jalali dates, phone normalising
+  integrations/supabase/       generated database client and types (do not edit)
+  test/                        Vitest tests (engine rules live in scheduling-engine.test.ts)
+```
+
+Layering rule: `routes` and `components` call `*.functions.ts`; those validate input and call
+`*.server.ts`; those load rows and call the pure engine. Components never import `*.server.ts`.
+
+## 4. Database
+
+All tables are in schema `public`, with row-level security enabled.
+
+| Table | Purpose |
+| --- | --- |
+| `salons` | name, slug, city, address, `slot_step_min`, `parallel_enabled`, `show_durations` |
+| `lines` | service groups of a salon (hair, nails, ...) |
+| `services` | a service; `zone` (`hair`, `face`, `hands`, `feet`, `body`) and `allows_parallel` |
+| `specialists` | a specialist; `allows_parallel` |
+| `specialist_services` | which specialist offers which service: `duration_min`, `cleanup_min`, `price` |
+| `work_hours` | weekly working windows per specialist (`weekday` 0 = Sunday, minutes from midnight) |
+| `time_off` | specialist absences |
+| `bookings` | one customer visit: salon, day, name, phone, tracking code |
+| `booking_items` | one service inside a visit: specialist, start, end, busy end, price |
+| `salon_members` | who manages a salon, matched on the signed-in user's verified email |
+
+Key database objects:
+
+- Exclusion constraint on `booking_items` (specialist + day + time range): the final guard
+  against double-booking a specialist.
+- `get_busy_intervals(p_salon, p_from, p_to)`: public, returns only occupied intervals,
+  never names or phone numbers.
+- `create_booking(...)`: the only way a booking is written; callable by the server role only.
+- `is_salon_manager(_salon)`: true when the signed-in user's email is a manager of that salon.
+  Managers may update only `parallel_enabled`, `show_durations` and `allows_parallel` of their own salon.
+
+Time model: a salon-local `day` (date) plus minutes from midnight. No timestamps for appointments.
+"Now" is computed for Tehran (UTC+3:30, no daylight saving).
+
+Demo data: salon "سالن زیبایی نگار" (slug `negar`, Tabriz) with 4 lines, 10 services, 5 specialists.
+
+## 5. Scheduling engine (`src/lib/scheduling/engine.ts`)
+
+Pure TypeScript, no I/O. Public API:
+
+- `findPlans(data, wanted, options)`: all distinct workable visits over the given days.
+- `suggest(plans, limit = 6)`: a short, varied list tagged `soonest`, `cheapest`, `shortest`.
+- `validatePlan(data, day, chosen, notBefore)`: re-checks a chosen visit on the server just before
+  booking and returns authoritative prices.
+- `canOverlap(a, b)`: whether two services of one customer may run together.
+
+Rules:
+
+1. A specialist does one thing at a time; their cleanup time after a service is also blocked.
+2. A service must fit inside the specialist's working window and start on the salon's time grid
+   (`slot_step_min`, 15 minutes in the demo).
+3. Two services of the same customer overlap only when **all** of these hold: the salon has
+   `parallel_enabled`, both services have `allows_parallel`, they are on different zones,
+   and neither specialist is excluded (`allows_parallel = false`). Otherwise they run one after another.
+4. A visit may contain at most 30 minutes of idle waiting for the customer (`DEFAULT_MAX_WAITING`).
+5. Nothing may start earlier than now + 30 minutes; bookings open 14 days ahead.
+
+Search: for each day, starting anchors move forward in 30-minute steps. At each anchor every
+ordering of the wanted services (up to 24 orderings) is placed greedily, once preferring the
+earliest finish and once preferring the lowest price. Duplicates are removed by signature.
+
+Ranking: soonest = earliest day, then earliest end, then price; cheapest = lowest total;
+shortest = smallest span. The list is then filled with other days and parts of the day
+(morning / afternoon / evening) so the customer sees real variety.
+
+A salon may hide service durations (`show_durations = false`). The server then removes durations
+from the response, and the customer sees only the start time and an approximate end of the visit.
+
+## 6. Coding standards
+
+- Follow `AGENTS.md`; it wins over this guide where they differ.
+- Business rules go in the engine with a test in `src/test/`; one test per rule.
+- Server functions: `createServerFn` in `src/lib/<name>.functions.ts`, input validated with zod,
+  plain data returned. Anything touching the signed-in user uses the `requireSupabaseAuth` middleware.
+- Access control is enforced in the database (row-level security), not only in the UI.
+- Colours and fonts are semantic tokens in `src/styles.css`; no hard-coded colour classes.
+- All user-facing text is Persian; code, comments, commit messages and docs are English.
+- Schema changes are new migrations; never edit an applied one.
+- No secrets in the repository.
+
+## 7. Status
+
+Done and verified: scheduling engine with tests; customer booking page; per-salon choices for
+simultaneous services and visible durations applied to booking.
+
+Written but not yet verified in a browser: manager sign-in (`/auth`) and the salon settings
+screen (`/panel`, `/panel/:slug`).
+
+Next, in order (details in `roadmap.md`): finish and verify the salon panel settings; manage lines,
+services, specialists, prices, hours and closures; daily calendar and manual booking; customer
+account (view, cancel, reschedule); service order rules and room capacity; reports, discounts,
+reviews, waiting list, photos; SMS and payment last.
