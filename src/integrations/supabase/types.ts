@@ -501,6 +501,10 @@ export type Database = {
         }[]
       }
       is_salon_manager: { Args: { _salon: string }; Returns: boolean }
+      set_booking_status: {
+        Args: { p_booking: string; p_status: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

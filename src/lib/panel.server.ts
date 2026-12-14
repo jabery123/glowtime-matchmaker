@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { canChangeStatus, isBookingStatus, type BookingStatus } from "./booking-status";
 
 /** Every helper here takes the signed-in caller's client, so row-level security applies. */
 type Db = SupabaseClient<Database>;
@@ -98,4 +99,76 @@ export async function saveSettingsChange(db: Db, slug: string, change: SettingsC
     return { ok: false, reason: "failed" };
   }
   return result.data.length === 1 ? { ok: true } : { ok: false, reason: "forbidden" };
+}
+
+/** A salon's visits on one day with their services, or null when the caller does not manage it. */
+export async function loadDayBookings(db: Db, slug: string, day: string) {
+  const salon = await managedSalon(db, slug);
+  if (!salon) return null;
+  const { data, error } = await db
+    .from("bookings")
+    .select(
+      "id, code, customer_name, customer_phone, status, total, booking_items(start_min, end_min, price, services(name), specialists(name))",
+    )
+    .eq("salon_id", salon.id)
+    .eq("day", day)
+    .order("created_at");
+  if (error) fail(error);
+  const bookings = data
+    .map((b) => {
+      const items = b.booking_items
+        .map((i) => ({
+          start: i.start_min,
+          end: i.end_min,
+          price: i.price,
+          service: i.services?.name ?? "",
+          specialist: i.specialists?.name ?? "",
+        }))
+        .sort((a, z) => a.start - z.start);
+      return {
+        id: b.id,
+        code: b.code,
+        name: b.customer_name,
+        phone: b.customer_phone,
+        status: isBookingStatus(b.status) ? b.status : ("confirmed" as const),
+        total: b.total,
+        start: Math.min(...items.map((i) => i.start)),
+        end: Math.max(...items.map((i) => i.end)),
+        items,
+      };
+    })
+    .sort((a, z) => a.start - z.start);
+  return { salon: { name: salon.name, slug: salon.slug }, day, bookings };
+}
+
+export async function changeBookingStatus(
+  db: Db,
+  slug: string,
+  bookingId: string,
+  status: BookingStatus,
+): Promise<SaveResult> {
+  const salon = await managedSalon(db, slug);
+  if (!salon) return { ok: false, reason: "forbidden" };
+  const { data: current, error } = await db
+    .from("bookings")
+    .select("status")
+    .eq("id", bookingId)
+    .eq("salon_id", salon.id)
+    .maybeSingle();
+  if (error) {
+    console.error(error);
+    return { ok: false, reason: "failed" };
+  }
+  if (!current || !isBookingStatus(current.status) || !canChangeStatus(current.status, status)) {
+    return { ok: false, reason: "forbidden" };
+  }
+  const { data: changed, error: rpcError } = await db.rpc("set_booking_status", {
+    p_booking: bookingId,
+    p_status: status,
+  });
+  if (rpcError) {
+    console.error(rpcError);
+    return { ok: false, reason: "failed" };
+  }
+  return changed ? { ok: true } : { ok: false, reason: "forbidden" };
 }

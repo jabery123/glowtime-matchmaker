@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { MapPin } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { getCatalog } from "@/lib/booking.functions";
 
@@ -78,9 +78,16 @@ function SalonPage() {
   const { data: catalog } = useSuspenseQuery(catalogQuery(slug));
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-4 pt-6 pb-24">
-      <Link to="/" className="text-sm font-bold text-primary">
-        SalonOS
-      </Link>
+      <nav className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <Link
+          to="/"
+          className="inline-flex w-fit items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-bold hover:border-primary"
+        >
+          <ArrowRight className="size-4 shrink-0" />
+          بازگشت به فهرست سالن‌ها
+        </Link>
+        <span className="text-sm font-bold text-primary">SalonOS</span>
+      </nav>
       <header className="mt-4 rounded-3xl bg-primary p-6 text-primary-foreground">
         <h1 className="text-2xl font-extrabold">{catalog.salon.name}</h1>
         <p className="mt-2 text-sm opacity-90">{catalog.salon.tagline}</p>

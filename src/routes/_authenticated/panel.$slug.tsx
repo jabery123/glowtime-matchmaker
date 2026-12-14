@@ -132,6 +132,13 @@ function SettingsPage() {
           <p className="mt-1 truncate text-muted-foreground">{salon.name}</p>
         </div>
         <Link
+          to="/panel/$slug/bookings"
+          params={{ slug: salon.slug }}
+          className="col-span-2 inline-flex w-fit items-center rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+        >
+          نوبت‌های سالن
+        </Link>
+        <Link
           to="/salon/$slug"
           params={{ slug: salon.slug }}
           className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary"

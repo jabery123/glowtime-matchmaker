@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { ChevronLeft, LogOut } from "lucide-react";
+import { CalendarDays, LogOut, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMySalons } from "@/lib/panel.functions";
 
@@ -85,20 +85,28 @@ function PanelHome() {
         <ul className="mt-10 grid gap-3">
           {salons.map((salon) => (
             <li key={salon.slug}>
-              <Link
-                to="/panel/$slug"
-                params={{ slug: salon.slug }}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border bg-card p-5 transition-colors hover:border-primary"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-lg font-bold">{salon.name}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{salon.city}</p>
+              <div className="rounded-2xl border bg-card p-5">
+                <p className="truncate text-lg font-bold">{salon.name}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{salon.city}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link
+                    to="/panel/$slug/bookings"
+                    params={{ slug: salon.slug }}
+                    className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+                  >
+                    <CalendarDays className="size-4" />
+                    نوبت‌های سالن
+                  </Link>
+                  <Link
+                    to="/panel/$slug"
+                    params={{ slug: salon.slug }}
+                    className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold hover:border-primary"
+                  >
+                    <Settings className="size-4" />
+                    تنظیمات سالن
+                  </Link>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary">
-                  تنظیمات سالن
-                  <ChevronLeft className="size-4" />
-                </span>
-              </Link>
+              </div>
             </li>
           ))}
         </ul>

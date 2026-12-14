@@ -55,6 +55,7 @@ src/
     _authenticated/route.tsx   guard: everything below needs a signed-in user
     _authenticated/panel.index.tsx   /panel        salons the user manages
     _authenticated/panel.$slug.tsx   /panel/:slug  salon settings
+    _authenticated/panel.$slug_.bookings.tsx   /panel/:slug/bookings?day=  a day's visits and status changes
   components/booking/BookingFlow.tsx   the customer booking flow (services -> time -> suggestions -> confirm)
   components/ui/               shadcn/ui primitives
   lib/
@@ -63,6 +64,7 @@ src/
     booking.server.ts          server-only data loading for booking
     panel.functions.ts         signed-in server functions for the salon panel
     panel.server.ts            server-only data access for the panel (runs as the signed-in user)
+    booking-status.ts          visit life cycle: which status may follow which (tested)
     format.ts                  Persian digits, Toman, clock times, Jalali dates, phone normalising
   integrations/supabase/       generated database client and types (do not edit)
   test/                        Vitest tests (engine rules live in scheduling-engine.test.ts)
@@ -96,7 +98,11 @@ Key database objects:
   never names or phone numbers.
 - `create_booking(...)`: the only way a booking is written; callable by the server role only.
 - `is_salon_manager(_salon)`: true when the signed-in user's email is a manager of that salon.
-  Managers may update only `parallel_enabled`, `show_durations` and `allows_parallel` of their own salon.
+  Managers may update only `parallel_enabled`, `show_durations` and `allows_parallel` of their own salon,
+  and may read `bookings` and `booking_items` of their own salon.
+- `set_booking_status(p_booking, p_status)`: the only way a manager changes a visit's status.
+  `completed`, `cancelled` and `no_show` are final; `cancelled` and `no_show` set `booking_items.is_active = false`,
+  which frees the specialist's time. Allowed transitions live in `src/lib/booking-status.ts`.
 
 Time model: a salon-local `day` (date) plus minutes from midnight. No timestamps for appointments.
 "Now" is computed for Tehran (UTC+3:30, no daylight saving).
@@ -150,12 +156,16 @@ from the response, and the customer sees only the start time and an approximate 
 ## 7. Status
 
 Done and verified: scheduling engine with tests; customer booking page; per-salon choices for
-simultaneous services and visible durations applied to booking.
+simultaneous services and visible durations applied to booking; manager sign-in (`/auth`) and the
+salon settings screen (confirmed by the owner in the published app).
 
-Written but not yet verified in a browser: manager sign-in (`/auth`) and the salon settings
-screen (`/panel`, `/panel/:slug`).
+Written, typechecked and checked at database level, not yet clicked through by a signed-in manager:
+the daily visits screen (`/panel/:slug/bookings`).
 
-Next, in order (details in `roadmap.md`): finish and verify the salon panel settings; manage lines,
-services, specialists, prices, hours and closures; daily calendar and manual booking; customer
+Sign-in note: Google / Lovable sign-in can fail silently for visitors behind some proxies or blocked
+IP ranges (seen from Iran); it is a network issue, not an app bug.
+
+Next, in order (details in `roadmap.md`): manage lines,
+services, specialists, prices, hours and closures; manual booking and reschedule; customer
 account (view, cancel, reschedule); service order rules and room capacity; reports, discounts,
 reviews, waiting list, photos; SMS and payment last.

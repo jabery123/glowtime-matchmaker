@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SalonSlugRouteImport } from './routes/salon.$slug'
 import { Route as AuthenticatedPanelIndexRouteImport } from './routes/_authenticated/panel.index'
 import { Route as AuthenticatedPanelSlugRouteImport } from './routes/_authenticated/panel.$slug'
+import { Route as AuthenticatedPanelSlugBookingsRouteImport } from './routes/_authenticated/panel.$slug_.bookings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,6 +46,12 @@ const AuthenticatedPanelSlugRoute = AuthenticatedPanelSlugRouteImport.update({
   path: '/panel/$slug',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPanelSlugBookingsRoute =
+  AuthenticatedPanelSlugBookingsRouteImport.update({
+    id: '/panel/$slug_/bookings',
+    path: '/panel/$slug/bookings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -52,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/salon/$slug': typeof SalonSlugRoute
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel/': typeof AuthenticatedPanelIndexRoute
+  '/panel/$slug/bookings': typeof AuthenticatedPanelSlugBookingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -59,6 +67,7 @@ export interface FileRoutesByTo {
   '/salon/$slug': typeof SalonSlugRoute
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel': typeof AuthenticatedPanelIndexRoute
+  '/panel/$slug/bookings': typeof AuthenticatedPanelSlugBookingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,12 +77,25 @@ export interface FileRoutesById {
   '/salon/$slug': typeof SalonSlugRoute
   '/_authenticated/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/_authenticated/panel/': typeof AuthenticatedPanelIndexRoute
+  '/_authenticated/panel/$slug_/bookings': typeof AuthenticatedPanelSlugBookingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/salon/$slug' | '/panel/$slug' | '/panel/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/salon/$slug'
+    | '/panel/$slug'
+    | '/panel/'
+    | '/panel/$slug/bookings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/salon/$slug' | '/panel/$slug' | '/panel'
+  to:
+    | '/'
+    | '/auth'
+    | '/salon/$slug'
+    | '/panel/$slug'
+    | '/panel'
+    | '/panel/$slug/bookings'
   id:
     | '__root__'
     | '/'
@@ -82,6 +104,7 @@ export interface FileRouteTypes {
     | '/salon/$slug'
     | '/_authenticated/panel/$slug'
     | '/_authenticated/panel/'
+    | '/_authenticated/panel/$slug_/bookings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -135,17 +158,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPanelSlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/panel/$slug_/bookings': {
+      id: '/_authenticated/panel/$slug_/bookings'
+      path: '/panel/$slug/bookings'
+      fullPath: '/panel/$slug/bookings'
+      preLoaderRoute: typeof AuthenticatedPanelSlugBookingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedPanelSlugRoute: typeof AuthenticatedPanelSlugRoute
   AuthenticatedPanelIndexRoute: typeof AuthenticatedPanelIndexRoute
+  AuthenticatedPanelSlugBookingsRoute: typeof AuthenticatedPanelSlugBookingsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPanelSlugRoute: AuthenticatedPanelSlugRoute,
   AuthenticatedPanelIndexRoute: AuthenticatedPanelIndexRoute,
+  AuthenticatedPanelSlugBookingsRoute: AuthenticatedPanelSlugBookingsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

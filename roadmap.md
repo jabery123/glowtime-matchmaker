@@ -2,10 +2,12 @@
 
 - [x] Smart booking engine with parallel-service rule, tested
 - [x] Customer booking page for a salon (services, specialist choice, day, suggestions, booking)
-- [ ] Sign-in and roles: salon manager sign-in and settings screen are written but not yet verified in a browser; platform admin and specialist roles still to do
+- [x] Salon manager sign-in (Google, Lovable) and settings screen: confirmed working by the owner
+- [ ] Roles: platform admin and specialist sign-in
 - [x] Booking follows each salon's choices: simultaneous services on/off per salon, per service and per specialist; service durations shown or hidden
-- [ ] Salon panel: settings screen for those choices (simultaneous services, show durations); lines, services (zone), specialists, per-specialist duration/price, work hours, time off, salon closures
-- [ ] Salon panel: daily calendar, manual booking, reschedule, check-in to completion, customer file
+- [ ] Salon panel: manage lines, services (zone), specialists, per-specialist duration/price, work hours, time off, salon closures
+- [x] Salon panel: daily list of visits with status changes (check-in, start, finish, cancel, no-show); cancelling frees the time
+- [ ] Salon panel: manual booking, reschedule, customer file
 - [ ] Customer account: see, cancel and reschedule own bookings; cancellation rules
 - [ ] Service order rules (e.g. color before cut) and chair/room capacity
 - [ ] Reports (income, specialist share), discounts, reviews, waiting list, salon photos

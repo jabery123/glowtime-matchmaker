@@ -1,7 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { listManagedSalons, loadSalonSettings, saveSettingsChange } from "./panel.server";
+import { BOOKING_STATUSES } from "./booking-status";
+import {
+  changeBookingStatus,
+  listManagedSalons,
+  loadDayBookings,
+  loadSalonSettings,
+  saveSettingsChange,
+} from "./panel.server";
 
 const slug = z.string().min(1).max(60);
 
@@ -34,3 +41,18 @@ export const updateSalonSetting = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => saveSettingsChange(context.supabase, data.slug, data.change));
+
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** One day's visits of a salon, or null when the caller does not manage it. */
+export const getDayBookings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ slug, day }).parse(d))
+  .handler(async ({ data, context }) => loadDayBookings(context.supabase, data.slug, data.day));
+
+export const setBookingStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ slug, bookingId: z.guid(), status: z.enum(BOOKING_STATUSES) }).parse(d))
+  .handler(async ({ data, context }) =>
+    changeBookingStatus(context.supabase, data.slug, data.bookingId, data.status),
+  );

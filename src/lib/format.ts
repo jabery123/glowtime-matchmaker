@@ -36,3 +36,9 @@ export const normalizePhone = (raw: string) =>
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[\s-]/g, "")
     .replace(/^\+98/, "0");
+
+/** Today's date in Tehran (UTC+3:30, no daylight saving), as YYYY-MM-DD. */
+export const tehranToday = () => new Date(Date.now() + 210 * 60_000).toISOString().slice(0, 10);
+/** The date `days` after (or before) a YYYY-MM-DD day. */
+export const shiftDay = (day: string, days: number) =>
+  new Date(asDate(day).getTime() + days * 86_400_000).toISOString().slice(0, 10);
