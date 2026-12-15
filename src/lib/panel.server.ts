@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { canChangeStatus, isBookingStatus, type BookingStatus } from "./booking-status";
+import { offerProblem, type OfferValues } from "./offer-rules";
 
 /** Every helper here takes the signed-in caller's client, so row-level security applies. */
 type Db = SupabaseClient<Database>;
@@ -32,7 +33,9 @@ async function managedSalon(db: Db, slug: string) {
     .maybeSingle();
   if (error) fail(error);
   if (!salon) return null;
-  const { data: allowed, error: roleError } = await db.rpc("is_salon_manager", { _salon: salon.id });
+  const { data: allowed, error: roleError } = await db.rpc("is_salon_manager", {
+    _salon: salon.id,
+  });
   if (roleError) fail(roleError);
   return allowed ? salon : null;
 }
@@ -42,8 +45,16 @@ export async function loadSalonSettings(db: Db, slug: string) {
   if (!salon) return null;
   const [lines, services, specialists] = await Promise.all([
     db.from("lines").select("id, name").eq("salon_id", salon.id).order("sort"),
-    db.from("services").select("id, line_id, name, allows_parallel").eq("salon_id", salon.id).order("sort"),
-    db.from("specialists").select("id, name, title, allows_parallel").eq("salon_id", salon.id).order("name"),
+    db
+      .from("services")
+      .select("id, line_id, name, allows_parallel")
+      .eq("salon_id", salon.id)
+      .order("sort"),
+    db
+      .from("specialists")
+      .select("id, name, title, allows_parallel")
+      .eq("salon_id", salon.id)
+      .order("name"),
   ]);
   if (lines.error) fail(lines.error);
   if (services.error) fail(services.error);
@@ -73,7 +84,11 @@ export async function loadSalonSettings(db: Db, slug: string) {
 
 export type SaveResult = { ok: true } | { ok: false; reason: "forbidden" | "failed" };
 
-export async function saveSettingsChange(db: Db, slug: string, change: SettingsChange): Promise<SaveResult> {
+export async function saveSettingsChange(
+  db: Db,
+  slug: string,
+  change: SettingsChange,
+): Promise<SaveResult> {
   const salon = await managedSalon(db, slug);
   if (!salon) return { ok: false, reason: "forbidden" };
   // The database policies repeat this check; a write that touches no row was refused there.
@@ -171,4 +186,64 @@ export async function changeBookingStatus(
     return { ok: false, reason: "failed" };
   }
   return changed ? { ok: true } : { ok: false, reason: "forbidden" };
+}
+
+/** Every specialist's duration, cleanup and price per service, or null when the caller does not manage the salon. */
+export async function loadSalonOffers(db: Db, slug: string) {
+  const salon = await managedSalon(db, slug);
+  if (!salon) return null;
+  const [services, specialists, offers] = await Promise.all([
+    db.from("services").select("id, name").eq("salon_id", salon.id).order("sort"),
+    db.from("specialists").select("id, name, title").eq("salon_id", salon.id).order("name"),
+    db
+      .from("specialist_services")
+      .select("id, specialist_id, service_id, duration_min, cleanup_min, price")
+      .eq("salon_id", salon.id),
+  ]);
+  if (services.error) fail(services.error);
+  if (specialists.error) fail(specialists.error);
+  if (offers.error) fail(offers.error);
+  const order = new Map(services.data.map((s, i) => [s.id, { name: s.name, sort: i }]));
+  return {
+    salon: { name: salon.name, slug: salon.slug },
+    specialists: specialists.data.map((sp) => ({
+      id: sp.id,
+      name: sp.name,
+      title: sp.title,
+      offers: offers.data
+        .filter((o) => o.specialist_id === sp.id && order.has(o.service_id))
+        .map((o) => ({
+          id: o.id,
+          service: order.get(o.service_id)?.name ?? "",
+          sort: order.get(o.service_id)?.sort ?? 0,
+          duration: o.duration_min,
+          cleanup: o.cleanup_min,
+          price: o.price,
+        }))
+        .sort((a, z) => a.sort - z.sort),
+    })),
+  };
+}
+
+/** Changes one specialist's duration, cleanup and price for one service. Existing bookings keep their price and times. */
+export async function saveOffer(
+  db: Db,
+  slug: string,
+  offerId: string,
+  values: OfferValues,
+): Promise<SaveResult> {
+  const salon = await managedSalon(db, slug);
+  if (!salon) return { ok: false, reason: "forbidden" };
+  if (offerProblem(values)) return { ok: false, reason: "failed" };
+  const { data, error } = await db
+    .from("specialist_services")
+    .update({ duration_min: values.duration, cleanup_min: values.cleanup, price: values.price })
+    .eq("id", offerId)
+    .eq("salon_id", salon.id)
+    .select("id");
+  if (error) {
+    console.error(error);
+    return { ok: false, reason: "failed" };
+  }
+  return data.length === 1 ? { ok: true } : { ok: false, reason: "forbidden" };
 }

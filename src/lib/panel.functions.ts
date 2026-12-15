@@ -2,11 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { BOOKING_STATUSES } from "./booking-status";
+import { OFFER_LIMITS } from "./offer-rules";
 import {
   changeBookingStatus,
   listManagedSalons,
   loadDayBookings,
+  loadSalonOffers,
   loadSalonSettings,
+  saveOffer,
   saveSettingsChange,
 } from "./panel.server";
 
@@ -40,7 +43,9 @@ export const updateSalonSetting = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data, context }) => saveSettingsChange(context.supabase, data.slug, data.change));
+  .handler(async ({ data, context }) =>
+    saveSettingsChange(context.supabase, data.slug, data.change),
+  );
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -52,7 +57,39 @@ export const getDayBookings = createServerFn({ method: "GET" })
 
 export const setBookingStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ slug, bookingId: z.guid(), status: z.enum(BOOKING_STATUSES) }).parse(d))
+  .inputValidator((d) =>
+    z.object({ slug, bookingId: z.guid(), status: z.enum(BOOKING_STATUSES) }).parse(d),
+  )
   .handler(async ({ data, context }) =>
     changeBookingStatus(context.supabase, data.slug, data.bookingId, data.status),
+  );
+
+/** Duration, cleanup and price of every specialist's services, or null when the caller does not manage the salon. */
+export const getSalonOffers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ slug }).parse(d))
+  .handler(async ({ data, context }) => loadSalonOffers(context.supabase, data.slug));
+
+const within = (limit: { min: number; max: number }) =>
+  z.number().int().min(limit.min).max(limit.max);
+
+export const updateOffer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        slug,
+        offerId: z.guid(),
+        duration: within(OFFER_LIMITS.duration),
+        cleanup: within(OFFER_LIMITS.cleanup),
+        price: within(OFFER_LIMITS.price),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) =>
+    saveOffer(context.supabase, data.slug, data.offerId, {
+      duration: data.duration,
+      cleanup: data.cleanup,
+      price: data.price,
+    }),
   );

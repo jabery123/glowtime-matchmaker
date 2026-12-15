@@ -16,6 +16,7 @@ import { Route as SalonSlugRouteImport } from './routes/salon.$slug'
 import { Route as AuthenticatedPanelIndexRouteImport } from './routes/_authenticated/panel.index'
 import { Route as AuthenticatedPanelSlugRouteImport } from './routes/_authenticated/panel.$slug'
 import { Route as AuthenticatedPanelSlugBookingsRouteImport } from './routes/_authenticated/panel.$slug_.bookings'
+import { Route as AuthenticatedPanelSlugPricesRouteImport } from './routes/_authenticated/panel.$slug_.prices'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,12 @@ const AuthenticatedPanelSlugBookingsRoute =
     path: '/panel/$slug/bookings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPanelSlugPricesRoute =
+  AuthenticatedPanelSlugPricesRouteImport.update({
+    id: '/panel/$slug_/prices',
+    path: '/panel/$slug/prices',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -60,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel/': typeof AuthenticatedPanelIndexRoute
   '/panel/$slug/bookings': typeof AuthenticatedPanelSlugBookingsRoute
+  '/panel/$slug/prices': typeof AuthenticatedPanelSlugPricesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -68,6 +76,7 @@ export interface FileRoutesByTo {
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel': typeof AuthenticatedPanelIndexRoute
   '/panel/$slug/bookings': typeof AuthenticatedPanelSlugBookingsRoute
+  '/panel/$slug/prices': typeof AuthenticatedPanelSlugPricesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -78,6 +87,7 @@ export interface FileRoutesById {
   '/_authenticated/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/_authenticated/panel/': typeof AuthenticatedPanelIndexRoute
   '/_authenticated/panel/$slug_/bookings': typeof AuthenticatedPanelSlugBookingsRoute
+  '/_authenticated/panel/$slug_/prices': typeof AuthenticatedPanelSlugPricesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/panel/$slug'
     | '/panel/'
     | '/panel/$slug/bookings'
+    | '/panel/$slug/prices'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/panel/$slug'
     | '/panel'
     | '/panel/$slug/bookings'
+    | '/panel/$slug/prices'
   id:
     | '__root__'
     | '/'
@@ -105,6 +117,7 @@ export interface FileRouteTypes {
     | '/_authenticated/panel/$slug'
     | '/_authenticated/panel/'
     | '/_authenticated/panel/$slug_/bookings'
+    | '/_authenticated/panel/$slug_/prices'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPanelSlugBookingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/panel/$slug_/prices': {
+      id: '/_authenticated/panel/$slug_/prices'
+      path: '/panel/$slug/prices'
+      fullPath: '/panel/$slug/prices'
+      preLoaderRoute: typeof AuthenticatedPanelSlugPricesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -172,12 +192,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPanelSlugRoute: typeof AuthenticatedPanelSlugRoute
   AuthenticatedPanelIndexRoute: typeof AuthenticatedPanelIndexRoute
   AuthenticatedPanelSlugBookingsRoute: typeof AuthenticatedPanelSlugBookingsRoute
+  AuthenticatedPanelSlugPricesRoute: typeof AuthenticatedPanelSlugPricesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPanelSlugRoute: AuthenticatedPanelSlugRoute,
   AuthenticatedPanelIndexRoute: AuthenticatedPanelIndexRoute,
   AuthenticatedPanelSlugBookingsRoute: AuthenticatedPanelSlugBookingsRoute,
+  AuthenticatedPanelSlugPricesRoute: AuthenticatedPanelSlugPricesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

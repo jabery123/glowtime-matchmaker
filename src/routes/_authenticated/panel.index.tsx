@@ -1,6 +1,12 @@
-import { createFileRoute, Link, useNavigate, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  useNavigate,
+  useRouter,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { CalendarDays, LogOut, Settings } from "lucide-react";
+import { Banknote, CalendarDays, LogOut, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMySalons } from "@/lib/panel.functions";
 
@@ -104,6 +110,14 @@ function PanelHome() {
                   >
                     <Settings className="size-4" />
                     تنظیمات سالن
+                  </Link>
+                  <Link
+                    to="/panel/$slug/prices"
+                    params={{ slug: salon.slug }}
+                    className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold hover:border-primary"
+                  >
+                    <Banknote className="size-4" />
+                    قیمت و مدت خدمات
                   </Link>
                 </div>
               </div>

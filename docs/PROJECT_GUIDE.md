@@ -56,6 +56,7 @@ src/
     _authenticated/panel.index.tsx   /panel        salons the user manages
     _authenticated/panel.$slug.tsx   /panel/:slug  salon settings
     _authenticated/panel.$slug_.bookings.tsx   /panel/:slug/bookings?day=  a day's visits and status changes
+   _authenticated/panel.$slug_.prices.tsx   /panel/:slug/prices  each specialist's duration, cleanup and price per service
   components/booking/BookingFlow.tsx   the customer booking flow (services -> time -> suggestions -> confirm)
   components/ui/               shadcn/ui primitives
   lib/
@@ -160,7 +161,9 @@ simultaneous services and visible durations applied to booking; manager sign-in 
 salon settings screen (confirmed by the owner in the published app).
 
 Written, typechecked and checked at database level, not yet clicked through by a signed-in manager:
-the daily visits screen (`/panel/:slug/bookings`).
+the daily visits screen (`/panel/:slug/bookings`) and the price and duration editor
+(`/panel/:slug/prices`; limits in `src/lib/offer-rules.ts`, repeated as a database CHECK; a change
+never alters existing bookings, which store their own price and times).
 
 Sign-in note: Google / Lovable sign-in can fail silently for visitors behind some proxies or blocked
 IP ranges (seen from Iran); it is a network issue, not an app bug.
