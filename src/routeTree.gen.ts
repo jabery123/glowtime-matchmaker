@@ -16,6 +16,7 @@ import { Route as SalonSlugRouteImport } from './routes/salon.$slug'
 import { Route as AuthenticatedPanelIndexRouteImport } from './routes/_authenticated/panel.index'
 import { Route as AuthenticatedPanelSlugRouteImport } from './routes/_authenticated/panel.$slug'
 import { Route as AuthenticatedPanelSlugBookingsRouteImport } from './routes/_authenticated/panel.$slug_.bookings'
+import { Route as AuthenticatedPanelSlugCatalogRouteImport } from './routes/_authenticated/panel.$slug_.catalog'
 import { Route as AuthenticatedPanelSlugPricesRouteImport } from './routes/_authenticated/panel.$slug_.prices'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,12 @@ const AuthenticatedPanelSlugBookingsRoute =
     path: '/panel/$slug/bookings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPanelSlugCatalogRoute =
+  AuthenticatedPanelSlugCatalogRouteImport.update({
+    id: '/panel/$slug_/catalog',
+    path: '/panel/$slug/catalog',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPanelSlugPricesRoute =
   AuthenticatedPanelSlugPricesRouteImport.update({
     id: '/panel/$slug_/prices',
@@ -67,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel/': typeof AuthenticatedPanelIndexRoute
   '/panel/$slug/bookings': typeof AuthenticatedPanelSlugBookingsRoute
+  '/panel/$slug/catalog': typeof AuthenticatedPanelSlugCatalogRoute
   '/panel/$slug/prices': typeof AuthenticatedPanelSlugPricesRoute
 }
 export interface FileRoutesByTo {
@@ -76,6 +84,7 @@ export interface FileRoutesByTo {
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel': typeof AuthenticatedPanelIndexRoute
   '/panel/$slug/bookings': typeof AuthenticatedPanelSlugBookingsRoute
+  '/panel/$slug/catalog': typeof AuthenticatedPanelSlugCatalogRoute
   '/panel/$slug/prices': typeof AuthenticatedPanelSlugPricesRoute
 }
 export interface FileRoutesById {
@@ -87,6 +96,7 @@ export interface FileRoutesById {
   '/_authenticated/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/_authenticated/panel/': typeof AuthenticatedPanelIndexRoute
   '/_authenticated/panel/$slug_/bookings': typeof AuthenticatedPanelSlugBookingsRoute
+  '/_authenticated/panel/$slug_/catalog': typeof AuthenticatedPanelSlugCatalogRoute
   '/_authenticated/panel/$slug_/prices': typeof AuthenticatedPanelSlugPricesRoute
 }
 export interface FileRouteTypes {
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/panel/$slug'
     | '/panel/'
     | '/panel/$slug/bookings'
+    | '/panel/$slug/catalog'
     | '/panel/$slug/prices'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/panel/$slug'
     | '/panel'
     | '/panel/$slug/bookings'
+    | '/panel/$slug/catalog'
     | '/panel/$slug/prices'
   id:
     | '__root__'
@@ -117,6 +129,7 @@ export interface FileRouteTypes {
     | '/_authenticated/panel/$slug'
     | '/_authenticated/panel/'
     | '/_authenticated/panel/$slug_/bookings'
+    | '/_authenticated/panel/$slug_/catalog'
     | '/_authenticated/panel/$slug_/prices'
   fileRoutesById: FileRoutesById
 }
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPanelSlugBookingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/panel/$slug_/catalog': {
+      id: '/_authenticated/panel/$slug_/catalog'
+      path: '/panel/$slug/catalog'
+      fullPath: '/panel/$slug/catalog'
+      preLoaderRoute: typeof AuthenticatedPanelSlugCatalogRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/panel/$slug_/prices': {
       id: '/_authenticated/panel/$slug_/prices'
       path: '/panel/$slug/prices'
@@ -192,6 +212,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPanelSlugRoute: typeof AuthenticatedPanelSlugRoute
   AuthenticatedPanelIndexRoute: typeof AuthenticatedPanelIndexRoute
   AuthenticatedPanelSlugBookingsRoute: typeof AuthenticatedPanelSlugBookingsRoute
+  AuthenticatedPanelSlugCatalogRoute: typeof AuthenticatedPanelSlugCatalogRoute
   AuthenticatedPanelSlugPricesRoute: typeof AuthenticatedPanelSlugPricesRoute
 }
 
@@ -199,6 +220,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPanelSlugRoute: AuthenticatedPanelSlugRoute,
   AuthenticatedPanelIndexRoute: AuthenticatedPanelIndexRoute,
   AuthenticatedPanelSlugBookingsRoute: AuthenticatedPanelSlugBookingsRoute,
+  AuthenticatedPanelSlugCatalogRoute: AuthenticatedPanelSlugCatalogRoute,
   AuthenticatedPanelSlugPricesRoute: AuthenticatedPanelSlugPricesRoute,
 }
 

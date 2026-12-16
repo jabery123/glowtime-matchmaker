@@ -36,6 +36,13 @@
       "when": 1797347044867,
       "tag": "0004_manager_offer_editing",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797384323026,
+      "tag": "0005_manager_catalog_management",
+      "breakpoints": true
     }
   ]
 }

@@ -6,7 +6,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Banknote, CalendarDays, LogOut, Settings } from "lucide-react";
+import { Banknote, CalendarDays, LogOut, Settings, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMySalons } from "@/lib/panel.functions";
 
@@ -110,6 +110,14 @@ function PanelHome() {
                   >
                     <Settings className="size-4" />
                     تنظیمات سالن
+                  </Link>
+                  <Link
+                    to="/panel/$slug/catalog"
+                    params={{ slug: salon.slug }}
+                    className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold hover:border-primary"
+                  >
+                    <Users className="size-4" />
+                    خدمات و متخصصان
                   </Link>
                   <Link
                     to="/panel/$slug/prices"

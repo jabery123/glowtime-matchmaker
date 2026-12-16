@@ -3,12 +3,15 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { BOOKING_STATUSES } from "./booking-status";
 import { OFFER_LIMITS } from "./offer-rules";
+import { cleanName, NAME_MAX, ZONES } from "./catalog-rules";
 import {
   changeBookingStatus,
   listManagedSalons,
   loadDayBookings,
+  loadSalonCatalog,
   loadSalonOffers,
   loadSalonSettings,
+  saveCatalogChange,
   saveOffer,
   saveSettingsChange,
 } from "./panel.server";
@@ -92,4 +95,53 @@ export const updateOffer = createServerFn({ method: "POST" })
       cleanup: data.cleanup,
       price: data.price,
     }),
+  );
+
+/** Lines, services, specialists and what each offers, switched-off items included; null when the caller does not manage the salon. */
+export const getSalonCatalog = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ slug }).parse(d))
+  .handler(async ({ data, context }) => loadSalonCatalog(context.supabase, data.slug));
+
+const name = z.string().transform((raw, ctx) => {
+  const clean = cleanName(raw);
+  if (clean === null) {
+    ctx.addIssue({ code: "custom", message: "Name must be 1 to 60 characters" });
+    return z.NEVER;
+  }
+  return clean;
+});
+const title = z.string().trim().max(NAME_MAX);
+const zone = z.enum(ZONES);
+const id = z.guid();
+const active = z.boolean();
+
+export const updateCatalog = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        slug,
+        change: z.discriminatedUnion("kind", [
+          z.object({ kind: z.literal("addLine"), name }),
+          z.object({ kind: z.literal("updateLine"), id, name, active }),
+          z.object({ kind: z.literal("addService"), lineId: id, name, zone }),
+          z.object({ kind: z.literal("updateService"), id, name, zone, active }),
+          z.object({ kind: z.literal("addSpecialist"), name, title }),
+          z.object({ kind: z.literal("updateSpecialist"), id, name, title, active }),
+          z.object({
+            kind: z.literal("addOffer"),
+            specialistId: id,
+            serviceId: id,
+            duration: within(OFFER_LIMITS.duration),
+            cleanup: within(OFFER_LIMITS.cleanup),
+            price: within(OFFER_LIMITS.price),
+          }),
+          z.object({ kind: z.literal("removeOffer"), offerId: id }),
+        ]),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) =>
+    saveCatalogChange(context.supabase, data.slug, data.change),
   );

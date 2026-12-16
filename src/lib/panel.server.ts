@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { canChangeStatus, isBookingStatus, type BookingStatus } from "./booking-status";
 import { offerProblem, type OfferValues } from "./offer-rules";
+import type { Zone } from "./catalog-rules";
 
 /** Every helper here takes the signed-in caller's client, so row-level security applies. */
 type Db = SupabaseClient<Database>;
@@ -44,16 +45,23 @@ export async function loadSalonSettings(db: Db, slug: string) {
   const salon = await managedSalon(db, slug);
   if (!salon) return null;
   const [lines, services, specialists] = await Promise.all([
-    db.from("lines").select("id, name").eq("salon_id", salon.id).order("sort"),
+    db
+      .from("lines")
+      .select("id, name")
+      .eq("salon_id", salon.id)
+      .eq("is_active", true)
+      .order("sort"),
     db
       .from("services")
       .select("id, line_id, name, allows_parallel")
       .eq("salon_id", salon.id)
+      .eq("is_active", true)
       .order("sort"),
     db
       .from("specialists")
       .select("id, name, title, allows_parallel")
       .eq("salon_id", salon.id)
+      .eq("is_active", true)
       .order("name"),
   ]);
   if (lines.error) fail(lines.error);
@@ -193,12 +201,23 @@ export async function loadSalonOffers(db: Db, slug: string) {
   const salon = await managedSalon(db, slug);
   if (!salon) return null;
   const [services, specialists, offers] = await Promise.all([
-    db.from("services").select("id, name").eq("salon_id", salon.id).order("sort"),
-    db.from("specialists").select("id, name, title").eq("salon_id", salon.id).order("name"),
+    db
+      .from("services")
+      .select("id, name")
+      .eq("salon_id", salon.id)
+      .eq("is_active", true)
+      .order("sort"),
+    db
+      .from("specialists")
+      .select("id, name, title")
+      .eq("salon_id", salon.id)
+      .eq("is_active", true)
+      .order("name"),
     db
       .from("specialist_services")
       .select("id, specialist_id, service_id, duration_min, cleanup_min, price")
-      .eq("salon_id", salon.id),
+      .eq("salon_id", salon.id)
+      .eq("is_active", true),
   ]);
   if (services.error) fail(services.error);
   if (specialists.error) fail(specialists.error);
@@ -246,4 +265,195 @@ export async function saveOffer(
     return { ok: false, reason: "failed" };
   }
   return data.length === 1 ? { ok: true } : { ok: false, reason: "forbidden" };
+}
+
+export type CatalogChange =
+  | { kind: "addLine"; name: string }
+  | { kind: "updateLine"; id: string; name: string; active: boolean }
+  | { kind: "addService"; lineId: string; name: string; zone: Zone }
+  | { kind: "updateService"; id: string; name: string; zone: Zone; active: boolean }
+  | { kind: "addSpecialist"; name: string; title: string }
+  | { kind: "updateSpecialist"; id: string; name: string; title: string; active: boolean }
+  | ({ kind: "addOffer"; specialistId: string; serviceId: string } & OfferValues)
+  | { kind: "removeOffer"; offerId: string };
+
+/** Everything a manager sets up, switched-off items included, or null when the caller does not manage the salon. */
+export async function loadSalonCatalog(db: Db, slug: string) {
+  const salon = await managedSalon(db, slug);
+  if (!salon) return null;
+  const [lines, services, specialists, offers] = await Promise.all([
+    db.from("lines").select("id, name, is_active").eq("salon_id", salon.id).order("sort"),
+    db
+      .from("services")
+      .select("id, line_id, name, zone, is_active")
+      .eq("salon_id", salon.id)
+      .order("sort"),
+    db
+      .from("specialists")
+      .select("id, name, title, is_active")
+      .eq("salon_id", salon.id)
+      .order("name"),
+    db
+      .from("specialist_services")
+      .select("id, specialist_id, service_id")
+      .eq("salon_id", salon.id)
+      .eq("is_active", true),
+  ]);
+  if (lines.error) fail(lines.error);
+  if (services.error) fail(services.error);
+  if (specialists.error) fail(specialists.error);
+  if (offers.error) fail(offers.error);
+  return {
+    salon: { name: salon.name, slug: salon.slug },
+    lines: lines.data.map((l) => ({
+      id: l.id,
+      name: l.name,
+      active: l.is_active,
+      services: services.data
+        .filter((s) => s.line_id === l.id)
+        .map((s) => ({ id: s.id, name: s.name, zone: s.zone, active: s.is_active })),
+    })),
+    specialists: specialists.data.map((sp) => ({
+      id: sp.id,
+      name: sp.name,
+      title: sp.title,
+      active: sp.is_active,
+      offers: offers.data
+        .filter((o) => o.specialist_id === sp.id)
+        .map((o) => ({ id: o.id, serviceId: o.service_id })),
+    })),
+  };
+}
+
+function saved(result: {
+  data: { id: string }[] | null;
+  error: { message: string } | null;
+}): SaveResult {
+  if (result.error || !result.data) {
+    console.error(result.error);
+    return { ok: false, reason: "failed" };
+  }
+  // The database policies repeat the manager check; a write that touches no row was refused there.
+  return result.data.length === 1 ? { ok: true } : { ok: false, reason: "forbidden" };
+}
+
+/** Sort value that puts a new row after the existing ones. */
+async function nextSort(db: Db, table: "lines" | "services", salonId: string) {
+  const { data } = await db
+    .from(table)
+    .select("sort")
+    .eq("salon_id", salonId)
+    .order("sort", { ascending: false })
+    .limit(1);
+  return (data?.[0]?.sort ?? 0) + 1;
+}
+
+/** Adds, renames or switches off lines, services, specialists and what each specialist offers. Nothing is deleted. */
+export async function saveCatalogChange(
+  db: Db,
+  slug: string,
+  change: CatalogChange,
+): Promise<SaveResult> {
+  const salon = await managedSalon(db, slug);
+  if (!salon) return { ok: false, reason: "forbidden" };
+  const salon_id = salon.id;
+  switch (change.kind) {
+    case "addLine":
+      return saved(
+        await db
+          .from("lines")
+          .insert({ salon_id, name: change.name, sort: await nextSort(db, "lines", salon_id) })
+          .select("id"),
+      );
+    case "updateLine":
+      return saved(
+        await db
+          .from("lines")
+          .update({ name: change.name, is_active: change.active })
+          .eq("id", change.id)
+          .eq("salon_id", salon_id)
+          .select("id"),
+      );
+    case "addService":
+      return saved(
+        await db
+          .from("services")
+          .insert({
+            salon_id,
+            line_id: change.lineId,
+            name: change.name,
+            zone: change.zone,
+            sort: await nextSort(db, "services", salon_id),
+          })
+          .select("id"),
+      );
+    case "updateService":
+      return saved(
+        await db
+          .from("services")
+          .update({ name: change.name, zone: change.zone, is_active: change.active })
+          .eq("id", change.id)
+          .eq("salon_id", salon_id)
+          .select("id"),
+      );
+    case "addSpecialist":
+      return saved(
+        await db
+          .from("specialists")
+          .insert({ salon_id, name: change.name, title: change.title })
+          .select("id"),
+      );
+    case "updateSpecialist":
+      return saved(
+        await db
+          .from("specialists")
+          .update({ name: change.name, title: change.title, is_active: change.active })
+          .eq("id", change.id)
+          .eq("salon_id", salon_id)
+          .select("id"),
+      );
+    case "addOffer": {
+      if (offerProblem(change)) return { ok: false, reason: "failed" };
+      const values = {
+        duration_min: change.duration,
+        cleanup_min: change.cleanup,
+        price: change.price,
+      };
+      // A service removed earlier is still stored switched off; adding it again switches it back on.
+      const { data: existing, error } = await db
+        .from("specialist_services")
+        .select("id")
+        .eq("salon_id", salon_id)
+        .eq("specialist_id", change.specialistId)
+        .eq("service_id", change.serviceId)
+        .maybeSingle();
+      if (error) return saved({ data: null, error });
+      return saved(
+        existing
+          ? await db
+              .from("specialist_services")
+              .update({ ...values, is_active: true })
+              .eq("id", existing.id)
+              .select("id")
+          : await db
+              .from("specialist_services")
+              .insert({
+                salon_id,
+                specialist_id: change.specialistId,
+                service_id: change.serviceId,
+                ...values,
+              })
+              .select("id"),
+      );
+    }
+    case "removeOffer":
+      return saved(
+        await db
+          .from("specialist_services")
+          .update({ is_active: false })
+          .eq("id", change.offerId)
+          .eq("salon_id", salon_id)
+          .select("id"),
+      );
+  }
 }

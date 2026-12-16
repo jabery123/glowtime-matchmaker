@@ -57,6 +57,7 @@ src/
     _authenticated/panel.$slug.tsx   /panel/:slug  salon settings
     _authenticated/panel.$slug_.bookings.tsx   /panel/:slug/bookings?day=  a day's visits and status changes
    _authenticated/panel.$slug_.prices.tsx   /panel/:slug/prices  each specialist's duration, cleanup and price per service
+    _authenticated/panel.$slug_.catalog.tsx  /panel/:slug/catalog lines, services, specialists and which services each one offers
   components/booking/BookingFlow.tsx   the customer booking flow (services -> time -> suggestions -> confirm)
   components/ui/               shadcn/ui primitives
   lib/
@@ -66,6 +67,8 @@ src/
     panel.functions.ts         signed-in server functions for the salon panel
     panel.server.ts            server-only data access for the panel (runs as the signed-in user)
     booking-status.ts          visit life cycle: which status may follow which (tested)
+    offer-rules.ts             limits for duration, cleanup and price (tested)
+    catalog-rules.ts           zones and name rule for lines, services and specialists (tested)
     format.ts                  Persian digits, Toman, clock times, Jalali dates, phone normalising
   integrations/supabase/       generated database client and types (do not edit)
   test/                        Vitest tests (engine rules live in scheduling-engine.test.ts)
@@ -101,6 +104,11 @@ Key database objects:
 - `is_salon_manager(_salon)`: true when the signed-in user's email is a manager of that salon.
   Managers may update only `parallel_enabled`, `show_durations` and `allows_parallel` of their own salon,
   and may read `bookings` and `booking_items` of their own salon.
+- Catalog management: managers may insert `lines`, `services`, `specialists`, `specialist_services`
+  of their own salon and update names, zone, sort and `is_active`. Nothing is deleted: rows are
+  switched off (`is_active = false`). The public sees only active rows; managers also see inactive ones.
+  Trigger `check_same_salon` keeps a service's line and an offer's specialist and service in the same salon.
+  `loadCatalog` (customer side) drops services of inactive lines and offers of inactive specialists or services.
 - `set_booking_status(p_booking, p_status)`: the only way a manager changes a visit's status.
   `completed`, `cancelled` and `no_show` are final; `cancelled` and `no_show` set `booking_items.is_active = false`,
   which frees the specialist's time. Allowed transitions live in `src/lib/booking-status.ts`.
@@ -160,15 +168,15 @@ Done and verified: scheduling engine with tests; customer booking page; per-salo
 simultaneous services and visible durations applied to booking; manager sign-in (`/auth`) and the
 salon settings screen (confirmed by the owner in the published app).
 
-Written, typechecked and checked at database level, not yet clicked through by a signed-in manager:
-the daily visits screen (`/panel/:slug/bookings`) and the price and duration editor
-(`/panel/:slug/prices`; limits in `src/lib/offer-rules.ts`, repeated as a database CHECK; a change
-never alters existing bookings, which store their own price and times).
+Written and typechecked, not yet clicked through by a signed-in manager (the agent cannot sign in
+with the owner's Google account): the daily visits screen (`/panel/:slug/bookings`), the price and
+duration editor (`/panel/:slug/prices`; limits in `src/lib/offer-rules.ts`, repeated as a database
+CHECK) and the catalog screen (`/panel/:slug/catalog`).
+
+Publishing note: front-end changes reach the published site only after the owner presses Publish
+in Lovable; database changes are live at once. GitHub receives every commit automatically.
 
 Sign-in note: Google / Lovable sign-in can fail silently for visitors behind some proxies or blocked
 IP ranges (seen from Iran); it is a network issue, not an app bug.
 
-Next, in order (details in `roadmap.md`): manage lines,
-services, specialists, prices, hours and closures; manual booking and reschedule; customer
-account (view, cancel, reschedule); service order rules and room capacity; reports, discounts,
-reviews, waiting list, photos; SMS and payment last.
+Next: follow `roadmap.md` top to bottom (it is phased by dependency).

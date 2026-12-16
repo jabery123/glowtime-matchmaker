@@ -22,7 +22,8 @@ function publicClient() {
     global: {
       fetch: (input, init) => {
         const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
+          h.delete("Authorization");
         h.set("apikey", key);
         return fetch(input, { ...init, headers: h });
       },
@@ -32,7 +33,10 @@ function publicClient() {
 
 function salonNow() {
   const local = new Date(Date.now() + TEHRAN_OFFSET_MIN * 60_000);
-  return { day: local.toISOString().slice(0, 10), minute: local.getUTCHours() * 60 + local.getUTCMinutes() };
+  return {
+    day: local.toISOString().slice(0, 10),
+    minute: local.getUTCHours() * 60 + local.getUTCMinutes(),
+  };
 }
 
 function bookableDays(): string[] {
@@ -61,7 +65,9 @@ export async function loadCatalog(slug: string) {
   const db = publicClient();
   const { data: salon, error } = await db
     .from("salons")
-    .select("id, name, slug, tagline, phone, address, city, slot_step_min, parallel_enabled, show_durations")
+    .select(
+      "id, name, slug, tagline, phone, address, city, slot_step_min, parallel_enabled, show_durations",
+    )
     .eq("slug", slug)
     .maybeSingle();
   if (error) {
@@ -71,14 +77,33 @@ export async function loadCatalog(slug: string) {
   if (!salon) return null;
   const [lines, services, specialists, offers, hours] = await Promise.all([
     db.from("lines").select("id, name").eq("salon_id", salon.id).order("sort"),
-    db.from("services").select("id, line_id, name, zone, allows_parallel").eq("salon_id", salon.id).order("sort"),
-    db.from("specialists").select("id, name, title, allows_parallel").eq("salon_id", salon.id).order("name"),
+    db
+      .from("services")
+      .select("id, line_id, name, zone, allows_parallel")
+      .eq("salon_id", salon.id)
+      .order("sort"),
+    db
+      .from("specialists")
+      .select("id, name, title, allows_parallel")
+      .eq("salon_id", salon.id)
+      .order("name"),
     db
       .from("specialist_services")
       .select("specialist_id, service_id, duration_min, cleanup_min, price")
       .eq("salon_id", salon.id),
-    db.from("work_hours").select("specialist_id, weekday, start_min, end_min").eq("salon_id", salon.id),
+    db
+      .from("work_hours")
+      .select("specialist_id, weekday, start_min, end_min")
+      .eq("salon_id", salon.id),
   ]);
+  // Only what a customer may book: services of active lines, offers of active specialists and services.
+  const lineIds = new Set(check(lines).map((l) => l.id));
+  const liveServices = check(services).filter((s) => lineIds.has(s.line_id));
+  const serviceIds = new Set(liveServices.map((s) => s.id));
+  const specialistIds = new Set(check(specialists).map((s) => s.id));
+  const liveOffers = check(offers).filter(
+    (o) => serviceIds.has(o.service_id) && specialistIds.has(o.specialist_id),
+  );
   return {
     salon: {
       id: salon.id,
@@ -93,7 +118,7 @@ export async function loadCatalog(slug: string) {
       showDurations: salon.show_durations,
     },
     lines: check(lines),
-    services: check(services).map((s) => ({
+    services: liveServices.map((s) => ({
       id: s.id,
       lineId: s.line_id,
       name: s.name,
@@ -106,7 +131,7 @@ export async function loadCatalog(slug: string) {
       title: s.title,
       parallel: s.allows_parallel,
     })),
-    offers: check(offers).map((o) => ({
+    offers: liveOffers.map((o) => ({
       specialistId: o.specialist_id,
       serviceId: o.service_id,
       duration: o.duration_min,
@@ -127,7 +152,11 @@ type Catalog = NonNullable<Awaited<ReturnType<typeof loadCatalog>>>;
 
 async function engineData(catalog: Catalog, from: string, to: string): Promise<EngineData> {
   const busy = check(
-    await publicClient().rpc("get_busy_intervals", { p_salon: catalog.salon.id, p_from: from, p_to: to }),
+    await publicClient().rpc("get_busy_intervals", {
+      p_salon: catalog.salon.id,
+      p_from: from,
+      p_to: to,
+    }),
   );
   return {
     services: catalog.services,
@@ -136,7 +165,12 @@ async function engineData(catalog: Catalog, from: string, to: string): Promise<E
     step: catalog.salon.step,
     parallelEnabled: catalog.salon.parallelEnabled,
     soloSpecialists: catalog.specialists.filter((s) => !s.parallel).map((s) => s.id),
-    busy: busy.map((b) => ({ specialistId: b.specialist_id, day: b.day, start: b.start_min, end: b.end_min })),
+    busy: busy.map((b) => ({
+      specialistId: b.specialist_id,
+      day: b.day,
+      start: b.start_min,
+      end: b.end_min,
+    })),
   };
 }
 
@@ -171,8 +205,7 @@ export async function searchSuggestions(input: {
 }
 
 export type BookingResult =
-  | { ok: true; code: string }
-  | { ok: false; reason: "taken" | "invalid" | "failed" };
+  { ok: true; code: string } | { ok: false; reason: "taken" | "invalid" | "failed" };
 
 export async function placeBooking(input: {
   slug: string;
