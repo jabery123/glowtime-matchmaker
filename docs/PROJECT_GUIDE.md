@@ -109,6 +109,7 @@ Key database objects:
   switched off (`is_active = false`). The public sees only active rows; managers also see inactive ones.
   Trigger `check_same_salon` keeps a service's line and an offer's specialist and service in the same salon.
   `loadCatalog` (customer side) drops services of inactive lines and offers of inactive specialists or services.
+  Public reads of `work_hours` are limited to active specialists in active salons; inactive schedules are hidden.
 - `set_booking_status(p_booking, p_status)`: the only way a manager changes a visit's status.
   `completed`, `cancelled` and `no_show` are final; `cancelled` and `no_show` set `booking_items.is_active = false`,
   which frees the specialist's time. Allowed transitions live in `src/lib/booking-status.ts`.

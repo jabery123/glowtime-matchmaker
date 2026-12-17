@@ -43,6 +43,13 @@
       "when": 1797384323026,
       "tag": "0005_manager_catalog_management",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797526554887,
+      "tag": "0006_restrict_public_work_hours",
+      "breakpoints": true
     }
   ]
 }
