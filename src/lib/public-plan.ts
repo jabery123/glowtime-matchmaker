@@ -1,7 +1,9 @@
 import type { Suggestion } from "./scheduling/engine";
 
 /** Customer-safe suggestion shape. Never expose specialist occupancy or cleanup details. */
-export type PublicSuggestion = Omit<Suggestion, "items" | "waiting"> & {
+export type PublicSuggestion = Omit<Suggestion, "items" | "waiting" | "end" | "tags"> & {
+  end: number | null;
+  tags: Suggestion["tags"];
   items: {
     serviceId: string;
     specialistId: string;
@@ -24,6 +26,8 @@ export function toPublicSuggestions(
 ): PublicSuggestion[] {
   return suggestions.map(({ items, waiting: _waiting, ...plan }) => ({
     ...plan,
+    end: showDurations ? plan.end : null,
+    tags: showDurations ? plan.tags : plan.tags.filter((tag) => tag !== "shortest"),
     parallel: items.some((a, i) =>
       items.some((b, j) => i < j && a.start < b.end && b.start < a.end),
     ),
