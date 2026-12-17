@@ -581,5 +581,97 @@ refused(
   ),
 );
 
+console.log("13. A specialist reads their own login row, and only that");
+const Y = "yas@example.com"; // specialist login for SP2, salon A
+const Z = "zed@example.com"; // specialist login for SPB, salon B
+await superuser(
+  `insert into salon_members (salon_id,email,role,specialist_id,can_edit_schedule) values ($1,$2,'specialist',$3,true)`,
+  [A, X, SP1],
+);
+await superuser(
+  `insert into salon_members (salon_id,email,role,specialist_id) values ($1,$2,'specialist',$3)`,
+  [A, Y, SP2],
+);
+await superuser(
+  `insert into salon_members (salon_id,email,role,specialist_id) values ($1,$2,'specialist',$3)`,
+  [B, Z, SPB],
+);
+async function ownRowChecks(label) {
+  // The exact reads listMySalons and salonAccess make (staff.server.ts).
+  const home = await as(
+    X,
+    `select m.role, m.specialist_id, s.slug from salon_members m join salons s on s.id = m.salon_id where m.email = $1`,
+    [X],
+  );
+  check(
+    `${label}: listMySalons read returns salon A with role specialist for SP1`,
+    home.ok &&
+      home.n === 1 &&
+      home.rows[0].role === "specialist" &&
+      home.rows[0].specialist_id === SP1,
+    home,
+  );
+  const work = await as(
+    X,
+    `select specialist_id, can_edit_services, can_define_services, can_edit_schedule, can_edit_time_off
+       from salon_members where salon_id = $1 and role = 'specialist' and email = $2`,
+    [A, X],
+  );
+  check(
+    `${label}: salonAccess read finds SP1 with its permissions`,
+    work.ok &&
+      work.n === 1 &&
+      work.rows[0].specialist_id === SP1 &&
+      work.rows[0].can_edit_schedule === true,
+    work,
+  );
+  const all = await as(X, `select email from salon_members`);
+  check(
+    `${label}: a specialist sees no row but their own`,
+    all.ok && all.rows.length === 1 && all.rows[0].email === X,
+    all,
+  );
+  refused(
+    `${label}: cannot read another specialist of the same salon`,
+    await as(X, `select id from salon_members where email = $1`, [Y]),
+  );
+  refused(
+    `${label}: cannot read the salon's manager row`,
+    await as(X, `select id from salon_members where email = $1`, [MA]),
+  );
+  refused(
+    `${label}: cannot read salon B's members`,
+    await as(X, `select id from salon_members where salon_id = $1`, [B]),
+  );
+  const mgr = await as(MA, `select email from salon_members where salon_id = $1`, [A]);
+  check(
+    `${label}: manager of A still reads all of A's members`,
+    mgr.ok && mgr.rows.length === 3,
+    mgr,
+  );
+  refused(
+    `${label}: manager of A cannot read salon B's members`,
+    await as(MA, `select id from salon_members where salon_id = $1`, [B]),
+  );
+  await db.exec(`set role anon`);
+  let anonRows;
+  try {
+    anonRows = { ok: true, n: (await db.query(`select id from salon_members`)).rows.length };
+  } catch (e) {
+    anonRows = { ok: false, err: e.message };
+  } finally {
+    await db.exec(`reset role`);
+  }
+  refused(`${label}: anon reads no member`, anonRows);
+}
+await ownRowChecks("with 0002 policy");
+// Without 0002's own-membership policy, 0006's own policy alone must still let the specialist in.
+await superuser(`drop policy "Members can read their own memberships" on salon_members`);
+await ownRowChecks("0006 policy alone");
+await superuser(
+  `create policy "Members can read their own memberships" on salon_members for select to authenticated
+     using (email = lower((select auth.jwt()) ->> 'email'))`,
+);
+
 console.log(failures === 0 ? "\nALL CHECKS PASSED" : `\n${failures} CHECK(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

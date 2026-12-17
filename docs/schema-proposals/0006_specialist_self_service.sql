@@ -107,6 +107,12 @@ GRANT UPDATE (can_edit_services, can_define_services, can_edit_schedule, can_edi
   ON public.salon_members TO authenticated;
 CREATE POLICY "Managers can read their salon members" ON public.salon_members FOR SELECT TO authenticated
   USING (public.is_salon_manager(salon_id));
+-- A specialist reads only their own login row (salon, linked specialist, permissions): the home panel
+-- (listMySalons) and the workspace (salonAccess) need it. 0002's "Members can read their own memberships"
+-- already allows this; it is restated here so 0006 does not depend on that older policy. No other
+-- specialist's row, no other salon's members, nothing for anon.
+CREATE POLICY "Specialists can read their own login" ON public.salon_members FOR SELECT TO authenticated
+  USING (role = 'specialist' AND email = lower((select auth.jwt()) ->> 'email'));
 CREATE POLICY "Managers can add specialist logins" ON public.salon_members FOR INSERT TO authenticated
   WITH CHECK (public.is_salon_manager(salon_id) AND role = 'specialist');
 CREATE POLICY "Managers can change specialist permissions" ON public.salon_members FOR UPDATE TO authenticated

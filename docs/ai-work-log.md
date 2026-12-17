@@ -26,6 +26,15 @@ Do not repeat a full architecture or security audit unless the assigned task spe
   errors, 3 warnings (react-refresh); whole-repo ESLint: 633 errors, the same count as on `c23dfc3` (all
   in untouched files). `check-0006.mjs` on PGlite 0.6.3 (in-memory PostgreSQL 19 build; Supabase runs 17), migrations 0000-0006: 65/65
   checks passed; control run with the same-salon triggers and the station line check removed: 7 checks fail, as expected.
+- **Fix 2026-12-17 (review of PR #2):** reviewer found the 0006 SELECT policy on `salon_members` covers managers
+  only, so `listMySalons` and `salonAccess` could not see a specialist's own row. 0002's "Members can read their
+  own memberships" already allowed it; 0006 now adds its own "Specialists can read their own login"
+  (`role = 'specialist'` and own email) so it does not depend on 0002. `check-0006.mjs` section 13 (18 checks,
+  run with and without the 0002 policy): own row readable, other specialist / manager row / salon B unreadable,
+  manager still reads own salon, anon nothing. Control: without the new policy and the 0002 policy, 3 fail.
+  `staff-server.test.ts` +4 tests (listMySalons role, salonAccess own workspace, another specialist refused,
+  no row refused). Vitest 63/63, `tsc` clean, `vite build` passed, ESLint on changed files 0 errors,
+  check-0006 83/83. CI: none configured on the repo.
 - **Not done / open:** not clicked through in the live app (needs 0006 applied and a signed-in manager and
   specialist). Station capacity in the engine; salon-wide closures; a specialist's own visit list.
   `getMySalons` in `panel.functions.ts` is no longer used by the panel home and would list a salon twice for

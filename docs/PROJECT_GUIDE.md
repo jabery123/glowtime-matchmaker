@@ -119,6 +119,9 @@ PostgreSQL and checks the access rules):
 Access functions (security definer): `specialist_can(salon, specialist, what)`, `can_manage_specialist(...)`
 (manager or permitted own specialist), `can_define_in_salon(salon)`, `is_salon_staff(salon)`.
 Managers may add, change and remove only `role = 'specialist'` members.
+Reading `salon_members`: a manager reads the members of their own salon; a specialist reads only their own
+login row (policy "Specialists can read their own login", which `listMySalons` and `salonAccess` rely on);
+anon reads nothing.
 
 Same-salon triggers: `specialist_id` in `work_hours`, `work_days`, `time_off` and `salon_members` must belong
 to the row's salon; a station must belong to the row's salon and, when tied to a line, to the service's line.
