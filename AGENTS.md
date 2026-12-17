@@ -38,3 +38,13 @@ use the editor.
 - UI text is Persian, RTL, Jalali dates via `src/lib/format.ts`; engine tests live in `src/test/`.
 - Salon choices that change what a customer may see (e.g. hidden durations) are applied in the server function's response, not only in the UI. Why: a hidden value must not reach the browser.
 - `docs/PROJECT_GUIDE.md` is the hand-over document for other developers and AI models; update it in the same change whenever a table, route, engine rule or standard changes. Why: the owner continues the project with different tools and must not re-explain it.
+
+
+## AI collaboration workflow
+
+Before starting a task, read `docs/ai-work-log.md` in addition to this file, `docs/PROJECT_GUIDE.md` and `roadmap.md`.
+
+- Do not repeat a full project, architecture or security audit by default. Prior reviews and open findings are recorded in `docs/ai-work-log.md`; work on the assigned item only.
+- Use a dedicated branch for each task. Never push directly to `main` or rewrite published history.
+- Keep changes narrowly scoped, add focused tests, and report only validation that was actually executed.
+- Update `docs/ai-work-log.md` and `docs/PROJECT_GUIDE.md` when a change affects project behavior or architecture.

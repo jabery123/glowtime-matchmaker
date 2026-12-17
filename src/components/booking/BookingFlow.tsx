@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createBooking, findSuggestions, type getCatalog } from "@/lib/booking.functions";
 import { clock, jalaliLong, jalaliParts, minutesText, normalizePhone, toman } from "@/lib/format";
-import type { Suggestion } from "@/lib/scheduling/engine";
+import type { PublicSuggestion } from "@/lib/public-plan";
 import { cn } from "@/lib/utils";
 
 type Catalog = NonNullable<Awaited<ReturnType<typeof getCatalog>>>;
@@ -32,7 +32,7 @@ const chip = (active: boolean) =>
     active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary",
   );
 
-const planKey = (p: Suggestion) => `${p.day}|${p.items.map((i) => `${i.serviceId}:${i.specialistId}:${i.start}`).join(",")}`;
+const planKey = (p: PublicSuggestion) => `${p.day}|${p.items.map((i) => `${i.serviceId}:${i.specialistId}:${i.start}`).join(",")}`;
 
 export function BookingFlow({ catalog }: { catalog: Catalog }) {
   const slug = catalog.salon.slug;
@@ -41,11 +41,11 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
   const [chosen, setChosen] = useState<Record<string, string | null>>({});
   const [day, setDay] = useState<string | null>(null);
   const [period, setPeriod] = useState<Period>("any");
-  const [selected, setSelected] = useState<Suggestion | null>(null);
+  const [selected, setSelected] = useState<PublicSuggestion | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ code: string; plan: Suggestion } | null>(null);
+  const [done, setDone] = useState<{ code: string; plan: PublicSuggestion } | null>(null);
 
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -69,7 +69,7 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
   });
 
   const booking = useMutation({
-    mutationFn: (plan: Suggestion) =>
+    mutationFn: (plan: PublicSuggestion) =>
       book({
         data: {
           slug,
@@ -307,13 +307,13 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                   <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
                     <div className="min-w-0">
                       <p className="text-2xl font-extrabold">
-                        {showDurations ? `${clock(plan.start)} تا ${clock(plan.end)}` : `ساعت ${clock(plan.start)}`}
+                        {showDurations && plan.end !== null ? `${clock(plan.start)} تا ${clock(plan.end)}` : `ساعت ${clock(plan.start)}`}
                       </p>
                       <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                         <Clock className="size-4 shrink-0" />
-                        {showDurations
+                        {showDurations && plan.end !== null
                           ? `حضور ${minutesText(plan.end - plan.start)}`
-                          : `پایان حدود ساعت ${clock(plan.end)}`}
+                          : "مدت حضور و زمان پایان به ترکیب خدمات بستگی دارد."}
                       </p>
                     </div>
                     <p className="shrink-0 font-bold">{toman(plan.total)}</p>
@@ -391,13 +391,13 @@ function PlanItems({
   specialistName,
   showTimes,
 }: {
-  plan: Suggestion;
+  plan: PublicSuggestion;
   serviceName: Map<string, string>;
   specialistName: Map<string, string>;
   /** False when the salon keeps service durations private. */
   showTimes: boolean;
 }) {
-  const parallel = plan.items.some((a, i) => plan.items.some((b, j) => i < j && a.start < b.end && b.start < a.end));
+  const parallel = plan.parallel;
   return (
     <div className="mt-3 text-start">
       {parallel && (
@@ -411,7 +411,7 @@ function PlanItems({
             key={`${item.serviceId}-${item.start}`}
             className={cn("grid gap-3", showTimes && "grid-cols-[auto_minmax(0,1fr)]")}
           >
-            {showTimes && (
+            {showTimes && item.end !== null && (
               <span className="font-bold tabular-nums">
                 {clock(item.start)} تا {clock(item.end)}
               </span>
