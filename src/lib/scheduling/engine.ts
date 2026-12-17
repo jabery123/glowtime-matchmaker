@@ -20,6 +20,13 @@ export interface WorkWindow {
   start: number;
   end: number;
 }
+/** Working hours for one calendar date; they replace that specialist's weekly windows on that date. */
+export interface DayWindow {
+  specialistId: string;
+  day: string;
+  start: number;
+  end: number;
+}
 export interface Busy {
   specialistId: string;
   day: string;
@@ -52,6 +59,8 @@ export interface EngineData {
   services: ServiceInfo[];
   offers: Offer[];
   windows: WorkWindow[];
+  /** Per-date hours (optional). A specialist with any row on a date works only those windows that day. */
+  dayWindows?: DayWindow[];
   busy: Busy[];
   step: number;
   /** Salon-wide switch: when false every service of a customer runs one after another. */
@@ -139,8 +148,18 @@ interface DayContext {
 function dayContext(data: EngineData, day: string): DayContext {
   const weekday = weekdayOf(day);
   const windowsBySpecialist = new Map<string, WorkWindow[]>();
+  const dated = new Set<string>();
+  for (const d of data.dayWindows ?? []) {
+    if (d.day !== day) continue;
+    dated.add(d.specialistId);
+    const w: WorkWindow = { specialistId: d.specialistId, weekday, start: d.start, end: d.end };
+    windowsBySpecialist.set(d.specialistId, [
+      ...(windowsBySpecialist.get(d.specialistId) ?? []),
+      w,
+    ]);
+  }
   for (const w of data.windows) {
-    if (w.weekday !== weekday) continue;
+    if (w.weekday !== weekday || dated.has(w.specialistId)) continue;
     windowsBySpecialist.set(w.specialistId, [...(windowsBySpecialist.get(w.specialistId) ?? []), w]);
   }
   const busyBySpecialist = new Map<string, Busy[]>();

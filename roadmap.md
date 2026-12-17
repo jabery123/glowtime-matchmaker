@@ -85,3 +85,18 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 - [ ] Online payment / deposit; refund under the cancellation rule
 - [ ] Salon subscription plans and billing for the platform
 - [ ] Legal pages, search-engine setup, installable app, error monitoring, backup check
+
+
+## Current isolated-draft integration checkpoint — 2026-12-17
+
+- [x] Read Hark PR #2 and its exact head; preserve original implementation and existing migration 0006.
+- [x] Query draft and production: specialist proposal absent in both; apply adapted 0007/0008 to draft only.
+- [x] Regenerate actual types through migration tool; remove temporary wrapper dependency; preserve server-side public suggestion privacy.
+- [x] Typecheck and 65 focused/existing Vitest tests passed.
+- [x] `bun run build` passed; recorded the actual result in the guide.
+- [ ] Exercise staff, specialist (all tabs), catalog and prices in the browser with invented manager/specialist accounts.
+- [ ] Exercise real draft RLS/permissions across two salons; compare old booking prices/times before and after edits.
+- [ ] Adapt the archived SQL checker to the recorded migrations before running it (avoid duplicate proposal execution).
+- [ ] Finish future identity/owner-creation/publication-state assessment if further decisions are required; no registration product screens in this mission.
+
+Remaining validation waits for available credits. Do not accept or merge PR #2 based on this partial checkpoint. Draft data never transfers to the app.

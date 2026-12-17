@@ -148,8 +148,7 @@ Ranking: soonest = earliest day, then earliest end, then price; cheapest = lowes
 shortest = smallest span. The list is then filled with other days and parts of the day
 (morning / afternoon / evening) so the customer sees real variety.
 
-A salon may hide service durations (`show_durations = false`). The server then removes durations
-from the response, and the customer sees only the start time and an approximate end of the visit.
+A salon may hide service durations (`show_durations = false`). `toPublicSuggestions` removes item ends, aggregate end and the shortest tag; cleanup occupancy and waiting never leave the server. The customer sees the visit start and the server-computed parallel indicator.
 
 ## 6. Coding standards
 
@@ -174,10 +173,34 @@ with the owner's Google account): the daily visits screen (`/panel/:slug/booking
 duration editor (`/panel/:slug/prices`; limits in `src/lib/offer-rules.ts`, repeated as a database
 CHECK) and the catalog screen (`/panel/:slug/catalog`).
 
-Publishing note: front-end changes reach the published site only after the owner presses Publish
-in Lovable; database changes are live at once. GitHub receives every commit automatically.
+Publishing note: changes in an isolated draft affect only that draft. Acceptance applies recorded migrations to the app, but never transfers draft rows and never publishes. Draft commits do not sync to GitHub until acceptance or an explicitly requested PR action.
 
 Sign-in note: Google / Lovable sign-in can fail silently for visitors behind some proxies or blocked
 IP ranges (seen from Iran); it is a network issue, not an app bug.
 
 Next: follow `roadmap.md` top to bottom (it is phased by dependency).
+
+
+## 8. Hark integration — isolated draft, 2026-12-17
+
+Source: PR #2, `hark/specialist-self-service` at `0a52e1ebd3e87a570d6e0880aeb1144d802f4086`, based on `fix/public-duration-leak` at `c23dfc3`. No PR was merged. Existing migrations 0000–0006 were not edited.
+
+Both the draft and production were queried before migration: neither had `stations`, `work_days` or the specialist membership columns. The original proposal remains an archival proposal, not migration 0006. Its necessary changes were applied ONLY to the isolated draft as:
+- `0007_specialist_self_service_integration`: specialist membership and four permissions, stations, station links, date hours, same-salon triggers and transactional schedule/service RPCs.
+- `0008_specialist_service_optional_arguments`: nullable-default optional RPC arguments so the generated client can omit a new/existing line or station without fake schema types.
+
+The migration tool regenerated `types.ts`. Hark's temporary `staff-db.ts` was not imported; all calls use `SupabaseClient<Database>`. Generated routing was updated by the watcher, not manually.
+
+Public weekly and date hours remain limited to active specialists in active salons. Private time-off reasons and inactive offers are read only by the manager or linked specialist, not every specialist in the salon. Inactive own schedules and salons have staff read paths. Specialist writes require the corresponding permission and own specialist; same-salon triggers also reject forged foreign IDs. Existing bookings are never rewritten by staff saves. Stations are configuration only: capacity is NOT enforced by the engine.
+
+New modules: `staff.server.ts`, `staff.functions.ts`, `staff-rules.ts`, `staff-changes.ts`, `schedule-rules.ts`, `public-plan.ts`, `components/panel/ScheduleParts.tsx`; pages `/panel/:slug/staff` and `/panel/:slug/specialist/:specialistId` (services / hours / time off). Existing catalog and prices pages were identical to Hark and retained. Impossible date validation and overlapping absence minute counting received focused fixes and tests.
+
+Validation at this checkpoint: platform typecheck passed; 65/65 Vitest tests passed; `bun run build` exited 0 (client and server bundles, including staff, specialist, catalog and prices). Actual browser checks, live API RLS tests, historical-booking snapshot comparison and the standalone SQL checker have NOT run. No real manager login was attempted. Original Hark checker must not be run blindly: it reapplies the archived proposal after all migrations and would duplicate 0007. Production remained read-only.
+
+`db/seed.sql` contains invented integration examples, not real customer data; its three example accounts use `DraftOnly-Example-2026!` and the emails manager-integration@example.com, specialist-integration@example.com and outsider-integration@example.com. It was applied transactionally only to the draft, without deleting existing draft bookings. These are disposable test logins, never production credentials.
+
+### Future registration dependencies (assessment only)
+
+Supabase Auth accounts and salon-scoped memberships already separate identity from access. An account alone grants no salon membership or booking visibility. The current social sign-in supports new identities; creating a salon owner without manual membership still needs a protected atomic salon-and-owner creation operation. Do not grant unrestricted salon/member INSERT to all authenticated users.
+
+Before implementing registration: choose stable user-ID binding and verified-email linking for legacy memberships; define owner vs manager permissions; add a separate pending/approved/suspended publication state (not the login role or `is_active`), owner read-own access for pending salons and an approval authority; decide customer booking ownership and a verified claim/backfill path for existing guest bookings. No customer approval by salon managers is needed for creating an identity. No registration form, profile, invitation flow or progress dashboard was added. These decisions and their implementation remain for the separately assigned task.

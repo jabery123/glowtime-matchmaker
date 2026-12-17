@@ -1,13 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { toPublicSuggestions, type PublicSuggestion } from "./public-plan";
 import {
   findPlans,
   suggest,
   validatePlan,
   type EngineData,
   type SearchOptions,
-  type Suggestion,
   type Wanted,
 } from "./scheduling/engine";
 
@@ -150,18 +150,41 @@ export async function loadCatalog(slug: string) {
 
 type Catalog = NonNullable<Awaited<ReturnType<typeof loadCatalog>>>;
 
+/** Hours set for single dates (table `work_days`). Until that table exists, no date has its own hours. */
+async function loadDayWindows(salonId: string, from: string, to: string) {
+  const { data, error } = await publicClient()
+    .from("work_days")
+    .select("specialist_id, day, start_min, end_min")
+    .eq("salon_id", salonId)
+    .gte("day", from)
+    .lte("day", to);
+  if (error) {
+    console.error(error);
+    throw new Error("Could not load salon data");
+  }
+  return data.map((d) => ({
+    specialistId: d.specialist_id,
+    day: d.day,
+    start: d.start_min,
+    end: d.end_min,
+  }));
+}
+
 async function engineData(catalog: Catalog, from: string, to: string): Promise<EngineData> {
-  const busy = check(
-    await publicClient().rpc("get_busy_intervals", {
+  const [busyResult, dayWindows] = await Promise.all([
+    publicClient().rpc("get_busy_intervals", {
       p_salon: catalog.salon.id,
       p_from: from,
       p_to: to,
     }),
-  );
+    loadDayWindows(catalog.salon.id, from, to),
+  ]);
+  const busy = check(busyResult);
   return {
     services: catalog.services,
     offers: catalog.offers,
     windows: catalog.windows,
+    dayWindows,
     step: catalog.salon.step,
     parallelEnabled: catalog.salon.parallelEnabled,
     soloSpecialists: catalog.specialists.filter((s) => !s.parallel).map((s) => s.id),
@@ -187,7 +210,7 @@ export async function searchSuggestions(input: {
   wanted: Wanted[];
   day: string | null;
   period: Period;
-}): Promise<Suggestion[]> {
+}): Promise<PublicSuggestion[]> {
   const catalog = await loadCatalog(input.slug);
   if (!catalog) return [];
   const days = input.day ? catalog.days.filter((d) => d === input.day) : catalog.days;
@@ -201,7 +224,7 @@ export async function searchSuggestions(input: {
     notBefore: { day: now.day, minute: now.minute + LEAD_TIME_MIN },
     ...PERIODS[input.period],
   });
-  return suggest(plans);
+  return toPublicSuggestions(suggest(plans), catalog.salon.showDurations);
 }
 
 export type BookingResult =

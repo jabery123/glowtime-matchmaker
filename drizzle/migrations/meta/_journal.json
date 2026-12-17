@@ -50,6 +50,20 @@
       "when": 1797526554887,
       "tag": "0006_restrict_public_work_hours",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797529586321,
+      "tag": "0007_specialist_self_service_integration",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797529623196,
+      "tag": "0008_specialist_service_optional_arguments",
+      "breakpoints": true
     }
   ]
 }

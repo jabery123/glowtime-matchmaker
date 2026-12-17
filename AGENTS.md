@@ -38,3 +38,5 @@ use the editor.
 - UI text is Persian, RTL, Jalali dates via `src/lib/format.ts`; engine tests live in `src/test/`.
 - Salon choices that change what a customer may see (e.g. hidden durations) are applied in the server function's response, not only in the UI. Why: a hidden value must not reach the browser.
 - `docs/PROJECT_GUIDE.md` is the hand-over document for other developers and AI models; update it in the same change whenever a table, route, engine rule or standard changes. Why: the owner continues the project with different tools and must not re-explain it.
+
+- Specialist access and schedule management reuse `staff.functions.ts` → `staff.server.ts` with the caller’s generated `Database` client, and pure schedule rules; never introduce proposed-schema client casts. Why: RLS and generated types must verify the same actual schema.

@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "17.1"
-  }
   public: {
     Tables: {
       booking_items: {
@@ -28,7 +23,6 @@ export type Database = {
           specialist_id: string
           start_min: number
         }
-        ComputedFields: never
         Insert: {
           booking_id: string
           busy_end_min: number
@@ -99,7 +93,6 @@ export type Database = {
           status: string
           total: number
         }
-        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -142,7 +135,6 @@ export type Database = {
           salon_id: string
           sort: number
         }
-        ComputedFields: never
         Insert: {
           id?: string
           is_active?: boolean
@@ -169,26 +161,40 @@ export type Database = {
       }
       salon_members: {
         Row: {
+          can_define_services: boolean
+          can_edit_schedule: boolean
+          can_edit_services: boolean
+          can_edit_time_off: boolean
           created_at: string
           email: string
           id: string
           role: string
           salon_id: string
+          specialist_id: string | null
         }
-        ComputedFields: never
         Insert: {
+          can_define_services?: boolean
+          can_edit_schedule?: boolean
+          can_edit_services?: boolean
+          can_edit_time_off?: boolean
           created_at?: string
           email: string
           id?: string
           role?: string
           salon_id: string
+          specialist_id?: string | null
         }
         Update: {
+          can_define_services?: boolean
+          can_edit_schedule?: boolean
+          can_edit_services?: boolean
+          can_edit_time_off?: boolean
           created_at?: string
           email?: string
           id?: string
           role?: string
           salon_id?: string
+          specialist_id?: string | null
         }
         Relationships: [
           {
@@ -196,6 +202,13 @@ export type Database = {
             columns: ["salon_id"]
             isOneToOne: false
             referencedRelation: "salons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salon_members_specialist_id_fkey"
+            columns: ["specialist_id"]
+            isOneToOne: false
+            referencedRelation: "specialists"
             referencedColumns: ["id"]
           },
         ]
@@ -215,7 +228,6 @@ export type Database = {
           slug: string
           tagline: string
         }
-        ComputedFields: never
         Insert: {
           address?: string
           city?: string
@@ -257,7 +269,6 @@ export type Database = {
           sort: number
           zone: string
         }
-        ComputedFields: never
         Insert: {
           allows_parallel?: boolean
           id?: string
@@ -305,8 +316,8 @@ export type Database = {
           salon_id: string
           service_id: string
           specialist_id: string
+          station_id: string | null
         }
-        ComputedFields: never
         Insert: {
           cleanup_min?: number
           duration_min: number
@@ -316,6 +327,7 @@ export type Database = {
           salon_id: string
           service_id: string
           specialist_id: string
+          station_id?: string | null
         }
         Update: {
           cleanup_min?: number
@@ -326,6 +338,7 @@ export type Database = {
           salon_id?: string
           service_id?: string
           specialist_id?: string
+          station_id?: string | null
         }
         Relationships: [
           {
@@ -349,6 +362,13 @@ export type Database = {
             referencedRelation: "specialists"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "specialist_services_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
         ]
       }
       specialists: {
@@ -360,7 +380,6 @@ export type Database = {
           salon_id: string
           title: string
         }
-        ComputedFields: never
         Insert: {
           allows_parallel?: boolean
           id?: string
@@ -387,6 +406,51 @@ export type Database = {
           },
         ]
       }
+      stations: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          line_id: string | null
+          name: string
+          salon_id: string
+          sort: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          line_id?: string | null
+          name: string
+          salon_id: string
+          sort?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          line_id?: string | null
+          name?: string
+          salon_id?: string
+          sort?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stations_line_id_fkey"
+            columns: ["line_id"]
+            isOneToOne: false
+            referencedRelation: "lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stations_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       time_off: {
         Row: {
           day: string
@@ -397,7 +461,6 @@ export type Database = {
           specialist_id: string
           start_min: number
         }
-        ComputedFields: never
         Insert: {
           day: string
           end_min?: number
@@ -433,6 +496,48 @@ export type Database = {
           },
         ]
       }
+      work_days: {
+        Row: {
+          day: string
+          end_min: number
+          id: string
+          salon_id: string
+          specialist_id: string
+          start_min: number
+        }
+        Insert: {
+          day: string
+          end_min: number
+          id?: string
+          salon_id: string
+          specialist_id: string
+          start_min: number
+        }
+        Update: {
+          day?: string
+          end_min?: number
+          id?: string
+          salon_id?: string
+          specialist_id?: string
+          start_min?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_days_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_days_specialist_id_fkey"
+            columns: ["specialist_id"]
+            isOneToOne: false
+            referencedRelation: "specialists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       work_hours: {
         Row: {
           end_min: number
@@ -442,7 +547,6 @@ export type Database = {
           start_min: number
           weekday: number
         }
-        ComputedFields: never
         Insert: {
           end_min: number
           id?: string
@@ -481,6 +585,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_define_in_salon: { Args: { _salon: string }; Returns: boolean }
+      can_manage_specialist: {
+        Args: { _salon: string; _specialist: string; _what: string }
+        Returns: boolean
+      }
       create_booking: {
         Args: {
           p_day: string
@@ -488,6 +597,21 @@ export type Database = {
           p_name: string
           p_phone: string
           p_salon: string
+        }
+        Returns: string
+      }
+      define_specialist_service: {
+        Args: {
+          _cleanup?: number
+          _duration?: number
+          _line?: string
+          _name?: string
+          _new_line?: string
+          _price?: number
+          _salon: string
+          _specialist: string
+          _station?: string
+          _zone?: string
         }
         Returns: string
       }
@@ -500,9 +624,43 @@ export type Database = {
           start_min: number
         }[]
       }
+      is_own_specialist: {
+        Args: { _salon: string; _specialist: string }
+        Returns: boolean
+      }
       is_salon_manager: { Args: { _salon: string }; Returns: boolean }
+      is_salon_staff: { Args: { _salon: string }; Returns: boolean }
+      parse_windows: {
+        Args: { _windows: Json }
+        Returns: {
+          end_min: number
+          start_min: number
+        }[]
+      }
+      replace_weekday_hours: {
+        Args: {
+          _salon: string
+          _specialist: string
+          _weekday: number
+          _windows: Json
+        }
+        Returns: undefined
+      }
       set_booking_status: {
         Args: { p_booking: string; p_status: string }
+        Returns: boolean
+      }
+      set_day_hours: {
+        Args: {
+          _days: string[]
+          _salon: string
+          _specialist: string
+          _windows: Json
+        }
+        Returns: undefined
+      }
+      specialist_can: {
+        Args: { _salon: string; _specialist: string; _what: string }
         Returns: boolean
       }
     }
@@ -637,3 +795,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
