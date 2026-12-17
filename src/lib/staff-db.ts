@@ -3,7 +3,7 @@ import type { Database, Json } from "@/integrations/supabase/types";
 
 /*
  * TEMPORARY hand-written types for the tables and columns in
- * docs/schema-proposals/0006_specialist_self_service.sql.
+ * drizzle/migrations/0006_specialist_self_service.sql.
  * src/integrations/supabase/types.ts is generated and must not be edited by hand. Once Lovable has
  * applied that migration and regenerated it, delete this file and use SupabaseClient<Database> directly
  * (replace `staffDb(db)` with `db`); TypeScript then checks the new columns against the real schema.

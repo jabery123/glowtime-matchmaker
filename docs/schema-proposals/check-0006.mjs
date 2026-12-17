@@ -1,4 +1,4 @@
-// Applies drizzle/migrations 0000-0005 and proposal 0006 to an in-memory PostgreSQL (PGlite) and checks
+// Applies drizzle/migrations 0000-0006 to an in-memory PostgreSQL (PGlite) and checks
 // the access rules, the same-salon triggers and the transactional functions.
 // Run from a scratch folder:  npm i @electric-sql/pglite  &&  node <repo>/docs/schema-proposals/check-0006.mjs <repo>
 // Not part of the app build; it needs no database, network or secret. Exit code 1 when a check fails.
@@ -22,15 +22,12 @@ grant execute on all functions in schema auth to anon, authenticated;
 const dir = `${repo}/drizzle/migrations`;
 for (const f of fs
   .readdirSync(dir)
-  .filter((f) => f.endsWith(".sql"))
+  .filter((f) => f.endsWith(".sql") && f <= "0006_~")
   .sort()) {
   await db.exec(fs.readFileSync(`${dir}/${f}`, "utf8").replaceAll("--> statement-breakpoint", ""));
   console.log("applied", f);
 }
-await db.exec(
-  fs.readFileSync(`${repo}/docs/schema-proposals/0006_specialist_self_service.sql`, "utf8"),
-);
-console.log("applied 0006 proposal\n");
+console.log("");
 
 // Fixtures: demo salon A (from 0000/0002) and a second salon B with its own manager and specialist.
 const A = "a0000000-0000-0000-0000-000000000001";

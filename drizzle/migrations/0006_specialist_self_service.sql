@@ -1,7 +1,7 @@
--- PROPOSAL, NOT APPLIED. Schema for the specialist self-service feature (branch feature/specialist-self-service).
--- AGENTS.md: the database is managed by Lovable. After the owner's review, give this file to Lovable
--- ("apply this migration as written"), let it regenerate src/integrations/supabase/types.ts, then delete
--- src/lib/staff-db.ts's hand-written table types (see the note there).
+-- Moved 2026-12-17 from docs/schema-proposals into drizzle/migrations (owner: standard migrations, not Lovable). NOT applied yet.
+-- Apply with 0007 in order (0006 then 0007). If 0006 was already applied by hand (e.g. through Lovable),
+-- record it as applied in drizzle's migration table instead of running it again. Afterwards regenerate
+-- src/integrations/supabase/types.ts and delete src/lib/staff-db.ts's hand-written table types.
 --
 -- What it adds:
 --   1. salon_members role 'specialist', linked to one specialists row, with four permission switches.
