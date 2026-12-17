@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { toPublicSuggestions } from "./public-plan";
 import {
   findPlans,
   suggest,
@@ -201,7 +202,7 @@ export async function searchSuggestions(input: {
     notBefore: { day: now.day, minute: now.minute + LEAD_TIME_MIN },
     ...PERIODS[input.period],
   });
-  return suggest(plans);
+  return toPublicSuggestions(suggest(plans), catalog.salon.showDurations);
 }
 
 export type BookingResult =
