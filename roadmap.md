@@ -29,8 +29,8 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 
 - [ ] Panel: lines and services (add, rename, zone, order, switch off) — built, awaiting the owner's check in the app
 - [ ] Panel: specialists (add, rename, title, switch off) and which services each one offers — built, awaiting the owner's check in the app
-- [ ] Panel: weekly working hours per specialist
-- [ ] Panel: time off per specialist and closures of the whole salon (holidays)
+- [ ] Panel: weekly working hours per specialist, plus hours per date in a Jalali monthly calendar — built (branch feature/specialist-self-service-v2), needs schema proposal 0006 and the owner's check
+- [ ] Panel: time off per specialist — built with the item above; closures of the whole salon (holidays) still open
 - [ ] Panel: salon profile (name, city, address, phone, time grid step)
 
 ## Phase 2: Front desk
@@ -42,7 +42,7 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 
 ## Phase 3: Access levels and platform management
 
-- [ ] Roles inside a salon: owner, manager, receptionist, specialist (specialist sees only own calendar)
+- [ ] Roles inside a salon: owner, manager, receptionist, specialist (specialist sees only own calendar) — specialist role with four permissions built (0006); own visits list for specialists, owner and receptionist still open
 - [ ] Salon owner invites and removes staff by email
 - [ ] Platform admin panel: create, approve, suspend salons; see all salons and totals
 - [ ] Audit log of sensitive actions (status changes, price edits, role changes)
@@ -64,7 +64,7 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 ## Phase 6: Smarter scheduling
 
 - [ ] Service order rules (e.g. color before cut) and processing gaps (specialist free while color sets)
-- [ ] Chair / room capacity
+- [ ] Chair / room capacity — stations can be defined and linked to a specialist's service (0006); the engine does not yet stop two visits using one station at the same time
 - [ ] Waiting list: offer a freed time to waiting customers
 
 ## Phase 7: Money and reports

@@ -58,6 +58,10 @@ src/
     _authenticated/panel.$slug_.bookings.tsx   /panel/:slug/bookings?day=  a day's visits and status changes
    _authenticated/panel.$slug_.prices.tsx   /panel/:slug/prices  each specialist's duration, cleanup and price per service
     _authenticated/panel.$slug_.catalog.tsx  /panel/:slug/catalog lines, services, specialists and which services each one offers
+    _authenticated/panel.$slug_.staff.tsx    /panel/:slug/staff   (manager) specialist sign-in emails + permissions, stations
+    _authenticated/panel.$slug_.specialist.$specialistId.tsx  /panel/:slug/specialist/:id?tab=&month=
+                                   one specialist's services, weekly + monthly hours, time off (manager or that specialist)
+  components/panel/ScheduleParts.tsx   WindowsEditor (hours of one day) and MonthCalendar (Jalali month grid)
   components/booking/BookingFlow.tsx   the customer booking flow (services -> time -> suggestions -> confirm)
   components/ui/               shadcn/ui primitives
   lib/
@@ -69,6 +73,12 @@ src/
     booking-status.ts          visit life cycle: which status may follow which (tested)
     offer-rules.ts             limits for duration, cleanup and price (tested)
     catalog-rules.ts           zones and name rule for lines, services and specialists (tested)
+    schedule-rules.ts          working windows, per-date hours, time off, Jalali month grid (tested)
+    staff-rules.ts             who may change what for a specialist; email rule (tested)
+    staff-changes.ts           shapes of staff/workspace changes and their result (types only)
+    staff.functions.ts         signed-in server functions for staff access and the specialist workspace
+    staff.server.ts            server-only data access for them (runs as the signed-in user)
+    staff-db.ts                TEMPORARY types for schema proposal 0006 until types.ts is regenerated
     format.ts                  Persian digits, Toman, clock times, Jalali dates, phone normalising
   integrations/supabase/       generated database client and types (do not edit)
   test/                        Vitest tests (engine rules live in scheduling-engine.test.ts; public response privacy in public-plan.test.ts)
@@ -93,6 +103,34 @@ All tables are in schema `public`, with row-level security enabled.
 | `bookings` | one customer visit: salon, day, name, phone, tracking code |
 | `booking_items` | one service inside a visit: specialist, start, end, busy end, price |
 | `salon_members` | who manages a salon, matched on the signed-in user's verified email |
+
+Proposed in `docs/schema-proposals/0006_specialist_self_service.sql` (not applied yet; the owner applies it
+through Lovable after review; `docs/schema-proposals/check-0006.mjs` replays 0000-0006 on an in-memory
+PostgreSQL and checks the access rules):
+
+| Table / column | Purpose |
+| --- | --- |
+| `salon_members.role = 'specialist'` + `specialist_id` | a specialist's own sign-in, linked to one `specialists` row |
+| `salon_members.can_edit_services / can_define_services / can_edit_schedule / can_edit_time_off` | what the manager lets that specialist change (own rows only) |
+| `stations` | chairs, beds, rooms; optional `line_id` |
+| `specialist_services.station_id` | the station an offer needs (optional) |
+| `work_days` | working windows for one date; when a date has rows they replace the weekly `work_hours`; no overlaps (exclusion constraint) |
+
+Access functions (security definer): `specialist_can(salon, specialist, what)`, `can_manage_specialist(...)`
+(manager or permitted own specialist), `can_define_in_salon(salon)`, `is_salon_staff(salon)`.
+Managers may add, change and remove only `role = 'specialist'` members.
+
+Same-salon triggers: `specialist_id` in `work_hours`, `work_days`, `time_off` and `salon_members` must belong
+to the row's salon; a station must belong to the row's salon and, when tied to a line, to the service's line.
+
+Transactional functions (SECURITY INVOKER, so RLS applies; each re-checks the permission and runs as one
+transaction): `replace_weekday_hours`, `set_day_hours` (empty windows = back to weekly hours),
+`define_specialist_service` (optional new line + service + link). The app never deletes and re-inserts
+hours with separate requests. Time off is added with one multi-row insert and deleted per row.
+Offers, services, lines and stations are only switched off, never deleted.
+
+Stations are only defined and linked to services. The engine does NOT yet stop two visits from using one
+station at the same time.
 
 Key database objects:
 
@@ -138,6 +176,8 @@ Rules:
    and neither specialist is excluded (`allows_parallel = false`). Otherwise they run one after another.
 4. A visit may contain at most 30 minutes of idle waiting for the customer (`DEFAULT_MAX_WAITING`).
 5. Nothing may start earlier than now + 30 minutes; bookings open 14 days ahead.
+6. Hours set for a single date (`dayWindows`, table `work_days`) replace that specialist's weekly windows
+   on that date only; time off stays a busy interval (via `get_busy_intervals`).
 
 Search: for each day, starting anchors move forward in 30-minute steps. At each anchor every
 ordering of the wanted services (up to 24 orderings) is placed greedily, once preferring the
@@ -182,5 +222,10 @@ in Lovable; database changes are live at once. GitHub receives every commit auto
 
 Sign-in note: Google / Lovable sign-in can fail silently for visitors behind some proxies or blocked
 IP ranges (seen from Iran); it is a network issue, not an app bug.
+
+Written and tested in code, waiting for schema proposal 0006 and the owner's check (branch
+`feature/specialist-self-service-v2`, based on `fix/public-duration-leak`): specialist sign-in with permissions, stations, specialist workspace
+(services with duration, cleanup/rest, price and station; weekly table; Jalali monthly calendar with per-date
+hours; time off). Until 0006 is applied, booking ignores per-date hours and the panel lists managers only.
 
 Next: follow `roadmap.md` top to bottom (it is phased by dependency).

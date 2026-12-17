@@ -3,6 +3,34 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-17 — Specialist self-service (access, services, hours, time off)
+
+- **Task:** Manager gives a specialist access; the specialist picks or defines lines and services with
+  duration, cleanup/rest time, price and an optional station; weekly hours plus a Jalali monthly calendar
+  with hours per date; time off.
+- **Branch:** `feature/specialist-self-service-v2`, based on `fix/public-duration-leak` at `c23dfc3`
+  (replaces the first patch built on `6db4512`). Delivered as a patch; not pushed, no pull request.
+- **Database:** proposal `docs/schema-proposals/0006_specialist_self_service.sql`, NOT applied. To be
+  reviewed by the owner and applied through Lovable; then regenerate `types.ts` and delete
+  `src/lib/staff-db.ts`. `drizzle/migrations/` untouched.
+  - Specialist role with four permissions, `stations`, `specialist_services.station_id`, `work_days`.
+  - UPDATE grant on `specialist_services (duration_min, cleanup_min, price, station_id, is_active)`;
+    RLS limits a specialist to own rows; `specialist_id` / `service_id` / `salon_id` are not updatable.
+  - Same-salon triggers on `work_hours`, `work_days`, `time_off`, `salon_members`; station salon + line check.
+  - Transactional functions `replace_weekday_hours`, `set_day_hours`, `define_specialist_service`.
+- **Code:** `staff.server.ts` uses those functions (no delete-then-reinsert). Engine keeps `dayWindows`:
+  hours of a date replace weekly hours on that date only; time off stays a busy interval. Booking reads
+  `work_days` and ignores a missing table, and still returns suggestions through `toPublicSuggestions`.
+- **Validation actually run (2026-12-17):** Vitest 59/59 passed; `tsc --noEmit` clean; `vite build`
+  passed (it also regenerated `src/routeTree.gen.ts`; not edited by hand); ESLint on the changed and new files: 0
+  errors, 3 warnings (react-refresh); whole-repo ESLint: 633 errors, the same count as on `c23dfc3` (all
+  in untouched files). `check-0006.mjs` on PGlite 0.6.3 (in-memory PostgreSQL 19 build; Supabase runs 17), migrations 0000-0006: 65/65
+  checks passed; control run with the same-salon triggers and the station line check removed: 7 checks fail, as expected.
+- **Not done / open:** not clicked through in the live app (needs 0006 applied and a signed-in manager and
+  specialist). Station capacity in the engine; salon-wide closures; a specialist's own visit list.
+  `getMySalons` in `panel.functions.ts` is no longer used by the panel home and would list a salon twice for
+  a manager once 0006 is applied; remove it after the migration.
+
 ## 2026-12-17 — Public booking duration privacy
 
 - **Task:** Prevent private service-duration and specialist-occupancy details from leaking through customer booking suggestions.

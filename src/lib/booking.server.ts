@@ -10,6 +10,7 @@ import {
   type SearchOptions,
   type Wanted,
 } from "./scheduling/engine";
+import { staffDb } from "./staff-db";
 
 const TEHRAN_OFFSET_MIN = 210; // Iran has had no daylight saving since 2022.
 const BOOKING_HORIZON_DAYS = 14;
@@ -150,18 +151,43 @@ export async function loadCatalog(slug: string) {
 
 type Catalog = NonNullable<Awaited<ReturnType<typeof loadCatalog>>>;
 
+/** Hours set for single dates (table `work_days`). Until that table exists, no date has its own hours. */
+async function loadDayWindows(salonId: string, from: string, to: string) {
+  const { data, error } = await staffDb(publicClient())
+    .from("work_days")
+    .select("specialist_id, day, start_min, end_min")
+    .eq("salon_id", salonId)
+    .gte("day", from)
+    .lte("day", to);
+  if (error) {
+    // 42P01 / PGRST205: the table is not created yet (schema proposal 0006 not applied).
+    if (error.code === "42P01" || error.code === "PGRST205") return [];
+    console.error(error);
+    throw new Error("Could not load salon data");
+  }
+  return data.map((d) => ({
+    specialistId: d.specialist_id,
+    day: d.day,
+    start: d.start_min,
+    end: d.end_min,
+  }));
+}
+
 async function engineData(catalog: Catalog, from: string, to: string): Promise<EngineData> {
-  const busy = check(
-    await publicClient().rpc("get_busy_intervals", {
+  const [busyResult, dayWindows] = await Promise.all([
+    publicClient().rpc("get_busy_intervals", {
       p_salon: catalog.salon.id,
       p_from: from,
       p_to: to,
     }),
-  );
+    loadDayWindows(catalog.salon.id, from, to),
+  ]);
+  const busy = check(busyResult);
   return {
     services: catalog.services,
     offers: catalog.offers,
     windows: catalog.windows,
+    dayWindows,
     step: catalog.salon.step,
     parallelEnabled: catalog.salon.parallelEnabled,
     soloSpecialists: catalog.specialists.filter((s) => !s.parallel).map((s) => s.id),
