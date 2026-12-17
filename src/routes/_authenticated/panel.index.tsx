@@ -6,11 +6,22 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Banknote, CalendarDays, LogOut, Settings, Users } from "lucide-react";
+import {
+  Banknote,
+  CalendarClock,
+  CalendarDays,
+  LogOut,
+  Settings,
+  UserCog,
+  Users,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { getMySalons } from "@/lib/panel.functions";
+import { getMyStaffSalons } from "@/lib/staff.functions";
 
-const mySalonsQuery = queryOptions({ queryKey: ["panel", "salons"], queryFn: () => getMySalons() });
+const mySalonsQuery = queryOptions({
+  queryKey: ["panel", "salons"],
+  queryFn: () => getMyStaffSalons(),
+});
 
 export const Route = createFileRoute("/_authenticated/panel/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(mySalonsQuery),
@@ -90,44 +101,65 @@ function PanelHome() {
       ) : (
         <ul className="mt-10 grid gap-3">
           {salons.map((salon) => (
-            <li key={salon.slug}>
+            <li key={`${salon.slug}-${salon.role}`}>
               <div className="rounded-2xl border bg-card p-5">
                 <p className="truncate text-lg font-bold">{salon.name}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{salon.city}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Link
-                    to="/panel/$slug/bookings"
-                    params={{ slug: salon.slug }}
-                    className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
-                  >
-                    <CalendarDays className="size-4" />
-                    نوبت‌های سالن
-                  </Link>
-                  <Link
-                    to="/panel/$slug"
-                    params={{ slug: salon.slug }}
-                    className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold hover:border-primary"
-                  >
-                    <Settings className="size-4" />
-                    تنظیمات سالن
-                  </Link>
-                  <Link
-                    to="/panel/$slug/catalog"
-                    params={{ slug: salon.slug }}
-                    className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold hover:border-primary"
-                  >
-                    <Users className="size-4" />
-                    خدمات و متخصصان
-                  </Link>
-                  <Link
-                    to="/panel/$slug/prices"
-                    params={{ slug: salon.slug }}
-                    className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold hover:border-primary"
-                  >
-                    <Banknote className="size-4" />
-                    قیمت و مدت خدمات
-                  </Link>
-                </div>
+                {salon.role === "specialist" && salon.specialistId ? (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Link
+                      to="/panel/$slug/specialist/$specialistId"
+                      params={{ slug: salon.slug, specialistId: salon.specialistId }}
+                      className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+                    >
+                      <CalendarClock className="size-4" />
+                      خدمات و برنامه من
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Link
+                      to="/panel/$slug/bookings"
+                      params={{ slug: salon.slug }}
+                      className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+                    >
+                      <CalendarDays className="size-4" />
+                      نوبت‌های سالن
+                    </Link>
+                    <Link
+                      to="/panel/$slug"
+                      params={{ slug: salon.slug }}
+                      className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold hover:border-primary"
+                    >
+                      <Settings className="size-4" />
+                      تنظیمات سالن
+                    </Link>
+                    <Link
+                      to="/panel/$slug/catalog"
+                      params={{ slug: salon.slug }}
+                      className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold hover:border-primary"
+                    >
+                      <Users className="size-4" />
+                      خدمات و متخصصان
+                    </Link>
+                    <Link
+                      to="/panel/$slug/prices"
+                      params={{ slug: salon.slug }}
+                      className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold hover:border-primary"
+                    >
+                      <Banknote className="size-4" />
+                      قیمت و مدت خدمات
+                    </Link>
+                    <Link
+                      to="/panel/$slug/staff"
+                      params={{ slug: salon.slug }}
+                      className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold hover:border-primary"
+                    >
+                      <UserCog className="size-4" />
+                      متخصصان و دسترسی‌ها
+                    </Link>
+                  </div>
+                )}
               </div>
             </li>
           ))}
