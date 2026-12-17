@@ -104,7 +104,7 @@ All tables are in schema `public`, with row-level security enabled.
 | `booking_items` | one service inside a visit: specialist, start, end, busy end, price |
 | `salon_members` | who manages a salon, matched on the signed-in user's verified email |
 
-Proposed in `docs/schema-proposals/0006_specialist_self_service.sql` (not applied yet; the owner applies it
+In `drizzle/migrations/0006_specialist_self_service.sql` (moved from docs/schema-proposals; not applied yet; the owner applies it
 through Lovable after review; `docs/schema-proposals/check-0006.mjs` replays 0000-0006 on an in-memory
 PostgreSQL and checks the access rules):
 
@@ -158,6 +158,39 @@ Time model: a salon-local `day` (date) plus minutes from midnight. No timestamps
 "Now" is computed for Tehran (UTC+3:30, no daylight saving).
 
 Demo data: salon "سالن زیبایی نگار" (slug `negar`, Tabriz) with 4 lines, 10 services, 5 specialists.
+
+### Registration, membership and approval (migration 0007, not applied yet)
+
+`drizzle/migrations/0007_registration_and_salon_approval.sql` (needs 0006, now also in `drizzle/migrations/`).
+Checked by `docs/schema-proposals/check-0007.mjs` on PGlite (plain PostgreSQL with stand-ins for
+Supabase auth and storage; not a real Supabase test).
+
+Three separate ideas: account = `auth.users`; membership = `salon_members` (role owner / manager /
+receptionist / specialist, `status` invited / active / declined / removed, `user_id`); approval =
+`salons.status` (draft, pending_review, needs_completion, approved, rejected, suspended).
+
+| Table | Purpose |
+| --- | --- |
+| `profiles` | every account's own name and mobile; `phone_verified_at` set only by the server |
+| `platform_admins` | central admins; added only from the SQL editor, never by sign-up |
+| `platform_settings` | switches, e.g. `booking_requires_verified_phone`, `max_salons_per_owner` |
+| `salon_registration_fields` | which registration field is needed to submit / to approve, per stage (rules in data) |
+| `salon_registration_values` | extra values and private file paths per salon, with an admin review state |
+| `salon_status_history` | every status change with who made it |
+| `admin_audit_log` | every admin decision or edit |
+
+Rules: membership is matched on `user_id` once linked, by verified email only while unlinked
+(`member_is_me`); existing rows were linked from `auth.users` and `claim_my_memberships()` links the rest on
+sign-in. New member rows start as invitations. Public reads of salons and their catalog require
+`is_active and status = 'approved'` (`salon_is_public`), and a trigger refuses bookings for any other salon.
+All state changes go through SECURITY DEFINER functions that check the caller: `register_salon`,
+`save_salon_registration`, `submit_salon_for_review`, `review_salon` (admin), `admin_update_salon` (admin),
+`invite_member`, `respond_to_invitation`, `admin_salon_counts` (admin). Private files: bucket
+`salon-private`, path `<salon id>/...`, managers of that salon and admins only.
+
+Screens: `/auth` (email + password or Google), `/panel` (profile, invitations, my salons with status, my
+bookings), `/panel/register`, `/panel/$slug/onboarding`, `/admin`, `/admin/salons/$salonId`. Server code:
+`src/lib/registration.server.ts` (user's own client, zod-checked rows until `types.ts` is regenerated).
 
 ## 5. Scheduling engine (`src/lib/scheduling/engine.ts`)
 

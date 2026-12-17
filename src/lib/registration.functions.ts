@@ -66,7 +66,7 @@ const email = z.string().transform((raw, ctx) => {
   return clean;
 });
 const salonFields = z
-  .record(z.enum(SALON_COLUMNS), z.string().max(1000))
+  .partialRecord(z.enum(SALON_COLUMNS), z.string().max(1000))
   .transform((r) => r as Record<string, string>);
 const fieldKey = z.string().regex(/^[a-z][a-z0-9_]{1,40}$/);
 const values = z.record(
@@ -144,9 +144,7 @@ export const inviteSalonMember = createServerFn({ method: "POST" })
 export const getAdminOverview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z
-      .object({ status: z.enum(SALON_STATUSES).nullable(), search: z.string().max(60) })
-      .parse(d),
+    z.object({ status: z.enum(SALON_STATUSES).nullable(), search: z.string().max(60) }).parse(d),
   )
   .handler(async ({ data, context }) => adminOverview(context.supabase, data));
 
@@ -209,7 +207,8 @@ export const createMyBooking = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const account = await loadAccount(context.supabase, me(context));
     const gaps = bookingProfileGaps(account.profile, account.requireVerifiedPhone);
-    if (!account.profile || gaps.length > 0) return { ok: false as const, reason: "profile" as const, gaps };
+    if (!account.profile || gaps.length > 0)
+      return { ok: false as const, reason: "profile" as const, gaps };
     return placeBooking({
       ...data,
       name: account.profile.fullName,

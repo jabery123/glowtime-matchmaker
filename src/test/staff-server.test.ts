@@ -169,10 +169,10 @@ const ownLogin = [
     role: "specialist",
     email: "sara@example.com",
     specialist_id: SP,
-  can_edit_services: false,
-  can_define_services: false,
-  can_edit_schedule: true,
-  can_edit_time_off: false,
+    can_edit_services: false,
+    can_define_services: false,
+    can_edit_schedule: true,
+    can_edit_time_off: false,
   },
 ];
 

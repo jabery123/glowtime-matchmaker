@@ -23,7 +23,8 @@ import {
 type Db = SupabaseClient;
 const loose = (db: SupabaseClient<Database>) => db as unknown as Db;
 
-export type Result = { ok: true } | { ok: false; reason: "forbidden" | "invalid" | "taken" | "failed" };
+export type Result =
+  { ok: true } | { ok: false; reason: "forbidden" | "invalid" | "taken" | "failed" };
 type PgError = { code?: string; message: string } | null;
 
 function refused(error: NonNullable<PgError>): Result {
@@ -77,23 +78,41 @@ export async function loadAccount(
   const db = loose(base);
   const claimed = await db.rpc("claim_my_memberships");
   if (missingSchema(claimed.error))
-    return { ready: false, profile: null, invitations: [], isAdmin: false, requireVerifiedPhone: false };
+    return {
+      ready: false,
+      profile: null,
+      invitations: [],
+      isAdmin: false,
+      requireVerifiedPhone: false,
+    };
   if (claimed.error) fail(claimed.error);
   const [profile, invites, admin, setting] = await Promise.all([
-    db.from("profiles").select("full_name, phone, phone_verified_at").eq("user_id", me.id).maybeSingle(),
+    db
+      .from("profiles")
+      .select("full_name, phone, phone_verified_at")
+      .eq("user_id", me.id)
+      .maybeSingle(),
     db
       .from("salon_members")
       .select("id, role, email, user_id, status, salons(name, city)")
       .eq("status", "invited"),
     db.rpc("is_platform_admin"),
-    db.from("platform_settings").select("value").eq("key", "booking_requires_verified_phone").maybeSingle(),
+    db
+      .from("platform_settings")
+      .select("value")
+      .eq("key", "booking_requires_verified_phone")
+      .maybeSingle(),
   ]);
   for (const r of [profile, invites, admin, setting]) if (r.error) fail(r.error);
   const p = profile.data ? profileRow.parse(profile.data) : null;
   const email = me.email.toLowerCase();
   return {
     ready: true,
-    profile: p && { fullName: p.full_name, phone: p.phone, phoneVerified: p.phone_verified_at !== null },
+    profile: p && {
+      fullName: p.full_name,
+      phone: p.phone,
+      phoneVerified: p.phone_verified_at !== null,
+    },
     // A manager also sees the invitations they sent; keep only the ones addressed to me.
     invitations: z
       .array(invitationRow)
@@ -270,7 +289,10 @@ export async function loadOnboarding(base: SupabaseClient<Database>, slug: strin
 export async function saveOnboarding(
   base: SupabaseClient<Database>,
   slug: string,
-  input: { fields: Record<string, string>; values: Record<string, { value: string; files: string[] }> },
+  input: {
+    fields: Record<string, string>;
+    values: Record<string, { value: string; files: string[] }>;
+  },
 ): Promise<Result> {
   const db = loose(base);
   const salonId = await salonIdOf(db, slug);
@@ -300,7 +322,12 @@ export async function submitOnboarding(
 /** Owner invites a manager; owner or manager invites a specialist (must belong to the salon). */
 export async function inviteMember(
   base: SupabaseClient<Database>,
-  input: { slug: string; email: string; role: "manager" | "specialist"; specialistId: string | null },
+  input: {
+    slug: string;
+    email: string;
+    role: "manager" | "specialist";
+    specialistId: string | null;
+  },
 ): Promise<Result> {
   const db = loose(base);
   const salonId = await salonIdOf(db, input.slug);
@@ -396,14 +423,20 @@ export async function adminSalon(base: SupabaseClient<Database>, salonId: string
       .eq("salon_id", salonId)
       .order("created_at", { ascending: false })
       .limit(50),
-    db.from("salon_members").select("id, role, status, email, user_id, created_at").eq("salon_id", salonId),
+    db
+      .from("salon_members")
+      .select("id, role, status, email, user_id, created_at")
+      .eq("salon_id", salonId),
     db.rpc("salon_missing_fields", { _salon: salonId, _purpose: "activate" }),
   ]);
   for (const r of [fields, values, history, audit, members, missing]) if (r.error) fail(r.error);
   const people = z.array(memberRow).parse(members.data ?? []);
   const ids = people.flatMap((m) => (m.user_id ? [m.user_id] : []));
   const profiles = ids.length
-    ? await db.from("profiles").select("user_id, full_name, phone, phone_verified_at").in("user_id", ids)
+    ? await db
+        .from("profiles")
+        .select("user_id, full_name, phone, phone_verified_at")
+        .in("user_id", ids)
     : { data: [], error: null };
   if (profiles.error) fail(profiles.error);
   const profileOf = new Map(
