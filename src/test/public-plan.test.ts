@@ -8,7 +8,7 @@ const suggestion: Suggestion = {
   end: 720,
   total: 1500,
   waiting: 0,
-  tags: ["soonest"],
+  tags: ["soonest", "shortest"],
   items: [
     { serviceId: "hair", specialistId: "a", start: 600, end: 720, busyEnd: 735, price: 1000 },
     { serviceId: "nails", specialistId: "b", start: 600, end: 660, busyEnd: 660, price: 500 },
@@ -19,7 +19,9 @@ describe("public booking suggestions", () => {
   it("hides per-service durations and specialist busy-end details when the salon requests privacy", () => {
     const [result] = toPublicSuggestions([suggestion], false);
     expect(result).toBeDefined();
-    expect(result?.end).toBe(720);
+    expect(result?.end).toBeNull();
+    expect(result?.tags).toEqual(["soonest"]);
+    expect(result?.tags).not.toContain("shortest");
     expect(result?.items.map((item) => item.end)).toEqual([null, null]);
     expect(result?.parallel).toBe(true);
     expect(result).not.toHaveProperty("waiting");
@@ -28,6 +30,8 @@ describe("public booking suggestions", () => {
 
   it("shows service end times when the salon allows durations, but never exposes cleanup occupancy", () => {
     const [result] = toPublicSuggestions([suggestion], true);
+    expect(result?.end).toBe(720);
+    expect(result?.tags).toContain("shortest");
     expect(result?.items.map((item) => item.end)).toEqual([720, 660]);
     expect(result?.items[0]).not.toHaveProperty("busyEnd");
     expect(result).not.toHaveProperty("waiting");
