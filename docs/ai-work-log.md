@@ -9,7 +9,7 @@ Do not repeat a full architecture or security audit unless the assigned task spe
   duration, cleanup/rest time, price and an optional station; weekly hours plus a Jalali monthly calendar
   with hours per date; time off.
 - **Branch:** `feature/specialist-self-service-v2`, based on `fix/public-duration-leak` at `c23dfc3`
-  (replaces the first patch built on `6db4512`). Delivered as a patch; not pushed, no pull request.
+  (replaces the first patch built on `6db4512`). Pushed 2026-12-17 to branch `hark/specialist-self-service`; draft PR #2 against `fix/public-duration-leak` (not merged).
 - **Database:** proposal `docs/schema-proposals/0006_specialist_self_service.sql`, NOT applied. To be
   reviewed by the owner and applied through Lovable; then regenerate `types.ts` and delete
   `src/lib/staff-db.ts`. `drizzle/migrations/` untouched.
