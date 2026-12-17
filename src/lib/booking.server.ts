@@ -8,7 +8,6 @@ import {
   validatePlan,
   type EngineData,
   type SearchOptions,
-  type Suggestion,
   type Wanted,
 } from "./scheduling/engine";
 
@@ -188,7 +187,7 @@ export async function searchSuggestions(input: {
   wanted: Wanted[];
   day: string | null;
   period: Period;
-}): Promise<Suggestion[]> {
+}): Promise<PublicSuggestion[]> {
   const catalog = await loadCatalog(input.slug);
   if (!catalog) return [];
   const days = input.day ? catalog.days.filter((d) => d === input.day) : catalog.days;
