@@ -57,7 +57,9 @@ function callerEmail(claims: { email?: unknown }): string {
 /** Salons where the signed-in user is a manager or a specialist. */
 export const getMyStaffSalons = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => listMySalons(context.supabase, callerEmail(context.claims)));
+  .handler(async ({ context }) =>
+    listMySalons(context.supabase, callerEmail(context.claims), context.userId),
+  );
 
 /** Specialists with their sign-in access, and the salon's stations; null unless the caller manages the salon. */
 export const getStaff = createServerFn({ method: "GET" })

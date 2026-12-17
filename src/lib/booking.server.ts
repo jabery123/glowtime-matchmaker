@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { toPublicSuggestions, type PublicSuggestion } from "./public-plan";
@@ -239,6 +239,8 @@ export async function placeBooking(input: {
   items: { serviceId: string; specialistId: string; start: number }[];
   name: string;
   phone: string;
+  /** Set when a signed-in customer books: the booking then shows in their own history. */
+  customerUserId?: string;
 }): Promise<BookingResult> {
   const catalog = await loadCatalog(input.slug);
   if (!catalog || !catalog.days.includes(input.day)) return { ok: false, reason: "invalid" };
@@ -268,6 +270,15 @@ export async function placeBooking(input: {
     if (error?.code === "23P01") return { ok: false, reason: "taken" };
     console.error(error);
     return { ok: false, reason: "failed" };
+  }
+  if (input.customerUserId) {
+    // Same privileged server path; the user id comes from the verified token, never from the form.
+    // customer_user_id comes with migration 0007 and is not in the generated types yet.
+    const linked = await (supabaseAdmin as unknown as SupabaseClient)
+      .from("bookings")
+      .update({ customer_user_id: input.customerUserId })
+      .eq("code", code);
+    if (linked.error) console.error(linked.error);
   }
   return { ok: true, code };
 }

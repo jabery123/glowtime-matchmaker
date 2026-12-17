@@ -164,24 +164,45 @@ function specialistDb(ownRow: unknown) {
   return { db: db as unknown as SupabaseClient<Database>, calls, filters };
 }
 
-const ownLogin = {
-  specialist_id: SP,
+const ownLogin = [
+  {
+    role: "specialist",
+    email: "sara@example.com",
+    specialist_id: SP,
   can_edit_services: false,
   can_define_services: false,
   can_edit_schedule: true,
   can_edit_time_off: false,
-};
+  },
+];
 
 describe("a specialist finds their own login", () => {
   it("listMySalons returns the salon with the specialist role", async () => {
-    const { db, filters } = specialistDb([
-      { role: "specialist", specialist_id: SP, salons: { name: "N", slug: "negar", city: "T" } },
+    const { db } = specialistDb([
+      {
+        role: "specialist",
+        email: "sara@example.com",
+        specialist_id: SP,
+        salons: { name: "N", slug: "negar", city: "T" },
+      },
+      {
+        role: "specialist",
+        email: "other@example.com",
+        specialist_id: OTHER_SP,
+        salons: { name: "N", slug: "negar", city: "T" },
+      },
     ]);
     const salons = await listMySalons(db, "Sara@Example.com");
     expect(salons).toEqual([
-      { name: "N", slug: "negar", city: "T", role: "specialist", specialistId: SP },
+      {
+        name: "N",
+        slug: "negar",
+        city: "T",
+        salonStatus: "approved",
+        role: "specialist",
+        specialistId: SP,
+      },
     ]);
-    expect(filters["salon_members"]).toContain("email=sara@example.com");
   });
 
   it("salonAccess recognises the specialist and opens their own workspace", async () => {
@@ -195,7 +216,7 @@ describe("a specialist finds their own login", () => {
     expect(result).toEqual({ ok: true });
     expect(calls).toContain("rpc:replace_weekday_hours");
     expect(filters["salon_members"]).toEqual(
-      expect.arrayContaining([`salon_id=${SALON}`, "role=specialist", "email=sara@example.com"]),
+      expect.arrayContaining([`salon_id=${SALON}`, "role=specialist"]),
     );
   });
 
