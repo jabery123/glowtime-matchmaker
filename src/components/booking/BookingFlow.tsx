@@ -307,11 +307,11 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                   <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
                     <div className="min-w-0">
                       <p className="text-2xl font-extrabold">
-                        {showDurations ? `${clock(plan.start)} تا ${clock(plan.end)}` : `ساعت ${clock(plan.start)}`}
+                        {showDurations && plan.end !== null ? `${clock(plan.start)} تا ${clock(plan.end)}` : `ساعت ${clock(plan.start)}`}
                       </p>
                       <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                         <Clock className="size-4 shrink-0" />
-                        {showDurations
+                        {showDurations && plan.end !== null
                           ? `حضور ${minutesText(plan.end - plan.start)}`
                           : "مدت حضور و زمان پایان به ترکیب خدمات بستگی دارد."}
                       </p>
