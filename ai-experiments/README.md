@@ -20,6 +20,15 @@ ai-experiments/
     stage-01/
       report.md
       patch/
+  primio/
+    stage-01/
+      report.md
+      patch/
+  project-context/
+    PROJECT_CONTEXT.fa.md
+    FINDINGS_REGISTER.fa.md
+    OPERATING_PROMPT.fa.md
+    CHANGELOG.md
   lovable/
     stage-01/
       report.md
