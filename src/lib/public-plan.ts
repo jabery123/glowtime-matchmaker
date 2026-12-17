@@ -18,7 +18,7 @@ export type PublicSuggestion = Omit<Suggestion, "items" | "waiting" | "end" | "t
 
 /**
  * Removes internal scheduling data before suggestions cross the server boundary.
- * The visit's aggregate end remains available as the approximate end shown to customers.
+ * Aggregate and per-service end times are removed when the salon hides durations.
  */
 export function toPublicSuggestions(
   suggestions: Suggestion[],
