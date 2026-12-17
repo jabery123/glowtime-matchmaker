@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { toPublicSuggestions } from "./public-plan";
+import { toPublicSuggestions, type PublicSuggestion } from "./public-plan";
 import {
   findPlans,
   suggest,
