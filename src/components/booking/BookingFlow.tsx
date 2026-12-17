@@ -313,7 +313,7 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                         <Clock className="size-4 shrink-0" />
                         {showDurations
                           ? `حضور ${minutesText(plan.end - plan.start)}`
-                          : `پایان حدود ساعت ${clock(plan.end)}`}
+                          : "مدت حضور و زمان پایان به ترکیب خدمات بستگی دارد."}
                       </p>
                     </div>
                     <p className="shrink-0 font-bold">{toman(plan.total)}</p>
