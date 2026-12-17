@@ -150,8 +150,9 @@ shortest = smallest span. The list is then filled with other days and parts of t
 A salon may hide service durations (`show_durations = false`). The server projects engine suggestions
 through `src/lib/public-plan.ts` before returning them: per-service end times, specialist busy-end
 (cleanup occupancy), and internal waiting data are never exposed when not needed. When durations are
-hidden, each item end is `null`; the aggregate visit end remains available only as an approximate end.
-The server computes the parallel-services indicator before removing private item end times.
+hidden, both item end times and the aggregate visit end are `null`; the UI explains that total visit
+length depends on the selected services. The duration-based `shortest` tag is also omitted. The server
+computes the parallel-services indicator before removing private item end times.
 
 ## 6. Coding standards
 
