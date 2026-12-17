@@ -71,7 +71,7 @@ src/
     catalog-rules.ts           zones and name rule for lines, services and specialists (tested)
     format.ts                  Persian digits, Toman, clock times, Jalali dates, phone normalising
   integrations/supabase/       generated database client and types (do not edit)
-  test/                        Vitest tests (engine rules live in scheduling-engine.test.ts)
+  test/                        Vitest tests (engine rules live in scheduling-engine.test.ts; public response privacy in public-plan.test.ts)
 ```
 
 Layering rule: `routes` and `components` call `*.functions.ts`; those validate input and call
@@ -147,8 +147,11 @@ Ranking: soonest = earliest day, then earliest end, then price; cheapest = lowes
 shortest = smallest span. The list is then filled with other days and parts of the day
 (morning / afternoon / evening) so the customer sees real variety.
 
-A salon may hide service durations (`show_durations = false`). The server then removes durations
-from the response, and the customer sees only the start time and an approximate end of the visit.
+A salon may hide service durations (`show_durations = false`). The server projects engine suggestions
+through `src/lib/public-plan.ts` before returning them: per-service end times, specialist busy-end
+(cleanup occupancy), and internal waiting data are never exposed when not needed. When durations are
+hidden, each item end is `null`; the aggregate visit end remains available only as an approximate end.
+The server computes the parallel-services indicator before removing private item end times.
 
 ## 6. Coding standards
 
