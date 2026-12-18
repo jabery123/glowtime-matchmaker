@@ -61,6 +61,7 @@ src/
    _authenticated/panel.$slug_.prices.tsx   /panel/:slug/prices  each specialist's duration, cleanup and price per service
     _authenticated/panel.$slug_.catalog.tsx  /panel/:slug/catalog lines, services, specialists and which services each one offers
     _authenticated/panel.$slug_.staff.tsx    /panel/:slug/staff   (manager) specialist sign-in emails + permissions, stations
+    _authenticated/panel.$slug_.members.tsx  /panel/:slug/members (owner / manager) members, invitations, roles, removal, history
     _authenticated/panel.$slug_.specialist.$specialistId.tsx  /panel/:slug/specialist/:id?tab=&month=
                                    one specialist's services, weekly + monthly hours, time off (manager or that specialist)
   components/panel/ScheduleParts.tsx   WindowsEditor (hours of one day) and MonthCalendar (Jalali month grid)
@@ -204,6 +205,16 @@ cancel through `cancel_my_booking` before `salons.customer_cancel_min_before`. G
 `salons.operating_hours_enabled`) and holidays (`salon_closures`). The engine clips specialist hours to open
 time (`scheduling/open-hours.ts`); the database refuses new booking items outside it and specialist hours
 outside the salon's hours. Manager screen `/panel/$slug/hours`. Checked by `check-0010.mjs`.
+
+0011 (`0011_membership_lifecycle.sql`): membership lifecycle. Status `cancelled`; one live row
+(invited / active) per email, user and specialist per salon, so people can be invited again; history
+in `salon_member_events` (trigger on `salon_members`, read by the salon's owner / managers and admins,
+written by nobody else); guard trigger keeps the last active owner (or, in a salon without an owner,
+the last manager). Signed-in users no longer write `salon_members` directly: `invite_member` (manager,
+receptionist, specialist + permissions), `respond_to_invitation`, `cancel_invitation`, `set_member_role`
+(owner only; owner / manager / receptionist), `set_member_permissions`, `remove_member` (also leaving),
+`salon_member_list`, `salon_member_history`, `my_salon_role`. Server: `src/lib/membership.server.ts`,
+rules `src/lib/membership-rules.ts`; the staff page uses the same functions. Checked by `check-0011.mjs`.
 
 Screens: `/bookings` (customer's own bookings), `/auth` (email + password or Google; forgot link), `/auth/forgot`, `/auth/reset`, `/panel` (profile, invitations, my salons with status, my
 bookings, change password), `/panel/register`, `/panel/$slug/onboarding`, `/admin`, `/admin/salons/$salonId`. Server code:

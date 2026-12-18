@@ -63,12 +63,24 @@ const permissionsOf = (
   timeOff: row.can_edit_time_off,
 });
 
-const permissionColumns = (p: Permissions) => ({
-  can_edit_services: p.services,
-  can_define_services: p.define,
-  can_edit_schedule: p.schedule,
-  can_edit_time_off: p.timeOff,
+/** Invited or active (rows from before 0007 have no status and are active). */
+const liveStatus = (status: string | undefined) =>
+  status === undefined || status === "invited" || status === "active";
+
+/** Permission switches as the 0011 membership functions take them. */
+const permissionJson = (p: Permissions) => ({
+  services: p.services,
+  define: p.define,
+  schedule: p.schedule,
+  time_off: p.timeOff,
 });
+
+/** Calls a membership function that types.ts does not know yet (0011). */
+function rpc(db: StaffDb, name: string, args: Record<string, unknown>) {
+  return (db as unknown as SupabaseClient).rpc(name, args) as unknown as Promise<{
+    error: { code?: string; message: string } | null;
+  }>;
+}
 
 /** Salons where the signed-in user is an active owner, manager or specialist, with that role. */
 export async function listMySalons(
@@ -170,13 +182,7 @@ export async function loadStaff(base: SupabaseClient<Database>, slug: string, em
       .select("id, name, title, is_active")
       .eq("salon_id", salonId)
       .order("name"),
-    db
-      .from("salon_members")
-      .select(
-        "id, email, specialist_id, can_edit_services, can_define_services, can_edit_schedule, can_edit_time_off",
-      )
-      .eq("salon_id", salonId)
-      .eq("role", "specialist"),
+    db.from("salon_members").select("*").eq("salon_id", salonId).eq("role", "specialist"),
     db
       .from("stations")
       .select("id, name, line_id, is_active")
@@ -191,14 +197,22 @@ export async function loadStaff(base: SupabaseClient<Database>, slug: string, em
   return {
     salon: { name: found.salon.name, slug: found.salon.slug },
     specialists: specialists.data.map((sp) => {
-      const member = members.data.find((m) => m.specialist_id === sp.id);
+      // Only a live login counts: since 0011 a removed, declined or cancelled row stays as history.
+      const member = members.data.find(
+        (m) => m.specialist_id === sp.id && liveStatus((m as { status?: string }).status),
+      );
       return {
         id: sp.id,
         name: sp.name,
         title: sp.title,
         active: sp.is_active,
         login: member
-          ? { id: member.id, email: member.email, permissions: permissionsOf(member) }
+          ? {
+              id: member.id,
+              email: member.email,
+              permissions: permissionsOf(member),
+              pending: (member as { status?: string }).status === "invited",
+            }
           : null,
       };
     }),
@@ -223,39 +237,43 @@ export async function saveStaffChange(
   if (!found || found.access.role !== "manager") return FORBIDDEN;
   const salon_id = found.salon.id;
   switch (change.kind) {
+    // Since 0011 every membership change goes through a database function that checks the caller
+    // and records the change in salon_member_events; direct writes to salon_members are refused.
     case "grant":
-      return written(
-        await db
-          .from("salon_members")
-          .insert({
-            salon_id,
-            email: change.email,
-            role: "specialist",
-            specialist_id: change.specialistId,
-            ...permissionColumns(change.permissions),
-          })
-          .select("id"),
+      return done(
+        await rpc(db, "invite_member", {
+          _salon: salon_id,
+          _email: change.email,
+          _role: "specialist",
+          _specialist: change.specialistId,
+          _permissions: permissionJson(change.permissions),
+        }),
       );
     case "permissions":
-      return written(
-        await db
-          .from("salon_members")
-          .update(permissionColumns(change.permissions))
-          .eq("id", change.memberId)
-          .eq("salon_id", salon_id)
-          .eq("role", "specialist")
-          .select("id"),
+      return done(
+        await rpc(db, "set_member_permissions", {
+          _member: change.memberId,
+          _permissions: permissionJson(change.permissions),
+        }),
       );
-    case "revoke":
-      return written(
-        await db
-          .from("salon_members")
-          .delete()
-          .eq("id", change.memberId)
-          .eq("salon_id", salon_id)
-          .eq("role", "specialist")
-          .select("id"),
+    case "revoke": {
+      // A login not accepted yet is an invitation to withdraw; an accepted one is a membership to end.
+      const { data, error } = await db
+        .from("salon_members")
+        .select("*")
+        .eq("id", change.memberId)
+        .eq("salon_id", salon_id)
+        .eq("role", "specialist")
+        .maybeSingle();
+      if (error) return refused(error);
+      if (!data) return FORBIDDEN;
+      const status = (data as { status?: string }).status ?? "active";
+      return done(
+        status === "invited"
+          ? await rpc(db, "cancel_invitation", { _member: change.memberId })
+          : await rpc(db, "remove_member", { _member: change.memberId, _note: "" }),
       );
+    }
     case "addStation":
       return addStation(db, salon_id, change.name, change.lineId);
     case "updateStation":
