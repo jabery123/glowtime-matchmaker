@@ -32,7 +32,7 @@ A smart appointment platform for beauty salons in Iran.
 | Styling | Tailwind CSS v4 with semantic tokens in `src/styles.css`; shadcn/ui components in `src/components/ui`; Vazirmatn font |
 | Validation | zod 4 (in every server function's `inputValidator`) |
 | Database | PostgreSQL on Lovable Cloud (Supabase-compatible), row-level security on every table |
-| Sign-in | Google and "Sign in with Lovable" (social only, no passwords) |
+| Sign-in | Email/password, Google and "Sign in with Lovable"; email users can request a reset link and change their password in account settings |
 | Tests | Vitest (`bunx vitest run`) |
 | Hosting | Lovable (Cloudflare Workers runtime: no Node-only APIs in server code) |
 | Package manager | bun |
