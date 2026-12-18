@@ -3,6 +3,15 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-18 — Fix: no guest fallback for signed-in customers (Hark, PR #4)
+
+- `useBookingAccount`: a signed-in visitor whose account fails to load is now `mode: "error"` with
+  `retry`, never guest. The booking form shows a Persian error with «تلاش دوباره» and cannot be submitted;
+  the booking call itself refuses anything but account or confirmed guest mode. Guests and incomplete
+  profiles unchanged. No migration or engine change.
+- Tests: `src/test/booking-account.test.tsx` (guest, account, incomplete profile, error never guest, retry).
+  Vitest 99/99; tsc 0; build 0; ESLint changed files 0 (BookingFlow keeps its older prettier findings only).
+
 ## 2026-12-18 — Customer accounts connected to booking (Hark)
 
 - **Branch:** `hark/customer-booking`, based on `hark/registration-onboarding` (PR #3). Not merged.

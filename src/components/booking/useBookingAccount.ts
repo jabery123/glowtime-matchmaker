@@ -7,6 +7,8 @@ import { getMyAccount } from "@/lib/registration.functions";
 export type BookingAccount =
   | { mode: "loading" }
   | { mode: "guest" }
+  /** Signed in, but the account could not be loaded: never book as a guest, offer a retry. */
+  | { mode: "error"; retry: () => void }
   | {
       mode: "account";
       fullName: string;
@@ -30,11 +32,16 @@ export function useBookingAccount(enabled: boolean): BookingAccount {
     queryKey: ["account"],
     queryFn: () => getMyAccount(),
     enabled: signedIn === true,
+    retry: 1,
   });
   if (signedIn === null) return { mode: "loading" };
   if (!signedIn) return { mode: "guest" };
-  if (!account.data) return account.isError ? { mode: "guest" } : { mode: "loading" };
-  // Before migration 0007 there are no profiles: keep the guest form.
+  // A signed-in visitor stays signed in: a failed load is an error to retry, never a guest booking.
+  if (account.isError && !account.isFetching)
+    return { mode: "error", retry: () => void account.refetch() };
+  if (!account.data) return { mode: "loading" };
+  // The database has no accounts yet (migration 0007 not applied): account booking cannot exist there,
+  // so the guest form stays, as before this branch.
   if (!account.data.ready) return { mode: "guest" };
   const profile = account.data.profile;
   return {

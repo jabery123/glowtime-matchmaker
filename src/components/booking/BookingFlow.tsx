@@ -28,6 +28,7 @@ const FAILURES = {
   invalid: "این زمان دیگر قابل رزرو نیست. زمان دیگری انتخاب کنید.",
   failed: "ثبت نوبت انجام نشد. دوباره تلاش کنید.",
   profile: "برای رزرو با حساب، نام و شماره موبایل خود را در حساب کامل کنید.",
+  account: "اطلاعات حساب شما بارگذاری نشد. «تلاش دوباره» را بزنید؛ تا آن زمان نوبت ثبت نمی‌شود.",
 } as const;
 
 const chip = (active: boolean) =>
@@ -82,9 +83,10 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
         specialistId: i.specialistId,
         start: i.start,
       }));
-      return account.mode === "account"
-        ? bookMine({ data: { slug, day: plan.day, items } })
-        : book({ data: { slug, day: plan.day, items, name, phone } });
+      if (account.mode === "account") return bookMine({ data: { slug, day: plan.day, items } });
+      // Only a visitor known to be signed out books as a guest.
+      if (account.mode !== "guest") throw new Error("account not loaded");
+      return book({ data: { slug, day: plan.day, items, name, phone } });
     },
     onSuccess: async (result, plan) => {
       await queryClient.invalidateQueries({ queryKey: ["suggestions", slug] });
@@ -114,6 +116,7 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!selected || account.mode === "loading") return;
+    if (account.mode === "error") return setFormError(FAILURES.account);
     if (account.mode === "account") {
       if (account.gaps.length > 0) return setFormError(FAILURES.profile);
       setFormError(null);
@@ -344,7 +347,9 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                   />
                   {isSelected ? (
                     <form onSubmit={submit} className="mt-4 space-y-3 border-t pt-4" noValidate>
-                      {account.mode === "account" ? (
+                      {account.mode === "error" ? (
+                        <AccountError onRetry={account.retry} />
+                      ) : account.mode === "account" ? (
                         <AccountNotice account={account} />
                       ) : (
                         <>
@@ -384,7 +389,11 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                       <Button
                         type="submit"
                         className="w-full rounded-full"
-                        disabled={booking.isPending || account.mode === "loading"}
+                        disabled={
+                          booking.isPending ||
+                          account.mode === "loading" ||
+                          account.mode === "error"
+                        }
                       >
                         {booking.isPending && <Loader2 className="size-4 animate-spin" />}
                         ثبت نوبت
@@ -408,6 +417,18 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
           </ul>
         )}
       </section>
+    </div>
+  );
+}
+
+function AccountError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div role="alert" className="rounded-xl bg-secondary p-3 text-sm leading-7">
+      <p className="font-bold text-destructive">اطلاعات حساب شما بارگذاری نشد</p>
+      <p>تا بارگذاری حساب، نوبت ثبت نمی‌شود تا به‌اشتباه بدون حساب ثبت نشود.</p>
+      <Button type="button" variant="outline" className="mt-2 rounded-full" onClick={onRetry}>
+        تلاش دوباره
+      </Button>
     </div>
   );
 }
