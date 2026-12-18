@@ -3,6 +3,34 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-19 — Registration field management for platform admins (0012)
+
+- **Branch:** `chatgpt/salon-registration-management`, based on `hark/membership-lifecycle` (ff48f04).
+  Draft PR into that branch; not merged.
+- **Migration `0012_registration_field_management.sql`** (NOT applied to any database): four admin-only
+  SECURITY DEFINER functions (`admin_registration_fields`, `admin_create_registration_field`,
+  `admin_update_registration_field`, `admin_reorder_registration_fields`), each checking the reason
+  (3..500 characters after trimming) itself and writing `field.create` / `field.update` / `field.reorder`
+  to `admin_audit_log`; no write grant added. Key, kind and source can never change (trigger, also for the
+  database owner); table CHECKs keep `name` active and required, owner and file fields private, salon
+  columns public. At most 60 active fields on insert and on re-activation (trigger under an advisory
+  transaction lock, any role). Extra values are checked by kind and phones are normalised (Persian / Arabic
+  digits, whitespace, '-', +98 -> 0) and must match `^\+?[0-9]{5,20}$`; the salon phone column uses the
+  same normalisation and pattern. `salon_public_details(uuid)` returns public non-file values of a public
+  salon. Changing the rules writes no salon or status-history row.
+- **App:** `/admin/fields` (Persian, RTL): list with value counts and missing counts per status, edit
+  (locked settings disabled, impact text for draft / pending / approved), new field, reorder; every change
+  asks for a reason. Owner form shows value problems inline; `saveOnboarding` checks and normalises values
+  before calling the database. Approved / suspended salons show missing fields only as information.
+- **Shared phone fixture:** `src/test/fixtures/phone-cases.json` (21 cases) is checked by Vitest against
+  `normalizePhone` / `valueProblem` and by check-0012 against `normalize_phone`, stored values and the
+  salon phone column.
+- **Run (2026-12-19):** Vitest 213/213 (21 files); tsc 0; ESLint changed files 0 (whole project: same 641
+  older findings as ff48f04, none in changed files); build 0. check-0012 PGlite 297/297; `--pg` 312/312
+  twice (embedded-postgres reports 19.0), including concurrent create / activation at 59 active fields,
+  concurrent reorders and updates. check-0007 102, check-0008 35, check-0009 37, check-0010 49 (0008-0010
+  also apply 0012), check-0011 117 and `--pg` 124, all passing. Not Supabase; no CI.
+
 ## 2026-12-18 — PR #7 final validation (Hark)
 
 - **Fix (0011, not applied anywhere):** the history note was read from a session setting for every
