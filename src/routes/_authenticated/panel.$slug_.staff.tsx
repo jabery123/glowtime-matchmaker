@@ -186,6 +186,11 @@ function SpecialistCard({
             <span dir="ltr" className="font-bold">
               {login.email}
             </span>
+            {login.pending && (
+              <span className="ms-2 rounded-full bg-secondary px-2 py-0.5 text-xs">
+                در انتظار پذیرش دعوت
+              </span>
+            )}
           </p>
           <div className="mt-3">
             <PermissionSwitches
@@ -202,7 +207,7 @@ function SpecialistCard({
             onClick={() => change.mutate({ kind: "revoke", memberId: login.id })}
             className="mt-3 text-sm text-destructive disabled:opacity-40"
           >
-            گرفتن دسترسی ورود
+            {login.pending ? "لغو دعوت" : "گرفتن دسترسی ورود"}
           </button>
         </div>
       ) : (

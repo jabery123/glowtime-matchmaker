@@ -3,6 +3,46 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-18 — PR #7 final validation (Hark)
+
+- **Fix (0011, not applied anywhere):** the history note was read from a session setting for every
+  membership change, so a caller able to set it could attach a forged note to another change; now only a
+  removal / leave records a note (set by `remove_member` for that statement).
+- **check-0011.mjs** gained re-invite after cancel, privilege and SECURITY DEFINER checks (no write grant
+  on `salon_members` or its columns, no write on history, pinned `search_path`, nothing for anon, temp
+  table shadowing), and `--pg`: a real PostgreSQL 17 (binaries from the embedded-postgres npm package,
+  temporary data folder) with concurrent owner removals, simultaneous demotions and an owner-less salon
+  whose two managers leave at once. With the salon lock removed from the guard, those checks fail.
+- **Run (2026-12-18):** Vitest 161/161 (password-recovery 29/29, membership 16/16); tsc 0; ESLint changed
+  files 0; build 0. check-0011 PGlite 117/117, `--pg` 124/124 on PostgreSQL 17.5; check-0006..0010 83, 101,
+  34, 36, 48 all passing. Not Supabase; no CI.
+
+## 2026-12-18 — Membership lifecycle and access control (Hark)
+
+- **Branch:** `hark/membership-lifecycle`, based on `hark/account-password-recovery` (gate fix 0ce46ed:
+  the reset form also opens for a fresh recovery-token session; a forged link still cannot reuse an
+  ordinary session). Not merged.
+- **Reused:** `salon_members` (roles owner / manager / receptionist / specialist from 0007, statuses,
+  `invite_member`, `respond_to_invitation`), `is_salon_manager` / `is_salon_staff` / `specialist_can`.
+  `admin_audit_log` stays admin-only (it holds platform decisions), so membership history has its own
+  table rather than opening that one to salon managers.
+- **Migration `0011_membership_lifecycle.sql`** (NOT applied): status `cancelled`; partial unique indexes
+  (one live row per email / user / specialist) replacing 0002 / 0006 / 0007 uniques; `salon_member_events`
+  + history trigger; last-owner guard trigger (also against the service role; account or salon deletion
+  allowed and recorded); direct INSERT / UPDATE / DELETE on `salon_members` revoked; functions listed in
+  PROJECT_GUIDE (0011).
+- **App:** `/panel/$slug/members` (Persian, RTL): invite manager (owner) or receptionist, cancel, change
+  role (owner), remove / leave, ended memberships, history. Staff page: grant / permissions / revoke now
+  call the 0011 functions; a pending login shows «در انتظار پذیرش دعوت» and «لغو دعوت».
+- **Behaviour to know:** access ends on the next request after removal (every check reads the row).
+  A suspended (banned) Supabase account keeps a valid access token until it expires (default 1 hour);
+  a deleted account's memberships are deleted and recorded, and a salon whose only owner deleted their
+  account is left without an owner for a platform admin to fix. Receptionist: membership and staff read
+  only; front-desk screens are the next stage. The app code needs 0011 applied with it.
+- **Validation run (2026-12-18):** Vitest 161/161 (18 files; membership.test.ts 16/16); tsc 0; build 0; ESLint new
+  files 0 (panel.$slug.tsx keeps its 5 older prettier findings). PGlite: check-0011 103/103, check-0010 48/48,
+  check-0009 36/36, check-0008 34/34, check-0007 101/101, check-0006 83/83. Not run on Supabase; no CI.
+
 ## 2026-12-18 — Password recovery and change (Hark)
 
 - **Branch:** `hark/account-password-recovery`, based on `hark/salon-operating-schedule` (PR #5). Not merged.
