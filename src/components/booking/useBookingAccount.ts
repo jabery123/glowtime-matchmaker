@@ -42,10 +42,16 @@ export function useBookingAccount(enabled: boolean): BookingAccount {
       .catch(() => {
         if (active) setSessionError(true);
       });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      setSessionError(false);
-      setSignedIn(!!session);
+      if (session) {
+        setSessionError(false);
+        setSignedIn(true);
+      } else if (event === "SIGNED_OUT") {
+        setSessionError(false);
+        setSignedIn(false);
+      }
+      // Ignore null INITIAL_SESSION / refresh events; getSession() must confirm signed-out state.
     });
     return () => {
       active = false;
