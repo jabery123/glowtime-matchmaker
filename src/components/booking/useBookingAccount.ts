@@ -7,7 +7,7 @@ import { getMyAccount } from "@/lib/registration.functions";
 export type BookingAccount =
   | { mode: "loading" }
   | { mode: "guest" }
-  /** Signed in, but the account could not be loaded: never book as a guest, offer a retry. */
+  /** Signed in, but the account could not be loaded or is not available yet: never book as a guest. */
   | { mode: "error"; retry: () => void }
   | {
       mode: "account";
@@ -22,27 +22,57 @@ export type BookingAccount =
  */
 export function useBookingAccount(enabled: boolean): BookingAccount {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [sessionError, setSessionError] = useState(false);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
+
   useEffect(() => {
     if (!enabled) return;
-    void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
-    return () => data.subscription.unsubscribe();
-  }, [enabled]);
+    let active = true;
+    void supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          setSessionError(true);
+          return;
+        }
+        setSessionError(false);
+        setSignedIn(!!data.session);
+      })
+      .catch(() => {
+        if (active) setSessionError(true);
+      });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setSessionError(false);
+      setSignedIn(!!session);
+    });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, [enabled, sessionAttempt]);
+
   const account = useQuery({
     queryKey: ["account"],
     queryFn: () => getMyAccount(),
-    enabled: signedIn === true,
+    enabled: enabled && signedIn === true,
     retry: 1,
   });
-  if (signedIn === null) return { mode: "loading" };
-  if (!signedIn) return { mode: "guest" };
-  // A signed-in visitor stays signed in: a failed load is an error to retry, never a guest booking.
+
+  if (!enabled || (signedIn === null && !sessionError)) return { mode: "loading" };
+  if (sessionError)
+    return { mode: "error", retry: () => setSessionAttempt((attempt) => attempt + 1) };
+  if (signedIn === false) return { mode: "guest" };
+
+  // A signed-in visitor stays signed in: failed, unavailable, or incomplete account data is never guest mode.
   if (account.isError && !account.isFetching)
     return { mode: "error", retry: () => void account.refetch() };
   if (!account.data) return { mode: "loading" };
-  // The database has no accounts yet (migration 0007 not applied): account booking cannot exist there,
-  // so the guest form stays, as before this branch.
-  if (!account.data.ready) return { mode: "guest" };
+  // Migration 0007 not applied (or an unexpected response): account booking is unavailable.
+  if (account.data.ready !== true)
+    return { mode: "error", retry: () => void account.refetch() };
+
   const profile = account.data.profile;
   return {
     mode: "account",
