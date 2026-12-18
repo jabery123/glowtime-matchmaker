@@ -215,6 +215,14 @@ describe("recovery link", () => {
     render(<ResetPasswordPage />);
     expect(await screen.findByRole("alert")).toHaveTextContent("معتبر نیست");
   });
+
+  it("a bogus PKCE code cannot reuse an ordinary signed-in session for password reset", async () => {
+    auth.session = { access_token: "ordinary-session" };
+    setUrl("/auth/reset?code=bogus");
+    render(<ResetPasswordPage />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("معتبر نیست");
+    expect(screen.queryByLabelText("رمز عبور جدید")).toBeNull();
+  });
 });
 
 describe("setting the new password", () => {
