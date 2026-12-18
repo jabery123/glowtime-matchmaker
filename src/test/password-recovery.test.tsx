@@ -259,6 +259,14 @@ describe("setting the new password", () => {
     expect(a.signOut).not.toHaveBeenCalled();
   });
 
+  it("does not claim global sessions were revoked when Supabase reports a sign-out error", async () => {
+    const a = fakeAuth();
+    a.signOut.mockResolvedValue({ error: { message: "network failure" } });
+    const r = await completePasswordRecovery(a, "longenough1", "longenough1");
+    expect(r.ok).toBe(true);
+    expect(r.message).toContain("خروج از همه دستگاه‌ها کامل نشد");
+  });
+
   it("the reset page sets the password from a recovery link and sends the user to sign in", async () => {
     auth.session = { access_token: "recovery" };
     setUrl("/auth/reset#access_token=recovery&type=recovery");
@@ -339,6 +347,14 @@ describe("changing the password from the account", () => {
     a.updateUser.mockResolvedValue({ error: { message: "Auth session missing!" } });
     const r = await changePassword(a, "e@x.io", "oldpassword", "newpassword1", "newpassword1");
     expect(r.message).toContain("دوباره وارد شوید");
+  });
+
+  it("reports when signing out other devices fails after the password changed", async () => {
+    const a = fakeAuth();
+    a.signOut.mockResolvedValue({ error: { message: "network failure" } });
+    const r = await changePassword(a, "s@example.com", "oldpassword", "newpassword1", "newpassword1");
+    expect(r.ok).toBe(true);
+    expect(r.message).toContain("بستن نشست دستگاه‌های دیگر کامل نشد");
   });
 
   it("the account form changes the password", async () => {
