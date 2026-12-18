@@ -3,6 +3,27 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-18 — Salon operating schedule, phase 2 part 1 (Hark)
+
+- **Branch:** `hark/salon-operating-schedule`, based on `hark/customer-booking` (PR #4). Not merged.
+- **Reused, unchanged:** `work_hours`, `work_days`, `time_off` (specialist leave: full day, part of a day,
+  date range — already in the specialist screen since 0006).
+- **Migration `0010_salon_operating_schedule.sql`** (after 0009; earlier files untouched; NOT applied):
+  `salons.operating_hours_enabled` (off for every existing salon), `salon_hours` (weekly, several windows
+  a day, weekday without rows = closed), `salon_closures` (holiday / closure over a date range, whole day
+  or part; reason staff-only), manager-only functions, `get_salon_closed_intervals` (public, no reasons),
+  `salon_open_between`, a BEFORE INSERT trigger on `booking_items` (new items only), and
+  `replace_weekday_hours` / `set_day_hours` re-created (same bodies) to refuse specialist hours outside the
+  salon's hours.
+- **Engine:** optional `salonHours` / `closures` in `EngineData`; specialist windows are clipped to open
+  time (`src/lib/scheduling/open-hours.ts`, pure). Absent = old behaviour. Server loads them in
+  `engineData`, so suggestions and the booking revalidation both use them.
+- **UI:** `/panel/$slug/hours` (Persian, RTL, Jalali calendar): switch, weekly windows per weekday,
+  holidays with range and partial hours. Link from the salon settings page.
+- **Validation run (2026-12-18):** Vitest 111/111 (16 files); tsc 0; build 0; ESLint new files 0, repo 631
+  (unchanged). PGlite: check-0010 48/48, check-0009 36/36, check-0008 34/34, check-0007 101/101,
+  check-0006 83/83. Not run on Supabase; no CI.
+
 ## 2026-12-18 — Fix: no guest fallback for signed-in customers (Hark, PR #4)
 
 - `useBookingAccount`: a signed-in visitor whose account fails to load is now `mode: "error"` with
