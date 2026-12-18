@@ -64,6 +64,13 @@
       "when": 1797560000000,
       "tag": "0008_registration_review_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797600000000,
+      "tag": "0009_customer_bookings",
+      "breakpoints": true
     }
   ]
 }
