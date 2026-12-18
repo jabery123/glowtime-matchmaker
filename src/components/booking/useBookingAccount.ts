@@ -28,31 +28,40 @@ export function useBookingAccount(enabled: boolean): BookingAccount {
   useEffect(() => {
     if (!enabled) return;
     let active = true;
+    // A definitive auth event is newer than the initial async getSession() snapshot.
+    // Do not let that potentially stale snapshot overwrite the event's state.
+    let authEventVersion = 0;
+
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (session) {
+        authEventVersion += 1;
+        setSessionError(false);
+        setSignedIn(true);
+      } else if (event === "SIGNED_OUT") {
+        authEventVersion += 1;
+        setSessionError(false);
+        setSignedIn(false);
+      }
+      // Ignore null INITIAL_SESSION / refresh events; getSession() confirms signed-out state.
+    });
+
+    const versionAtLookup = authEventVersion;
     void supabase.auth
       .getSession()
-      .then(({ data, error }) => {
-        if (!active) return;
+      .then(({ data: sessionData, error }) => {
+        if (!active || authEventVersion !== versionAtLookup) return;
         if (error) {
           setSessionError(true);
           return;
         }
         setSessionError(false);
-        setSignedIn(!!data.session);
+        setSignedIn(!!sessionData.session);
       })
       .catch(() => {
-        if (active) setSessionError(true);
+        if (active && authEventVersion === versionAtLookup) setSessionError(true);
       });
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!active) return;
-      if (session) {
-        setSessionError(false);
-        setSignedIn(true);
-      } else if (event === "SIGNED_OUT") {
-        setSessionError(false);
-        setSignedIn(false);
-      }
-      // Ignore null INITIAL_SESSION / refresh events; getSession() must confirm signed-out state.
-    });
+
     return () => {
       active = false;
       data.subscription.unsubscribe();
