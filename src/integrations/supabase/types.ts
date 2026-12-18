@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
       booking_items: {
@@ -23,6 +28,7 @@ export type Database = {
           specialist_id: string
           start_min: number
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           busy_end_min: number
@@ -93,6 +99,7 @@ export type Database = {
           status: string
           total: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -135,6 +142,7 @@ export type Database = {
           salon_id: string
           sort: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           is_active?: boolean
@@ -172,6 +180,7 @@ export type Database = {
           salon_id: string
           specialist_id: string | null
         }
+        ComputedFields: never
         Insert: {
           can_define_services?: boolean
           can_edit_schedule?: boolean
@@ -228,6 +237,7 @@ export type Database = {
           slug: string
           tagline: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           city?: string
@@ -269,6 +279,7 @@ export type Database = {
           sort: number
           zone: string
         }
+        ComputedFields: never
         Insert: {
           allows_parallel?: boolean
           id?: string
@@ -318,6 +329,7 @@ export type Database = {
           specialist_id: string
           station_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cleanup_min?: number
           duration_min: number
@@ -380,6 +392,7 @@ export type Database = {
           salon_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           allows_parallel?: boolean
           id?: string
@@ -416,6 +429,7 @@ export type Database = {
           salon_id: string
           sort: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -461,6 +475,7 @@ export type Database = {
           specialist_id: string
           start_min: number
         }
+        ComputedFields: never
         Insert: {
           day: string
           end_min?: number
@@ -505,6 +520,7 @@ export type Database = {
           specialist_id: string
           start_min: number
         }
+        ComputedFields: never
         Insert: {
           day: string
           end_min: number
@@ -547,6 +563,7 @@ export type Database = {
           start_min: number
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           end_min: number
           id?: string
@@ -795,4 +812,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
