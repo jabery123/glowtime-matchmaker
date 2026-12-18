@@ -3,13 +3,16 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const session = vi.hoisted(() => ({ current: null as null | { access_token: string } }));
+const auth = vi.hoisted(() => ({
+  session: null as null | { access_token: string },
+  error: null as null | Error,
+}));
 const getMyAccount = vi.hoisted(() => vi.fn());
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: {
-      getSession: () => Promise.resolve({ data: { session: session.current } }),
+      getSession: () => Promise.resolve({ data: { session: auth.session }, error: auth.error }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
     },
   },
@@ -32,7 +35,8 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 beforeEach(() => {
-  session.current = null;
+  auth.session = null;
+  auth.error = null;
   getMyAccount.mockReset();
 });
 
@@ -44,7 +48,7 @@ describe("who books: guest or account", () => {
   });
 
   it("a signed-in visitor whose account loads books from the account", async () => {
-    session.current = { access_token: "t" };
+    auth.session = { access_token: "t" };
     getMyAccount.mockResolvedValue(account);
     const { result } = renderHook(() => useBookingAccount(true), { wrapper });
     await waitFor(() => expect(result.current.mode).toBe("account"));
@@ -52,7 +56,7 @@ describe("who books: guest or account", () => {
   });
 
   it("an incomplete profile stays in account mode with its gaps (no guest fallback)", async () => {
-    session.current = { access_token: "t" };
+    auth.session = { access_token: "t" };
     getMyAccount.mockResolvedValue({
       ...account,
       profile: { fullName: "", phone: null, phoneVerified: false },
@@ -62,8 +66,28 @@ describe("who books: guest or account", () => {
     expect(result.current).toMatchObject({ gaps: ["name", "phone"] });
   });
 
+  it.each([
+    ["migration 0007 is not applied", { ...account, ready: false }],
+    ["the readiness flag is missing", { ...account, ready: undefined }],
+  ])("a signed-in visitor is blocked when %s", async (_label, response) => {
+    auth.session = { access_token: "t" };
+    getMyAccount.mockResolvedValue(response);
+    const modes: string[] = [];
+    const { result } = renderHook(
+      () => {
+        const r = useBookingAccount(true);
+        modes.push(r.mode);
+        return r;
+      },
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.mode).toBe("error"));
+    expect(modes).not.toContain("guest");
+    expect(result.current.mode === "error").toBe(true);
+  });
+
   it("a signed-in visitor whose account fails to load gets an error, never guest mode", async () => {
-    session.current = { access_token: "t" };
+    auth.session = { access_token: "t" };
     getMyAccount.mockRejectedValue(new Error("network"));
     const modes: string[] = [];
     const { result } = renderHook(
@@ -78,8 +102,15 @@ describe("who books: guest or account", () => {
     expect(modes).not.toContain("guest");
   });
 
-  it("retry after a failure loads the account", async () => {
-    session.current = { access_token: "t" };
+  it("an auth-session lookup error is not treated as signed out", async () => {
+    auth.error = new Error("session lookup failed");
+    const { result } = renderHook(() => useBookingAccount(true), { wrapper });
+    await waitFor(() => expect(result.current.mode).toBe("error"));
+    expect(getMyAccount).not.toHaveBeenCalled();
+  });
+
+  it("retry after an account failure loads the account", async () => {
+    auth.session = { access_token: "t" };
     getMyAccount.mockRejectedValue(new Error("network"));
     const { result } = renderHook(() => useBookingAccount(true), { wrapper });
     await waitFor(() => expect(result.current.mode).toBe("error"));
