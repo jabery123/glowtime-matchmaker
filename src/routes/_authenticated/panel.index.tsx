@@ -27,6 +27,7 @@ import {
   outlineButton,
   primaryButton,
 } from "@/components/account/AccountParts";
+import { ChangePasswordForm } from "@/components/account/ChangePasswordForm";
 import { supabase } from "@/integrations/supabase/client";
 import { jalaliLong, toman } from "@/lib/format";
 import { asStatus, bookingProfileGaps, ROLE_LABEL } from "@/lib/registration-rules";
@@ -337,6 +338,8 @@ function PanelHome() {
           <p className="mt-2 text-sm text-muted-foreground">نوبت آینده‌ای ندارید.</p>
         )}
       </section>
+
+      {user.email && <ChangePasswordForm email={user.email} />}
     </main>
   );
 }

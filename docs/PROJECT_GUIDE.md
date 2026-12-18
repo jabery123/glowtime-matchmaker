@@ -52,6 +52,8 @@ src/
     index.tsx                  /            list of salons
     salon.$slug.tsx            /salon/:slug customer booking page
     auth.tsx                   /auth        sign-in for salon managers
+    auth_.forgot.tsx           /auth/forgot request a password-reset email (neutral answer)
+    auth_.reset.tsx            /auth/reset  set a new password from the email link, then sign out everywhere
     _authenticated/route.tsx   guard: everything below needs a signed-in user
     _authenticated/panel.index.tsx   /panel        salons the user manages
     _authenticated/panel.$slug.tsx   /panel/:slug  salon settings
@@ -203,8 +205,8 @@ cancel through `cancel_my_booking` before `salons.customer_cancel_min_before`. G
 time (`scheduling/open-hours.ts`); the database refuses new booking items outside it and specialist hours
 outside the salon's hours. Manager screen `/panel/$slug/hours`. Checked by `check-0010.mjs`.
 
-Screens: `/bookings` (customer's own bookings), `/auth` (email + password or Google), `/panel` (profile, invitations, my salons with status, my
-bookings), `/panel/register`, `/panel/$slug/onboarding`, `/admin`, `/admin/salons/$salonId`. Server code:
+Screens: `/bookings` (customer's own bookings), `/auth` (email + password or Google; forgot link), `/auth/forgot`, `/auth/reset`, `/panel` (profile, invitations, my salons with status, my
+bookings, change password), `/panel/register`, `/panel/$slug/onboarding`, `/admin`, `/admin/salons/$salonId`. Server code:
 `src/lib/registration.server.ts` (user's own client, zod-checked rows until `types.ts` is regenerated).
 
 ## 5. Scheduling engine (`src/lib/scheduling/engine.ts`)
