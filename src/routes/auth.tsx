@@ -154,6 +154,14 @@ function EmailForm({ onDone }: { onDone: () => void }) {
       <Button type="submit" disabled={busy} className="h-11 w-full rounded-full">
         {mode === "signIn" ? "ورود" : "ساخت حساب"}
       </Button>
+      {mode === "signIn" && (
+        <Link
+          to="/auth/forgot"
+          className="justify-self-start text-sm text-primary underline-offset-4 hover:underline"
+        >
+          رمز عبور را فراموش کرده‌اید؟
+        </Link>
+      )}
       {message && (
         <p
           role={message.error ? "alert" : "status"}

@@ -3,6 +3,31 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-18 — Password recovery and change (Hark)
+
+- **Branch:** `hark/account-password-recovery`, based on `hark/salon-operating-schedule` (PR #5). Not merged.
+  No migration; nothing stored in the project database (Supabase Auth keeps passwords and tokens).
+- **Forgot:** link «رمز عبور را فراموش کرده‌اید؟» on `/auth` (sign-in tab) → `/auth/forgot`
+  (`auth_.forgot.tsx`): `resetPasswordForEmail(email, { redirectTo: origin + "/auth/reset" })`. The same
+  Persian message for every outcome that could reveal an account (unknown email, failed send, per-account
+  wait); only an invalid email, the project-wide email rate limit and a network failure are shown.
+- **Reset:** `/auth/reset` (`auth_.reset.tsx`, client only). The link is read from the address bar on first
+  render (`readRecoveryLink`: recovery / expired / invalid / none) plus the `PASSWORD_RECOVERY` event. Expired
+  or invalid link, or the page opened without a link (even while signed in), shows no form. New password +
+  repeat (min 8 characters, max 72 bytes, must match), then `updateUser` and `signOut({ scope: "global" })`
+  so the link's session and every other session end; the user signs in again from `/auth`.
+- **Change:** `ChangePasswordForm` at the bottom of `/panel`. Current password checked with
+  `signInWithPassword` (fresh authentication), then `updateUser`, then `signOut({ scope: "others" })`.
+  Google / Lovable-only accounts see a pointer to the forgot link instead of the form.
+- **Logic:** `src/lib/password-rules.ts` (pure), `src/lib/password-actions.ts` (auth client passed in).
+  Google, Lovable, email sign-in and sign-up untouched apart from the added link.
+- **Supabase settings needed (Dashboard, not changed by us):** Auth → URL Configuration: Site URL and
+  Redirect URLs must include `https://glowtime-matchmaker.lovable.app/auth/reset` (and any preview/custom
+  domain + `/auth/reset`); Auth → Email Templates → Reset Password uses `{{ .ConfirmationURL }}`; custom SMTP
+  for real users; Email provider minimum password length 8; "Secure password change" may stay on.
+- **Validation run (2026-12-18):** Vitest 140/140 (17 files; new password-recovery.test.tsx 24/24); tsc 0;
+  build 0; ESLint changed files 0. Not run against Supabase; no CI.
+
 ## 2026-12-18 — Salon operating schedule, phase 2 part 1 (Hark)
 
 - **Branch:** `hark/salon-operating-schedule`, based on `hark/customer-booking` (PR #4). Not merged.

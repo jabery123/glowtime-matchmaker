@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedBookingsRouteImport } from './routes/_authenticated/bookings'
+import { Route as AuthForgotRouteImport } from './routes/auth_.forgot'
+import { Route as AuthResetRouteImport } from './routes/auth_.reset'
 import { Route as SalonSlugRouteImport } from './routes/salon.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedPanelIndexRouteImport } from './routes/_authenticated/panel.index'
@@ -45,6 +47,16 @@ const AuthenticatedBookingsRoute = AuthenticatedBookingsRouteImport.update({
   id: '/bookings',
   path: '/bookings',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthForgotRoute = AuthForgotRouteImport.update({
+  id: '/auth_/forgot',
+  path: '/auth/forgot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthResetRoute = AuthResetRouteImport.update({
+  id: '/auth_/reset',
+  path: '/auth/reset',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SalonSlugRoute = SalonSlugRouteImport.update({
   id: '/salon/$slug',
@@ -125,6 +137,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bookings': typeof AuthenticatedBookingsRoute
+  '/auth/forgot': typeof AuthForgotRoute
+  '/auth/reset': typeof AuthResetRoute
   '/salon/$slug': typeof SalonSlugRoute
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel/register': typeof AuthenticatedPanelRegisterRoute
@@ -143,6 +157,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bookings': typeof AuthenticatedBookingsRoute
+  '/auth/forgot': typeof AuthForgotRoute
+  '/auth/reset': typeof AuthResetRoute
   '/salon/$slug': typeof SalonSlugRoute
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel/register': typeof AuthenticatedPanelRegisterRoute
@@ -163,6 +179,8 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/bookings': typeof AuthenticatedBookingsRoute
+  '/auth_/forgot': typeof AuthForgotRoute
+  '/auth_/reset': typeof AuthResetRoute
   '/salon/$slug': typeof SalonSlugRoute
   '/_authenticated/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/_authenticated/panel/register': typeof AuthenticatedPanelRegisterRoute
@@ -183,6 +201,8 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/bookings'
+    | '/auth/forgot'
+    | '/auth/reset'
     | '/salon/$slug'
     | '/panel/$slug'
     | '/panel/register'
@@ -201,6 +221,8 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/bookings'
+    | '/auth/forgot'
+    | '/auth/reset'
     | '/salon/$slug'
     | '/panel/$slug'
     | '/panel/register'
@@ -220,6 +242,8 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/bookings'
+    | '/auth_/forgot'
+    | '/auth_/reset'
     | '/salon/$slug'
     | '/_authenticated/panel/$slug'
     | '/_authenticated/panel/register'
@@ -239,6 +263,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  AuthForgotRoute: typeof AuthForgotRoute
+  AuthResetRoute: typeof AuthResetRoute
   SalonSlugRoute: typeof SalonSlugRoute
 }
 
@@ -271,6 +297,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/bookings'
       preLoaderRoute: typeof AuthenticatedBookingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/auth_/forgot': {
+      id: '/auth_/forgot'
+      path: '/auth/forgot'
+      fullPath: '/auth/forgot'
+      preLoaderRoute: typeof AuthForgotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth_/reset': {
+      id: '/auth_/reset'
+      path: '/auth/reset'
+      fullPath: '/auth/reset'
+      preLoaderRoute: typeof AuthResetRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/salon/$slug': {
       id: '/salon/$slug'
@@ -406,6 +446,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  AuthForgotRoute: AuthForgotRoute,
+  AuthResetRoute: AuthResetRoute,
   SalonSlugRoute: SalonSlugRoute,
 }
 export const routeTree = rootRouteImport
