@@ -173,17 +173,61 @@ async function loadDayWindows(salonId: string, from: string, to: string) {
   }));
 }
 
+/**
+ * The salon's weekly opening windows and closures (migration 0010). Null hours = the salon has not
+ * turned its hours on (or 0010 is not applied): no salon-wide limit, as before.
+ */
+async function loadSalonSchedule(salonId: string, from: string, to: string) {
+  const db = publicClient() as unknown as SupabaseClient;
+  const [salon, hours, closed] = await Promise.all([
+    db.from("salons").select("operating_hours_enabled").eq("id", salonId).maybeSingle(),
+    db.from("salon_hours").select("weekday, start_min, end_min").eq("salon_id", salonId),
+    db.rpc("get_salon_closed_intervals", { p_salon: salonId, p_from: from, p_to: to }),
+  ]);
+  const missing = (e: { code?: string } | null) =>
+    !!e && ["42703", "42P01", "42883", "PGRST202", "PGRST204", "PGRST205"].includes(e.code ?? "");
+  if (missing(salon.error) || missing(hours.error) || missing(closed.error))
+    return { salonHours: null, closures: [] };
+  for (const r of [salon, hours, closed]) {
+    if (r.error) {
+      console.error(r.error);
+      throw new Error("Could not load salon data");
+    }
+  }
+  const enabled = (salon.data as { operating_hours_enabled?: boolean } | null)
+    ?.operating_hours_enabled;
+  type Row = { weekday: number; start_min: number; end_min: number };
+  type Closed = { day: string; start_min: number; end_min: number };
+  return {
+    salonHours: enabled
+      ? (hours.data as Row[]).map((h) => ({
+          weekday: h.weekday,
+          start: h.start_min,
+          end: h.end_min,
+        }))
+      : null,
+    closures: ((closed.data ?? []) as Closed[]).map((c) => ({
+      day: c.day,
+      start: c.start_min,
+      end: c.end_min,
+    })),
+  };
+}
+
 async function engineData(catalog: Catalog, from: string, to: string): Promise<EngineData> {
-  const [busyResult, dayWindows] = await Promise.all([
+  const [busyResult, dayWindows, schedule] = await Promise.all([
     publicClient().rpc("get_busy_intervals", {
       p_salon: catalog.salon.id,
       p_from: from,
       p_to: to,
     }),
     loadDayWindows(catalog.salon.id, from, to),
+    loadSalonSchedule(catalog.salon.id, from, to),
   ]);
   const busy = check(busyResult);
   return {
+    salonHours: schedule.salonHours,
+    closures: schedule.closures,
     services: catalog.services,
     offers: catalog.offers,
     windows: catalog.windows,
