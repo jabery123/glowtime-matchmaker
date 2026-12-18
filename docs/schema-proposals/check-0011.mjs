@@ -1,17 +1,89 @@
-// Applies drizzle/migrations 0000-0011 to an in-memory PostgreSQL (PGlite) and checks the membership
-// lifecycle: invitations (specialist, receptionist, manager), accept / decline, another account trying
-// to accept, duplicates, cancel, role and permission changes, removal and leaving, the last-owner
-// guard, cross-salon denial, the history table, and that access existing before 0011 keeps working.
+// Applies drizzle/migrations 0000-0011 to PostgreSQL and checks the membership lifecycle: invitations
+// (specialist, receptionist, manager), accept / decline, another account trying to accept, duplicates,
+// cancel and re-invite, role and permission changes, removal and leaving, the last-owner and
+// last-manager guards, cross-salon denial, the history table, privileges and SECURITY DEFINER settings,
+// and that access existing before 0011 keeps working.
+// Default: in-memory PGlite (single connection, so the concurrency checks are skipped).
+// With --pg: a real PostgreSQL 17 server (embedded-postgres, temporary data folder) and two extra
+// connections for concurrent owner / manager removals.
 // Plain PostgreSQL with auth stand-ins; NOT real Supabase (Auth, PostgREST and Storage not involved).
-// Run from a scratch folder:  npm i @electric-sql/pglite  &&  node check-0011.mjs <repo>
+// Run from a scratch folder:  npm i @electric-sql/pglite embedded-postgres pg
+//                             node check-0011.mjs <repo> [--pg]
 // Exit code 1 when a check fails.
-import { PGlite } from "@electric-sql/pglite";
-import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
-import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import fs from "fs";
+import os from "os";
+import path from "path";
 
-const repo = process.argv[2] ?? ".";
-const db = new PGlite({ extensions: { btree_gist, pgcrypto } });
+const args = process.argv.slice(2);
+const real = args.includes("--pg");
+const repo = args.find((a) => !a.startsWith("--")) ?? ".";
+let db;
+let server = null;
+let connect = null;
+if (real) {
+  // The PostgreSQL binaries of the embedded-postgres package in the scratch folder (or PG_BIN),
+  // with a fresh data folder under the system temp folder.
+  const { execFileSync } = await import("child_process");
+  const { default: pg } = await import("pg");
+  const bin =
+    process.env.PG_BIN ??
+    path.join(
+      "node_modules",
+      "@embedded-postgres",
+      `${process.platform}-${process.arch}`,
+      "native",
+      "bin",
+    );
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "check-0011-"));
+  const data = path.join(tmp, "data");
+  const port = 54329;
+  execFileSync(
+    `${bin}/initdb`,
+    ["-D", data, "-U", "postgres", "--auth=trust", "-E", "UTF8", "--no-locale"],
+    {
+      stdio: "ignore",
+    },
+  );
+  execFileSync(
+    `${bin}/pg_ctl`,
+    [
+      "-D",
+      data,
+      "-o",
+      `-p ${port} -k ${tmp} -c listen_addresses=127.0.0.1`,
+      "-w",
+      "-l",
+      `${tmp}/log`,
+      "start",
+    ],
+    { stdio: "ignore" },
+  );
+  server = {
+    stop: async () =>
+      execFileSync(`${bin}/pg_ctl`, ["-D", data, "-m", "fast", "-w", "stop"], { stdio: "ignore" }),
+  };
+  connect = async () => {
+    const c = new pg.Client({ host: "127.0.0.1", port, user: "postgres", database: "postgres" });
+    await c.connect();
+    return c;
+  };
+  const main = await connect();
+  db = {
+    exec: (sql) => main.query(sql),
+    query: async (sql, params = []) => {
+      const r = await main.query(sql, params);
+      return { rows: r.rows, affectedRows: r.rowCount ?? 0 };
+    },
+    close: () => main.end(),
+  };
+  console.log("PostgreSQL", (await db.query("show server_version")).rows[0].server_version);
+} else {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { btree_gist } = await import("@electric-sql/pglite/contrib/btree_gist");
+  const { pgcrypto } = await import("@electric-sql/pglite/contrib/pgcrypto");
+  db = new PGlite({ extensions: { btree_gist, pgcrypto } });
+  db.close = async () => {};
+}
 
 await db.exec(`
 create schema extensions; create schema auth; create schema storage;
@@ -666,5 +738,273 @@ check(
     .rows[0].n === 0,
 );
 
+// 14. Re-invite after a cancelled invitation (same email), then accept
+const cx = u(30, "cancel-again@example.com");
+await superuser(`insert into auth.users values ($1,$2)`, [cx.id, cx.email]);
+const c1i = (await one(MB, `select public.invite_member($1,$2,'receptionist') id`, [B, cx.email]))
+  .id;
+await as(MB, `select public.cancel_invitation($1)`, [c1i]);
+const c2i = await as(MB, `select public.invite_member($1,$2,'receptionist') id`, [B, cx.email]);
+allowed("14a cancelled invitation can be sent again", c2i);
+refused(
+  "14b the cancelled one stays unusable",
+  await as(cx, `select public.respond_to_invitation($1,true)`, [c1i]),
+);
+allowed(
+  "14c the new one is accepted",
+  await as(cx, `select public.respond_to_invitation($1,true)`, [c2i.rows?.[0]?.id]),
+);
+check(
+  "14d history keeps both invitations",
+  (
+    await superuser(
+      `select count(*)::int n from salon_member_events where target_email=$1 and action in ('invited','invitation_cancelled','accepted')`,
+      [cx.email],
+    )
+  ).rows[0].n === 4,
+);
+
+// 15. No way around the functions
+const priv = async (sql) => (await superuser(sql)).rows[0].v;
+check(
+  "15a signed-in users have no INSERT / UPDATE / DELETE on salon_members (table or any column)",
+  !(await priv(
+    `select has_table_privilege('authenticated','public.salon_members','INSERT') or has_table_privilege('authenticated','public.salon_members','UPDATE') or has_table_privilege('authenticated','public.salon_members','DELETE') v`,
+  )) &&
+    !(await priv(
+      `select bool_or(has_column_privilege('authenticated','public.salon_members',attname,'INSERT') or has_column_privilege('authenticated','public.salon_members',attname,'UPDATE')) v from pg_attribute where attrelid='public.salon_members'::regclass and attnum>0 and not attisdropped`,
+    )),
+);
+check(
+  "15b nobody but the service role writes history",
+  !(await priv(
+    `select has_table_privilege('authenticated','public.salon_member_events','INSERT') or has_table_privilege('authenticated','public.salon_member_events','UPDATE') or has_table_privilege('authenticated','public.salon_member_events','DELETE') or has_table_privilege('anon','public.salon_member_events','SELECT') v`,
+  )),
+);
+const definers = (
+  await superuser(`select p.proname, p.proconfig from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.prosecdef and p.proname in ('invite_member','respond_to_invitation','cancel_invitation','set_member_role','set_member_permissions','remove_member','salon_member_list','salon_member_history','my_salon_role','can_manage_member_role','log_member_change','guard_salon_management')`)
+).rows;
+check(
+  "15c every 0011 SECURITY DEFINER function pins its search_path",
+  definers.length === 12 &&
+    definers.every((d) => (d.proconfig ?? []).some((c) => c.startsWith("search_path="))),
+  definers,
+);
+const anonCan = (
+  await superuser(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname in ('invite_member','respond_to_invitation','cancel_invitation','set_member_role','set_member_permissions','remove_member','salon_member_list','salon_member_history','my_salon_role','can_manage_member_role','log_member_change','guard_salon_management')
+  and has_function_privilege('anon', p.oid, 'EXECUTE')`)
+).rows;
+check("15d signed-out visitors execute none of them", anonCan.length === 0, anonCan);
+const authTrig = (
+  await superuser(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname in ('log_member_change','guard_salon_management') and has_function_privilege('authenticated', p.oid, 'EXECUTE')`)
+).rows;
+check("15e trigger functions are not callable by signed-in users", authTrig.length === 0, authTrig);
+const newSb = (
+  await superuser(
+    `select id from salon_members where salon_id=$1 and specialist_id=$2 and status='invited'`,
+    [B, SPB],
+  )
+).rows[0].id;
+await as(
+  MB,
+  `select set_config('salonos.member_note','forged',false), public.set_member_permissions($1,'{"define":true}')`,
+  [newSb],
+);
+check(
+  "15f a note forged through the setting is not written to history",
+  (
+    await superuser(
+      `select note from salon_member_events where member_id=$1 and action='permissions_changed' order by created_at desc limit 1`,
+      [newSb],
+    )
+  ).rows[0]?.note === "",
+);
+await as(
+  MB,
+  `create temp table salon_members (id uuid, salon_id uuid, role text, status text, user_id uuid, email text)`,
+);
+await as(MB, `insert into salon_members values ($1,$2,'owner','active',$3,$4)`, [
+  MBM,
+  B,
+  MB.id,
+  MB.email,
+]);
+refused(
+  "15g a temporary table cannot shadow salon_members in the functions",
+  await as(MB, `select public.set_member_role($1,'owner')`, [MBM]),
+);
+await as(MB, `drop table pg_temp.salon_members`);
+check(
+  "15h owner row untouched by those attempts",
+  (await superuser(`select role, status from salon_members where id=$1`, [OBM])).rows[0].status ===
+    "active",
+);
+refused(
+  "15i a member cannot move a membership to another salon even as service role",
+  await superuser(`update salon_members set salon_id=$1 where id=$2`, [A, MBM]).then(
+    () => ({ ok: true, n: 1 }),
+    (e) => ({ ok: false, err: e.message }),
+  ),
+);
+refused(
+  "15j a removed manager cannot act any more",
+  await as(MB, `select 1`).then(async () => {
+    // MB is still a manager here; take a fresh removed manager of B instead
+    const mx = u(31, "removed-manager@example.com");
+    await superuser(`insert into auth.users values ($1,$2)`, [mx.id, mx.email]);
+    const inv = (await one(OB2, `select public.invite_member($1,$2,'manager') id`, [B, mx.email]))
+      .id;
+    await as(mx, `select public.respond_to_invitation($1,true)`, [inv]);
+    await as(OB2, `select public.remove_member($1)`, [inv]);
+    return as(mx, `select public.invite_member($1,'after-removal@example.com','receptionist')`, [
+      B,
+    ]);
+  }),
+);
+
+// 16. Concurrency (real PostgreSQL only): two requests at the same time
+if (real) {
+  const claims = (who) => JSON.stringify({ sub: who.id, email: who.email });
+  const session = async (who) => {
+    const c = await connect();
+    await c.query("begin");
+    await c.query(`select set_config('request.jwt.claims', $1, true)`, [claims(who)]);
+    await c.query("set local role authenticated");
+    return c;
+  };
+  const attempt = (p) =>
+    p.then(
+      () => ({ ok: true }),
+      (e) => ({ ok: false, err: e.message }),
+    );
+  // Salon C with two owners.
+  const P1 = u(40, "owner1-c@example.com");
+  const P2 = u(41, "owner2-c@example.com");
+  for (const x of [P1, P2])
+    await superuser(`insert into auth.users values ($1,$2)`, [x.id, x.email]);
+  const C = (
+    await one(
+      P1,
+      `select salon_id from public.register_salon('سالن ج','شیراز','مالک ج','09122222222')`,
+    )
+  ).salon_id;
+  const p2m = (await one(P1, `select public.invite_member($1,$2,'manager') id`, [C, P2.email])).id;
+  await as(P2, `select public.respond_to_invitation($1,true)`, [p2m]);
+  await as(P1, `select public.set_member_role($1,'owner')`, [p2m]);
+  const p1m = (
+    await superuser(`select id from salon_members where salon_id=$1 and user_id=$2`, [C, P1.id])
+  ).rows[0].id;
+  const owners = async () =>
+    (
+      await superuser(
+        `select count(*)::int n from salon_members where salon_id=$1 and role='owner' and status='active'`,
+        [C],
+      )
+    ).rows[0].n;
+
+  // a) Each owner removes the other; the second waits for the first and is then refused.
+  const c1 = await session(P1);
+  const c2 = await session(P2);
+  const r1 = await attempt(c1.query(`select public.remove_member($1)`, [p2m]));
+  let settled = false;
+  const r2p = attempt(c2.query(`select public.remove_member($1)`, [p1m])).then(
+    (r) => ((settled = true), r),
+  );
+  await new Promise((res) => setTimeout(res, 400));
+  check("16a the second removal waits while the first is open", r1.ok && !settled, r1);
+  await c1.query("commit");
+  const r2 = await r2p;
+  await c2.query(r2.ok ? "commit" : "rollback");
+  check(
+    "16b the second removal is refused as last owner",
+    !r2.ok && /last owner/.test(r2.err ?? ""),
+    r2,
+  );
+  check("16c exactly one active owner remains", (await owners()) === 1);
+  await c1.end();
+  await c2.end();
+
+  // b) Both start at the same moment (no ordering by the test): demotions this time.
+  await superuser(`update salon_members set status='active', role='owner' where id=$1`, [p2m]);
+  const d1 = await session(P1);
+  const d2 = await session(P2);
+  const both = await Promise.all([
+    attempt(
+      d1.query(`select public.set_member_role($1,'manager')`, [p2m]).then(() => d1.query("commit")),
+    ),
+    attempt(
+      d2.query(`select public.set_member_role($1,'manager')`, [p1m]).then(() => d2.query("commit")),
+    ),
+  ]);
+  for (const [r, c] of [
+    [both[0], d1],
+    [both[1], d2],
+  ])
+    if (!r.ok) await c.query("rollback").catch(() => {});
+  check(
+    "16d simultaneous demotions: exactly one succeeds",
+    both.filter((r) => r.ok).length === 1,
+    both,
+  );
+  check("16e and one owner remains", (await owners()) === 1);
+  await d1.end();
+  await d2.end();
+
+  // c) An owner-less (pre-owner) salon with two managers who both leave at once.
+  const D = (
+    await superuser(
+      `insert into salons (name, slug, city) values ('سالن د','salon-d','قم') returning id`,
+    )
+  ).rows[0].id;
+  const Q1 = u(42, "mgr1-d@example.com");
+  const Q2 = u(43, "mgr2-d@example.com");
+  const q = [];
+  for (const x of [Q1, Q2]) {
+    await superuser(`insert into auth.users values ($1,$2)`, [x.id, x.email]);
+    q.push(
+      (
+        await superuser(
+          `insert into salon_members (salon_id,email,role,status,user_id) values ($1,$2,'manager','active',$3) returning id`,
+          [D, x.email, x.id],
+        )
+      ).rows[0].id,
+    );
+  }
+  const e1 = await session(Q1);
+  const e2 = await session(Q2);
+  const leave = await Promise.all([
+    attempt(e1.query(`select public.remove_member($1)`, [q[0]]).then(() => e1.query("commit"))),
+    attempt(e2.query(`select public.remove_member($1)`, [q[1]]).then(() => e2.query("commit"))),
+  ]);
+  for (const [r, c] of [
+    [leave[0], e1],
+    [leave[1], e2],
+  ])
+    if (!r.ok) await c.query("rollback").catch(() => {});
+  check(
+    "16f owner-less salon: only one of two managers may leave at once",
+    leave.filter((r) => r.ok).length === 1,
+    leave,
+  );
+  check(
+    "16g and one manager remains",
+    (
+      await superuser(
+        `select count(*)::int n from salon_members where salon_id=$1 and role='manager' and status='active'`,
+        [D],
+      )
+    ).rows[0].n === 1,
+  );
+  await e1.end();
+  await e2.end();
+} else {
+  console.log("SKIP  16 concurrency checks need --pg (a real server with several connections)");
+}
+
+await db.close();
+if (server) await server.stop();
 console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

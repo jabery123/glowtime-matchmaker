@@ -77,7 +77,7 @@ CREATE FUNCTION public.log_member_change() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   act text;
-  note text := left(coalesce(nullif(current_setting('salonos.member_note', true), ''), ''), 300);
+  note text := '';
   r public.salon_members := CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.salons s WHERE s.id = r.salon_id) THEN
@@ -102,6 +102,10 @@ BEGIN
     act := 'permissions_changed';
   ELSE
     RETURN NULL; -- linking a user id or other bookkeeping: not a membership change
+  END IF;
+  -- Only remove_member sets a note, and only for the removal it performs.
+  IF act IN ('removed', 'left') THEN
+    note := left(coalesce(current_setting('salonos.member_note', true), ''), 300);
   END IF;
   INSERT INTO public.salon_member_events (salon_id, member_id, actor_user_id, target_user_id, target_email,
     action, old_role, new_role, old_status, new_status, old_permissions, new_permissions, note)

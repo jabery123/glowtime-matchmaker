@@ -3,6 +3,20 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-18 — PR #7 final validation (Hark)
+
+- **Fix (0011, not applied anywhere):** the history note was read from a session setting for every
+  membership change, so a caller able to set it could attach a forged note to another change; now only a
+  removal / leave records a note (set by `remove_member` for that statement).
+- **check-0011.mjs** gained re-invite after cancel, privilege and SECURITY DEFINER checks (no write grant
+  on `salon_members` or its columns, no write on history, pinned `search_path`, nothing for anon, temp
+  table shadowing), and `--pg`: a real PostgreSQL 17 (binaries from the embedded-postgres npm package,
+  temporary data folder) with concurrent owner removals, simultaneous demotions and an owner-less salon
+  whose two managers leave at once. With the salon lock removed from the guard, those checks fail.
+- **Run (2026-12-18):** Vitest 161/161 (password-recovery 29/29, membership 16/16); tsc 0; ESLint changed
+  files 0; build 0. check-0011 PGlite 117/117, `--pg` 124/124 on PostgreSQL 17.5; check-0006..0010 83, 101,
+  34, 36, 48 all passing. Not Supabase; no CI.
+
 ## 2026-12-18 — Membership lifecycle and access control (Hark)
 
 - **Branch:** `hark/membership-lifecycle`, based on `hark/account-password-recovery` (gate fix 0ce46ed:
