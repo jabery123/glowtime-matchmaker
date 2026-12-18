@@ -38,11 +38,12 @@ export function ResetPasswordPage() {
     // Only a session that came from a recovery link may set a password without the current one.
     void supabase.auth
       .getSession()
-      .then(({ data: s, error: e }) => {
+      .then(() => {
         if (!active) return;
-        setStage((prev) =>
-          prev !== "checking" ? prev : link === "recovery" && s.session && !e ? "ready" : "invalid",
-        );
+        // A session alone is not proof of a recovery link: a normal signed-in session
+        // must never be allowed to set a password without the current password.
+        // Supabase's PASSWORD_RECOVERY event is the authoritative signal.
+        setStage((prev) => (prev === "checking" ? "invalid" : prev));
       })
       .catch(() => {
         if (active) setStage((prev) => (prev === "checking" ? "invalid" : prev));
