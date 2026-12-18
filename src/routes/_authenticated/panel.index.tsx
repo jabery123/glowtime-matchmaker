@@ -313,21 +313,30 @@ function PanelHome() {
         </ul>
       )}
 
-      {bookings.length > 0 && (
-        <section className="mt-10">
+      <section className="mt-10 rounded-2xl border bg-card p-5">
+        <div className="flex items-center justify-between gap-3">
           <h2 className="font-bold">نوبت‌های من</h2>
+          <Link to="/bookings" className={linkOutline}>
+            <CalendarDays className="size-4" />
+            همه نوبت‌ها
+          </Link>
+        </div>
+        {bookings.filter((b) => !b.isPast && b.status === "confirmed").length > 0 ? (
           <ul className="mt-3 grid gap-2">
-            {bookings.map((b) => (
-              <li key={b.code} className="rounded-2xl border bg-card p-4 text-sm">
-                <p className="font-bold">{b.salon?.name}</p>
-                <p className="mt-1 text-muted-foreground">
-                  {jalaliLong(b.day)} · {toman(b.total)} · کد {b.code}
-                </p>
-              </li>
-            ))}
+            {bookings
+              .filter((b) => !b.isPast && b.status === "confirmed")
+              .slice(-3)
+              .map((b) => (
+                <li key={b.code} className="text-sm">
+                  <span className="font-bold">{b.salon.name}</span> · {jalaliLong(b.day)} ·{" "}
+                  {toman(b.total)}
+                </li>
+              ))}
           </ul>
-        </section>
-      )}
+        ) : (
+          <p className="mt-2 text-sm text-muted-foreground">نوبت آینده‌ای ندارید.</p>
+        )}
+      </section>
     </main>
   );
 }

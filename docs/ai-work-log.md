@@ -3,6 +3,31 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-18 — Fix: no guest fallback for signed-in customers (Hark, PR #4)
+
+- `useBookingAccount`: a signed-in visitor whose account fails to load is now `mode: "error"` with
+  `retry`, never guest. The booking form shows a Persian error with «تلاش دوباره» and cannot be submitted;
+  the booking call itself refuses anything but account or confirmed guest mode. Guests and incomplete
+  profiles unchanged. No migration or engine change.
+- Tests: `src/test/booking-account.test.tsx` (guest, account, incomplete profile, error never guest, retry).
+  Vitest 99/99; tsc 0; build 0; ESLint changed files 0 (BookingFlow keeps its older prettier findings only).
+
+## 2026-12-18 — Customer accounts connected to booking (Hark)
+
+- **Branch:** `hark/customer-booking`, based on `hark/registration-onboarding` (PR #3). Not merged.
+- **Migration:** `drizzle/migrations/0009_customer_bookings.sql` (after 0008; no earlier migration changed;
+  NOT applied). `salons.customer_cancel_min_before` (default 120 min); `create_customer_booking` (server only:
+  name and mobile from the user's profile, link in the same transaction); `my_bookings()` (own bookings by
+  auth.uid(), with salon, services, specialists; end times hidden when the salon hides durations);
+  `cancel_my_booking` (own, confirmed, before the salon's cut-off; frees the time).
+- **App:** booking page books from the account when signed in (no name/phone/user id in the request,
+  strict input), keeps the guest form otherwise; `/bookings` page (upcoming, past, details, status,
+  cancel); `/panel` links to it. The 0007 non-atomic link in `placeBooking` was removed; guest bookings are
+  never linked. Rescheduling left for a later mission.
+- **Validation run (2026-12-18):** Vitest 94/94 (14 files); tsc 0; vite build 0; ESLint new/changed files 0
+  (BookingFlow.tsx keeps only its older prettier findings; repo total 631, was 633). PGlite: check-0009
+  36/36, check-0008 34/34, check-0007 101/101, check-0006 83/83. Not run on real Supabase; no CI.
+
 ## 2026-12-18 — Review fixes for PR #3 (Hark)
 
 - **Migration:** new `drizzle/migrations/0008_registration_review_rules.sql` (0007 unchanged, nothing re-run).

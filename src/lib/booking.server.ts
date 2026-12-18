@@ -233,14 +233,68 @@ export async function searchSuggestions(input: {
 export type BookingResult =
   { ok: true; code: string } | { ok: false; reason: "taken" | "invalid" | "failed" };
 
+/** Re-validates a chosen plan with the engine against live data; the result is what may be inserted. */
+async function checkedPlan(input: {
+  slug: string;
+  day: string;
+  items: { serviceId: string; specialistId: string; start: number }[];
+}) {
+  const catalog = await loadCatalog(input.slug);
+  if (!catalog || !catalog.days.includes(input.day)) return null;
+  const now = salonNow();
+  const data = await engineData(catalog, input.day, input.day);
+  const checked = validatePlan(data, input.day, input.items, now);
+  if (!checked.ok) return { ok: false as const, taken: checked.error === "specialist" };
+  return {
+    ok: true as const,
+    salonId: catalog.salon.id,
+    items: checked.plan.items.map((i) => ({
+      service_id: i.serviceId,
+      specialist_id: i.specialistId,
+      start_min: i.start,
+      end_min: i.end,
+      busy_end_min: i.busyEnd,
+      price: i.price,
+    })),
+  };
+}
+
+export type CustomerBookingResult = BookingResult | { ok: false; reason: "profile" };
+
+/**
+ * Booking from a signed-in customer's account. The user id comes from the verified session (never the
+ * browser); the database takes name and phone from that user's profile and links the booking in the
+ * same transaction (create_customer_booking, migration 0009).
+ */
+export async function placeCustomerBooking(input: {
+  slug: string;
+  day: string;
+  items: { serviceId: string; specialistId: string; start: number }[];
+  userId: string;
+}): Promise<CustomerBookingResult> {
+  const plan = await checkedPlan(input);
+  if (!plan) return { ok: false, reason: "invalid" };
+  if (!plan.ok) return { ok: false, reason: plan.taken ? "taken" : "invalid" };
+  // create_customer_booking comes with migration 0009 and is not in the generated types yet.
+  const { data: code, error } = await (supabaseAdmin as unknown as SupabaseClient).rpc(
+    "create_customer_booking",
+    { p_salon: plan.salonId, p_day: input.day, p_user: input.userId, p_items: plan.items },
+  );
+  if (error || typeof code !== "string") {
+    if (error?.code === "23P01") return { ok: false, reason: "taken" };
+    if (error?.code === "22023") return { ok: false, reason: "profile" };
+    console.error(error);
+    return { ok: false, reason: "failed" };
+  }
+  return { ok: true, code };
+}
+
 export async function placeBooking(input: {
   slug: string;
   day: string;
   items: { serviceId: string; specialistId: string; start: number }[];
   name: string;
   phone: string;
-  /** Set when a signed-in customer books: the booking then shows in their own history. */
-  customerUserId?: string;
 }): Promise<BookingResult> {
   const catalog = await loadCatalog(input.slug);
   if (!catalog || !catalog.days.includes(input.day)) return { ok: false, reason: "invalid" };
@@ -270,15 +324,6 @@ export async function placeBooking(input: {
     if (error?.code === "23P01") return { ok: false, reason: "taken" };
     console.error(error);
     return { ok: false, reason: "failed" };
-  }
-  if (input.customerUserId) {
-    // Same privileged server path; the user id comes from the verified token, never from the form.
-    // customer_user_id comes with migration 0007 and is not in the generated types yet.
-    const linked = await (supabaseAdmin as unknown as SupabaseClient)
-      .from("bookings")
-      .update({ customer_user_id: input.customerUserId })
-      .eq("code", code);
-    if (linked.error) console.error(linked.error);
   }
   return { ok: true, code };
 }

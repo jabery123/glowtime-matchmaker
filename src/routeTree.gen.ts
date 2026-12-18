@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedBookingsRouteImport } from './routes/_authenticated/bookings'
 import { Route as SalonSlugRouteImport } from './routes/salon.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedPanelIndexRouteImport } from './routes/_authenticated/panel.index'
@@ -38,6 +39,11 @@ const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedBookingsRoute = AuthenticatedBookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const SalonSlugRoute = SalonSlugRouteImport.update({
   id: '/salon/$slug',
@@ -111,6 +117,7 @@ const AuthenticatedPanelSlugSpecialistSpecialistIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/bookings': typeof AuthenticatedBookingsRoute
   '/salon/$slug': typeof SalonSlugRoute
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel/register': typeof AuthenticatedPanelRegisterRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/bookings': typeof AuthenticatedBookingsRoute
   '/salon/$slug': typeof SalonSlugRoute
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel/register': typeof AuthenticatedPanelRegisterRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/bookings': typeof AuthenticatedBookingsRoute
   '/salon/$slug': typeof SalonSlugRoute
   '/_authenticated/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/_authenticated/panel/register': typeof AuthenticatedPanelRegisterRoute
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/bookings'
     | '/salon/$slug'
     | '/panel/$slug'
     | '/panel/register'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/bookings'
     | '/salon/$slug'
     | '/panel/$slug'
     | '/panel/register'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/bookings'
     | '/salon/$slug'
     | '/_authenticated/panel/$slug'
     | '/_authenticated/panel/register'
@@ -239,6 +251,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/bookings': {
+      id: '/_authenticated/bookings'
+      path: '/bookings'
+      fullPath: '/bookings'
+      preLoaderRoute: typeof AuthenticatedBookingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/salon/$slug': {
       id: '/salon/$slug'
@@ -328,6 +347,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBookingsRoute: typeof AuthenticatedBookingsRoute
   AuthenticatedPanelSlugRoute: typeof AuthenticatedPanelSlugRoute
   AuthenticatedPanelRegisterRoute: typeof AuthenticatedPanelRegisterRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -342,6 +362,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBookingsRoute: AuthenticatedBookingsRoute,
   AuthenticatedPanelSlugRoute: AuthenticatedPanelSlugRoute,
   AuthenticatedPanelRegisterRoute: AuthenticatedPanelRegisterRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,

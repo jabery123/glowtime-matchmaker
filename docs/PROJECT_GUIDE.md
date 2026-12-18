@@ -193,7 +193,12 @@ All state changes go through SECURITY DEFINER functions that check the caller: `
 needs-review field accepted; `salon_missing_fields` returns tokens `key`, `key:unverified`,
 `key:not_reviewed`, `key:rejected`; switch `salon_owner_requires_verified_phone`. Checked by `check-0008.mjs`.
 
-Screens: `/auth` (email + password or Google), `/panel` (profile, invitations, my salons with status, my
+0009 (`0009_customer_bookings.sql`): account bookings go through `create_customer_booking` (server only;
+profile name and mobile; linked in one transaction), customers read their own through `my_bookings()` and
+cancel through `cancel_my_booking` before `salons.customer_cancel_min_before`. Guest bookings stay on
+`create_booking`, never linked. Checked by `check-0009.mjs`.
+
+Screens: `/bookings` (customer's own bookings), `/auth` (email + password or Google), `/panel` (profile, invitations, my salons with status, my
 bookings), `/panel/register`, `/panel/$slug/onboarding`, `/admin`, `/admin/salons/$salonId`. Server code:
 `src/lib/registration.server.ts` (user's own client, zod-checked rows until `types.ts` is regenerated).
 

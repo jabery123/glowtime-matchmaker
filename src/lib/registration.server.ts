@@ -549,25 +549,98 @@ export async function adminEdit(
 // Customer: own bookings
 // ---------------------------------------------------------------------------------------------
 
-export async function loadMyBookings(base: SupabaseClient<Database>, userId: string) {
-  const { data, error } = await loose(base)
-    .from("bookings")
-    .select("code, day, status, total, created_at, salons(name, slug)")
-    .eq("customer_user_id", userId)
-    .order("day", { ascending: false })
-    .limit(50);
-  if (missingSchema(error) || error?.code === "42703") return [];
+const myBookingRow = z.object({
+  id: z.string(),
+  code: z.string(),
+  day: z.string(),
+  status: z.string(),
+  total: z.number(),
+  start_min: z.number().nullable(),
+  end_min: z.number().nullable(),
+  is_past: z.boolean(),
+  can_cancel: z.boolean(),
+  cancel_until_min: z.number(),
+  salon_name: z.string(),
+  salon_slug: z.string(),
+  salon_city: z.string(),
+  salon_address: z.string(),
+  salon_phone: z.string(),
+  items: z.array(
+    z.object({
+      service: z.string(),
+      specialist: z.string(),
+      start: z.number(),
+      end: z.number().nullable(),
+      price: z.number(),
+    }),
+  ),
+});
+export type MyBooking = {
+  id: string;
+  code: string;
+  day: string;
+  status: string;
+  total: number;
+  start: number | null;
+  end: number | null;
+  isPast: boolean;
+  canCancel: boolean;
+  cancelUntilMin: number;
+  salon: { name: string; slug: string; city: string; address: string; phone: string };
+  items: {
+    service: string;
+    specialist: string;
+    start: number;
+    end: number | null;
+    price: number;
+  }[];
+};
+
+/**
+ * The signed-in customer's own bookings (my_bookings, migration 0009: filtered by auth.uid() in the
+ * database). Empty until that migration is applied.
+ */
+export async function loadMyBookings(base: SupabaseClient<Database>): Promise<MyBooking[]> {
+  const { data, error } = await loose(base).rpc("my_bookings");
+  if (missingSchema(error)) return [];
   if (error) fail(error);
   return z
-    .array(
-      z.object({
-        code: z.string(),
-        day: z.string(),
-        status: z.string(),
-        total: z.number(),
-        salons: z.object({ name: z.string(), slug: z.string() }).nullable(),
-      }),
-    )
+    .array(myBookingRow)
     .parse(data ?? [])
-    .map((b) => ({ code: b.code, day: b.day, status: b.status, total: b.total, salon: b.salons }));
+    .map((b) => ({
+      id: b.id,
+      code: b.code,
+      day: b.day,
+      status: b.status,
+      total: b.total,
+      start: b.start_min,
+      end: b.end_min,
+      isPast: b.is_past,
+      canCancel: b.can_cancel,
+      cancelUntilMin: b.cancel_until_min,
+      salon: {
+        name: b.salon_name,
+        slug: b.salon_slug,
+        city: b.salon_city,
+        address: b.salon_address,
+        phone: b.salon_phone,
+      },
+      items: b.items,
+    }));
+}
+
+export type CancelResult = "cancelled" | "too_late" | "not_cancellable" | "not_found" | "failed";
+
+/** The customer cancels one of their own bookings; the database checks owner, status and the salon's cut-off. */
+export async function cancelMyBooking(
+  base: SupabaseClient<Database>,
+  bookingId: string,
+): Promise<CancelResult> {
+  const { data, error } = await loose(base).rpc("cancel_my_booking", { p_booking: bookingId });
+  if (error) {
+    console.error(error);
+    return "failed";
+  }
+  const r = z.enum(["cancelled", "too_late", "not_cancellable", "not_found"]).safeParse(data);
+  return r.success ? r.data : "failed";
 }
