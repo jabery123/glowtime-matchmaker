@@ -17,7 +17,9 @@
 --   5. Changing the field rules never changes a salon: no row of salons or salon_status_history is
 --      written. The rules count again only at the next submit (owner) or approve (admin).
 --   6. salon_public_details: the non-private, non-file extra values of a public salon (is_private now
---      decides something). No screen uses it yet.
+--      decides something). A field that needs an admin's review is shown only once its value has an
+--      'accepted' row in salon_field_reviews for that salon (not reviewed, cleared or rejected: hidden).
+--      No screen uses it yet.
 
 DO $$
 BEGIN
@@ -450,7 +452,8 @@ BEGIN
   RETURN before;
 END $$;
 
--- 5. Public details of an approved salon: non-private, non-file extra values only ------------------
+-- 5. Public details of an approved salon: non-private, non-file extra values only; values that need
+-- an admin's review only when accepted (a changed value loses its review, see reset_field_reviews) ----
 CREATE FUNCTION public.salon_public_details(_salon uuid) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   select coalesce(jsonb_agg(jsonb_build_object('key', f.key, 'label', f.label, 'kind', f.kind, 'value', v.value)
@@ -461,6 +464,9 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
      and f.is_active and not f.is_private and f.source = 'value'
      and f.kind not in ('file', 'image', 'images')
      and btrim(v.value) <> ''
+     and (not f.needs_admin_review
+          or exists (select 1 from public.salon_field_reviews r
+                      where r.salon_id = _salon and r.field_key = f.key and r.state = 'accepted'))
 $$;
 
 -- 6. Privileges -----------------------------------------------------------------------------------

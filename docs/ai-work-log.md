@@ -3,6 +3,19 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-19 — PR #8 review fix: public details respect admin review
+
+- **Fix (0012, still NOT applied):** `salon_public_details` (granted to anon) showed values of fields with
+  `needs_admin_review = true` before any review. Now such a value is shown only when `salon_field_reviews`
+  has an `accepted` row for that salon and field; fields without review need behave as before. Not
+  reviewed, cleared to pending (no row), rejected, accepted only in another salon, or changed after
+  acceptance (review reset): hidden.
+- **check-0012** section 10b, as anon and as a signed-in stranger, one field per state. With the old
+  function 14 of these checks fail.
+- **Run (2026-12-19):** check-0012 PGlite 338/338, `--pg` 353/353 twice; check-0007 102, check-0008 35,
+  check-0009 37, check-0010 49, check-0011 117 and `--pg` 124; Vitest 213/213; tsc 0; ESLint changed files 0;
+  build 0. Not Supabase; no CI.
+
 ## 2026-12-19 — Registration field management for platform admins (0012)
 
 - **Branch:** `chatgpt/salon-registration-management`, based on `hark/membership-lifecycle` (ff48f04).

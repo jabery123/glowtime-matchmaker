@@ -802,6 +802,161 @@ check("draft salon: nothing", JSON.stringify(await details(null, D)) === "[]");
 check("pending salon: nothing", JSON.stringify(await details(O4, P)) === "[]");
 check("suspended salon: nothing", JSON.stringify(await details(null, SU)) === "[]");
 
+console.log("10b. Public details and admin review: only accepted values of reviewed fields (anon)");
+// One field per review state, all public text fields of the approved salon AP with a value.
+const RV = {
+  rv_free: "بدون-نیاز-به-بررسی",
+  rv_new: "بررسی-نشده",
+  rv_pending: "برگشته-به-انتظار",
+  rv_rejected: "ردشده-توسط-مدیر",
+  rv_accepted: "پذیرفته-شده",
+  rv_elsewhere: "پذیرفته-در-سالن-دیگر",
+  rv_changed: "مقدار-قدیمی-پذیرفته",
+};
+for (const key of Object.keys(RV))
+  allowed(
+    `create public field ${key}`,
+    await create(ADM, key, "text", { review: key !== "rv_free" }),
+  );
+for (const [key, value] of Object.entries(RV))
+  await superuser(
+    `insert into salon_registration_values (salon_id, field_key, value) values ($1,$2,$3)`,
+    [AP, key, value],
+  );
+await superuser(
+  `insert into salon_registration_values (salon_id, field_key, value) values ($1,'rv_elsewhere','x')`,
+  [D],
+);
+const reviewSalon = (s, reviews) =>
+  as(ADM, `select public.admin_update_salon($1,'{}'::jsonb,$2::jsonb,'بررسی مدارک')`, [
+    s,
+    JSON.stringify(reviews),
+  ]);
+allowed(
+  "admin accepts rv_pending, rv_accepted, rv_changed; rejects rv_rejected",
+  await reviewSalon(AP, {
+    rv_pending: "accepted",
+    rv_accepted: "accepted",
+    rv_changed: "accepted",
+    rv_rejected: "rejected",
+  }),
+);
+allowed("admin sends rv_pending back to pending", await reviewSalon(AP, { rv_pending: "pending" }));
+allowed(
+  "rv_elsewhere is accepted only in another salon",
+  await reviewSalon(D, { rv_elsewhere: "accepted" }),
+);
+allowed(
+  "rv_changed gets a new value after acceptance",
+  await superuser(
+    `select public.apply_registration_values($1,'{"rv_changed":{"value":"مقدار-جدید"}}'::jsonb)`,
+    [AP],
+  ).then(
+    () => ({ ok: true }),
+    (e) => ({ ok: false, err: e.message }),
+  ),
+);
+const reviewState = async (k) =>
+  (await val(`select state v from salon_field_reviews where salon_id=$1 and field_key=$2`, [
+    AP,
+    k,
+  ])) ?? "none";
+check(
+  "review rows of AP: free none, new none, pending none, rejected rejected, accepted accepted, elsewhere none, changed none",
+  JSON.stringify(await Promise.all(Object.keys(RV).map(reviewState))) ===
+    JSON.stringify(["none", "none", "none", "rejected", "accepted", "none", "none"]),
+  await Promise.all(Object.keys(RV).map(reviewState)),
+);
+const bad = await superuser(
+  `insert into salon_field_reviews (salon_id, field_key, state) values ($1,'rv_new','pending')`,
+  [AP],
+).then(
+  () => ({ ok: true }),
+  (e) => ({ ok: false, code: e.code }),
+);
+refused("a 'pending' review row cannot exist (pending = no row)", bad, "23514");
+for (const [who, name] of [
+  [null, "anon"],
+  [X, "signed-in stranger"],
+]) {
+  const r = await as(who, `select public.salon_public_details($1) d`, [AP]);
+  const got = r.rows?.[0]?.d ?? [];
+  const keys = got.map((x) => x.key).filter((k) => k.startsWith("rv_"));
+  const text = JSON.stringify(got);
+  check(`${name}: the call works`, r.ok, r);
+  check(
+    `${name}: field without review need is shown`,
+    keys.includes("rv_free") && text.includes(RV.rv_free),
+    got,
+  );
+  check(
+    `${name}: never-reviewed value hidden`,
+    !keys.includes("rv_new") && !text.includes(RV.rv_new),
+  );
+  check(
+    `${name}: pending (review cleared) value hidden`,
+    !keys.includes("rv_pending") && !text.includes(RV.rv_pending),
+  );
+  check(
+    `${name}: rejected value hidden`,
+    !keys.includes("rv_rejected") && !text.includes(RV.rv_rejected),
+  );
+  check(
+    `${name}: accepted value shown`,
+    keys.includes("rv_accepted") && text.includes(RV.rv_accepted),
+    got,
+  );
+  check(
+    `${name}: acceptance in another salon does not count`,
+    !keys.includes("rv_elsewhere") && !text.includes(RV.rv_elsewhere),
+  );
+  check(
+    `${name}: a value changed after acceptance is hidden (old and new)`,
+    !keys.includes("rv_changed") && !text.includes(RV.rv_changed) && !text.includes("مقدار-جدید"),
+  );
+  check(
+    `${name}: exactly rv_free and rv_accepted are public`,
+    JSON.stringify(keys.sort()) === '["rv_accepted","rv_free"]',
+    keys,
+  );
+}
+allowed("rv_free now needs review", await update(ADM, "rv_free", { needs_admin_review: true }));
+check(
+  "anon: turning on review hides the existing value until accepted",
+  !JSON.stringify(await details(null, AP)).includes(RV.rv_free),
+);
+allowed("admin accepts rv_free", await reviewSalon(AP, { rv_free: "accepted" }));
+check("anon: shown once accepted", JSON.stringify(await details(null, AP)).includes(RV.rv_free));
+allowed(
+  "rv_new no longer needs review",
+  await update(ADM, "rv_new", { needs_admin_review: false }),
+);
+check(
+  "anon: a field without review need is shown as before",
+  JSON.stringify(await details(null, AP)).includes(RV.rv_new),
+);
+allowed("rv_rejected switched off", await update(ADM, "rv_rejected", { is_active: false }));
+const anonAll = JSON.stringify(await details(null, AP));
+check(
+  "anon: no unaccepted value of a reviewed field is returned",
+  ![RV.rv_pending, RV.rv_rejected, RV.rv_elsewhere, RV.rv_changed, "مقدار-جدید"].some((v) =>
+    anonAll.includes(v),
+  ),
+  anonAll,
+);
+check(
+  "anon cannot read values or reviews directly",
+  (await val(
+    `select has_table_privilege('anon','public.salon_registration_values','SELECT') v`,
+  )) === false &&
+    (await val(`select has_table_privilege('anon','public.salon_field_reviews','SELECT') v`)) ===
+      false,
+);
+check(
+  "anon: the draft salon's accepted rv_elsewhere is not public",
+  JSON.stringify(await details(null, D)) === "[]",
+);
+
 console.log("11. Tenant isolation");
 refused(
   "an owner cannot save another salon's values",
