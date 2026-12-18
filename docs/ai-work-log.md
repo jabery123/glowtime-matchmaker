@@ -3,6 +3,46 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-18 — Review fixes for PR #3 (Hark)
+
+- **Migration:** new `drizzle/migrations/0008_registration_review_rules.sql` (0007 unchanged, nothing re-run).
+  Test flags: only `name` is required; owner fields follow required_to_submit / required_to_activate /
+  needs_admin_review like other sources; mobile present vs verified (`salon_owner_requires_verified_phone`,
+  token `owner_mobile:unverified`). New `salon_field_reviews`: one review per field of any source; approval
+  needs every filled needs_admin_review field accepted (`:not_reviewed`, `:rejected` block it); changed values,
+  files or owner name/mobile reset their review. `admin_update_salon` reviews any field, refuses empty edits,
+  audits reason with before/after of changed columns only.
+- **App:** admin salon page gains an edit form (`components/account/AdminParts.tsx`) and one review list for
+  all fields; owner and admin read reviews from the new table; missing tokens shown in Persian.
+- **Validation run (2026-12-18):** Vitest 84/84 (13 files); tsc 0; vite build 0; ESLint on changed files 0
+  (repo 633, unchanged); PGlite: check-0006 83/83, check-0007 101/101 (now pinned to 0000-0007),
+  check-0008 34/34 (0000-0008). Not run on real Supabase; no CI.
+
+## 2026-12-17 — Registration, membership and salon approval (Hark)
+
+- **Task:** self-service sign-up for salon owners, customers and specialists; salon request with
+  configurable fields and documents; approval workflow; central admin review panel; audit.
+- **Branch:** `hark/registration-onboarding`, based on `hark/specialist-self-service` (PR #2). Not merged.
+- **Database:** new `drizzle/migrations/0007_registration_and_salon_approval.sql`; 0006 moved from
+  `docs/schema-proposals/` into `drizzle/migrations/` and both added to `meta/_journal.json` (no drizzle
+  snapshots; `drizzle/schema.ts` is empty in this repo). NOT applied to any database. If 0006 was already
+  applied by hand, mark it applied in drizzle's table instead of running it again.
+  Needs Supabase Auth "Confirm email" ON (email-only invitations and old memberships rely on a verified email).
+- **Code:** `registration-rules.ts`, `registration.server.ts`, `registration.functions.ts`, `auth-messages.ts`,
+  `components/account/AccountParts.tsx`; routes `panel.register`, `panel.$slug_.onboarding`, `admin.index`,
+  `admin.salons.$salonId`; `/auth` gains email + password; `/panel` shows profile, invitations, salon status,
+  own bookings. `listMySalons` / `salonAccess` read memberships by user id and status; `placeBooking` can
+  link a booking to the signed-in customer (`createMyBooking`, profile name and mobile required).
+- **Validation actually run (2026-12-17):** Vitest 77/77 (12 files); `tsc --noEmit` clean; `vite build`
+  passed; ESLint on new and changed files 0 errors; whole repo 633 errors as before (untouched files).
+  `check-0007.mjs` 101/101 on PGlite 0.6.3; `check-0006.mjs` 83/83 (0000-0006). No real Supabase run; no CI
+  in the repo.
+- **Not done / open:** not run against Supabase or clicked through; customer booking page still uses the
+  anonymous form (the signed-in `createMyBooking` path is not wired into it); SMS/identity provider; member
+  removal screen; receptionist permissions; specialist self-application to a salon; owner edits after approval;
+  regenerate `types.ts` after 0006/0007 and delete `staff-db.ts`. Behaviour change: logins a manager adds on the
+  staff screen now start as invitations the specialist accepts on `/panel`.
+
 ## 2026-12-17 — Specialist self-service (access, services, hours, time off)
 
 - **Task:** Manager gives a specialist access; the specialist picks or defines lines and services with

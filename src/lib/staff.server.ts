@@ -70,37 +70,51 @@ const permissionColumns = (p: Permissions) => ({
   can_edit_time_off: p.timeOff,
 });
 
-/** Salons where the signed-in email is a manager or a specialist, with that role. */
-export async function listMySalons(base: SupabaseClient<Database>, email: string) {
-  const { data, error } = await staffDb(base)
+/** Salons where the signed-in user is an active owner, manager or specialist, with that role. */
+export async function listMySalons(
+  base: SupabaseClient<Database>,
+  email: string,
+  userId: string | null = null,
+) {
+  // "*" so this works before and after migrations 0006/0007 (specialist_id, status, salon status).
+  const { data, error } = await (base as unknown as SupabaseClient)
     .from("salon_members")
-    .select("role, specialist_id, salons(name, slug, city)")
-    .eq("email", email.toLowerCase())
+    .select("*, salons(*)")
     .order("created_at");
-  if (error) {
-    // 42703: column specialist_id is not there yet (schema proposal 0006 not applied): managers only.
-    if (error.code !== "42703" && error.code !== "PGRST204") fail(error);
-    const old = await base
-      .from("salon_members")
-      .select("role, salons(name, slug, city)")
-      .eq("email", email.toLowerCase())
-      .order("created_at");
-    if (old.error) fail(old.error);
-    return old.data.flatMap((row) =>
-      row.salons ? [{ ...row.salons, role: "manager" as const, specialistId: null }] : [],
-    );
-  }
-  return data.flatMap((row) =>
-    row.salons
-      ? [
-          {
-            ...row.salons,
-            role: row.role === "specialist" ? ("specialist" as const) : ("manager" as const),
-            specialistId: row.specialist_id,
-          },
-        ]
-      : [],
-  );
+  if (error) fail(error);
+  type Row = {
+    role: string;
+    email: string | null;
+    status?: string;
+    specialist_id?: string | null;
+    salons: { name: string; slug: string; city: string; status?: string } | null;
+  };
+  type MySalon = {
+    name: string;
+    slug: string;
+    city: string;
+    salonStatus: string;
+    role: "manager" | "specialist";
+    specialistId: string | null;
+  };
+  const mine = email.toLowerCase();
+  return (data as Row[]).flatMap((row): MySalon[] => {
+    // A manager also reads the other members of their salon: keep the caller's own rows only, by user
+    // id once a row is linked (0007), else by email.
+    if (!row.salons || (row.status ?? "active") !== "active") return [];
+    const linked = (row as { user_id?: string | null }).user_id ?? null;
+    if (linked ? linked !== userId : row.email !== mine) return [];
+    if (row.role === "receptionist") return [];
+    const salon = {
+      name: row.salons.name,
+      slug: row.salons.slug,
+      city: row.salons.city,
+      salonStatus: row.salons.status ?? "approved",
+    };
+    return row.role === "specialist" && row.specialist_id
+      ? [{ ...salon, role: "specialist" as const, specialistId: row.specialist_id }]
+      : [{ ...salon, role: "manager" as const, specialistId: null }];
+  });
 }
 
 /** The salon behind a slug and what the caller is there, or null when the caller is not staff of it. */
@@ -117,16 +131,20 @@ async function salonAccess(db: StaffDb, slug: string, email: string) {
   });
   if (roleError) fail(roleError);
   if (manager) return { salon, access: { role: "manager" } as Access };
-  const { data: member, error: memberError } = await db
+  // Not a manager, so row-level security shows only the caller's own rows (by user id after 0007,
+  // by email before it). "*" so the 0007 status column is read when it exists.
+  const { data: rows, error: memberError } = await db
     .from("salon_members")
-    .select(
-      "specialist_id, can_edit_services, can_define_services, can_edit_schedule, can_edit_time_off",
-    )
+    .select("*")
     .eq("salon_id", salon.id)
-    .eq("role", "specialist")
-    .eq("email", email.toLowerCase())
-    .maybeSingle();
+    .eq("role", "specialist");
   if (memberError) fail(memberError);
+  const mine = email.toLowerCase();
+  const member = (rows ?? []).find((r) => {
+    const row = r as typeof r & { status?: string; user_id?: string | null };
+    if ((row.status ?? "active") !== "active") return false;
+    return "user_id" in row && row.user_id ? true : row.email === mine;
+  });
   if (!member?.specialist_id) return null;
   const access: Access = {
     role: "specialist",

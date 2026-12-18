@@ -43,9 +43,11 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 ## Phase 3: Access levels and platform management
 
 - [ ] Roles inside a salon: owner, manager, receptionist, specialist (specialist sees only own calendar) — specialist role with four permissions built (0006); own visits list for specialists, owner and receptionist still open
-- [ ] Salon owner invites and removes staff by email
-- [ ] Platform admin panel: create, approve, suspend salons; see all salons and totals
-- [ ] Audit log of sensitive actions (status changes, price edits, role changes)
+- [ ] Salon owner invites and removes staff by email — invitations with acceptance built (0007, branch hark/registration-onboarding); removal screen still open
+- [ ] Platform admin panel: create, approve, suspend salons; see all salons and totals — review panel built (0007): list, filters, details, documents, approve / reject / ask completion / suspend / reinstate, counts
+- [ ] Audit log of sensitive actions (status changes, price edits, role changes) — admin actions and salon status history built (0007); price and role edits not yet logged
+- [ ] Self-service sign-up (email + password) for customers, salon owners and specialists; salon registration with configurable required fields — built (0007), needs the migration applied and Supabase email confirmation on
+- [ ] Mobile verification by SMS / identity provider fills the profile automatically — structure ready (profiles.phone_verified_at, platform switch); provider not connected
 - [ ] Security review of every table's access rules, plus the automated security scan
 
 ## Phase 4: Customer account
