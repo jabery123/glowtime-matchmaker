@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, CheckCircle2, Clock, Loader2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createBooking, findSuggestions, type getCatalog } from "@/lib/booking.functions";
+import { createMyBooking } from "@/lib/registration.functions";
+import { useBookingAccount } from "./useBookingAccount";
 import { clock, jalaliLong, jalaliParts, minutesText, normalizePhone, toman } from "@/lib/format";
 import type { PublicSuggestion } from "@/lib/public-plan";
 import { cn } from "@/lib/utils";
@@ -24,6 +27,7 @@ const FAILURES = {
   taken: "این زمان همین حالا گرفته شد. پیشنهادها به‌روز شد؛ زمان دیگری انتخاب کنید.",
   invalid: "این زمان دیگر قابل رزرو نیست. زمان دیگری انتخاب کنید.",
   failed: "ثبت نوبت انجام نشد. دوباره تلاش کنید.",
+  profile: "برای رزرو با حساب، نام و شماره موبایل خود را در حساب کامل کنید.",
 } as const;
 
 const chip = (active: boolean) =>
@@ -53,6 +57,9 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
   const queryClient = useQueryClient();
   const search = useServerFn(findSuggestions);
   const book = useServerFn(createBooking);
+  const bookMine = useServerFn(createMyBooking);
+  // Signed-in customers book from their account (name and mobile from their profile); others as guests.
+  const account = useBookingAccount(ready);
 
   const serviceName = useMemo(() => new Map(catalog.services.map((s) => [s.id, s.name])), [catalog]);
   const specialistName = useMemo(() => new Map(catalog.specialists.map((s) => [s.id, s.name])), [catalog]);
@@ -69,16 +76,16 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
   });
 
   const booking = useMutation({
-    mutationFn: (plan: PublicSuggestion) =>
-      book({
-        data: {
-          slug,
-          day: plan.day,
-          items: plan.items.map((i) => ({ serviceId: i.serviceId, specialistId: i.specialistId, start: i.start })),
-          name,
-          phone,
-        },
-      }),
+    mutationFn: (plan: PublicSuggestion) => {
+      const items = plan.items.map((i) => ({
+        serviceId: i.serviceId,
+        specialistId: i.specialistId,
+        start: i.start,
+      }));
+      return account.mode === "account"
+        ? bookMine({ data: { slug, day: plan.day, items } })
+        : book({ data: { slug, day: plan.day, items, name, phone } });
+    },
     onSuccess: async (result, plan) => {
       await queryClient.invalidateQueries({ queryKey: ["suggestions", slug] });
       if (result.ok) {
@@ -86,7 +93,7 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
         setSelected(null);
       } else {
         setFormError(FAILURES[result.reason]);
-        if (result.reason !== "failed") setSelected(null);
+        if (result.reason === "taken" || result.reason === "invalid") setSelected(null);
       }
     },
     onError: () => setFormError(FAILURES.failed),
@@ -106,7 +113,13 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!selected) return;
+    if (!selected || account.mode === "loading") return;
+    if (account.mode === "account") {
+      if (account.gaps.length > 0) return setFormError(FAILURES.profile);
+      setFormError(null);
+      booking.mutate(selected);
+      return;
+    }
     if (name.trim().length < 2) return setFormError("نام خود را وارد کنید.");
     if (!/^09\d{9}$/.test(normalizePhone(phone))) return setFormError("شماره موبایل را درست وارد کنید، مثل ۰۹۱۲۳۴۵۶۷۸۹.");
     setFormError(null);
@@ -132,6 +145,11 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
           showTimes={showDurations}
         />
         <p className="mt-4 font-bold">جمع: {toman(done.plan.total)}</p>
+        {account.mode === "account" && (
+          <Link to="/bookings" className="mt-4 block text-sm font-bold text-primary">
+            نوبت‌های من
+          </Link>
+        )}
         <Button
           className="mt-6 rounded-full"
           variant="outline"
@@ -326,28 +344,48 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                   />
                   {isSelected ? (
                     <form onSubmit={submit} className="mt-4 space-y-3 border-t pt-4" noValidate>
-                      <div className="space-y-1">
-                        <Label htmlFor="customer-name">نام و نام خانوادگی</Label>
-                        <Input id="customer-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-                      </div>
-                      <div className="space-y-1">
-                        <Label htmlFor="customer-phone">شماره موبایل</Label>
-                        <Input
-                          id="customer-phone"
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          inputMode="tel"
-                          autoComplete="tel"
-                          dir="ltr"
-                          placeholder="09123456789"
-                        />
-                      </div>
+                      {account.mode === "account" ? (
+                        <AccountNotice account={account} />
+                      ) : (
+                        <>
+                          <div className="space-y-1">
+                            <Label htmlFor="customer-name">نام و نام خانوادگی</Label>
+                            <Input id="customer-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                          </div>
+                          <div className="space-y-1">
+                            <Label htmlFor="customer-phone">شماره موبایل</Label>
+                            <Input
+                              id="customer-phone"
+                              value={phone}
+                              onChange={(e) => setPhone(e.target.value)}
+                              inputMode="tel"
+                              autoComplete="tel"
+                              dir="ltr"
+                              placeholder="09123456789"
+                            />
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            رزرو مهمان؛ برای دیدن و لغو نوبت‌ها در حساب خود،{" "}
+                            <Link
+                              to="/auth"
+                              className="font-bold text-primary underline-offset-4 hover:underline"
+                            >
+                              وارد شوید
+                            </Link>
+                            .
+                          </p>
+                        </>
+                      )}
                       {formError && (
                         <p role="alert" className="text-sm text-destructive">
                           {formError}
                         </p>
                       )}
-                      <Button type="submit" className="w-full rounded-full" disabled={booking.isPending}>
+                      <Button
+                        type="submit"
+                        className="w-full rounded-full"
+                        disabled={booking.isPending || account.mode === "loading"}
+                      >
                         {booking.isPending && <Loader2 className="size-4 animate-spin" />}
                         ثبت نوبت
                       </Button>
@@ -371,6 +409,28 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
         )}
       </section>
     </div>
+  );
+}
+
+function AccountNotice({
+  account,
+}: {
+  account: Extract<ReturnType<typeof useBookingAccount>, { mode: "account" }>;
+}) {
+  if (account.gaps.length > 0)
+    return (
+      <p role="note" className="rounded-xl bg-secondary p-3 text-sm leading-7">
+        برای رزرو با حساب، نام و شماره موبایل خود را کامل کنید.{" "}
+        <Link to="/panel" className="font-bold text-primary">
+          تکمیل حساب
+        </Link>
+      </p>
+    );
+  return (
+    <p className="rounded-xl bg-secondary p-3 text-sm leading-7">
+      رزرو با حساب شما: <span className="font-bold">{account.fullName}</span> ·{" "}
+      <span dir="ltr">{account.phone}</span>
+    </p>
   );
 }
 

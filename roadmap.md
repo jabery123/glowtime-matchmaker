@@ -39,6 +39,7 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 - [ ] Move a visit to another time or specialist (reschedule)
 - [ ] Day calendar per specialist (columns), next to the list
 - [ ] Customer file per salon: visit history, private note, no-show count
+- [ ] Customer account: book from the account, own bookings page, cancel under the salon's rule — built (0009, branch hark/customer-booking); rescheduling by the customer still open
 
 ## Phase 3: Access levels and platform management
 

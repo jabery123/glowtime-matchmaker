@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { placeBooking } from "./booking.server";
+import { placeCustomerBooking } from "./booking.server";
+import { accountBookingInput } from "./customer-bookings";
 import {
   bookingProfileGaps,
   cleanMobile,
@@ -15,6 +16,7 @@ import {
   adminOverview,
   adminReview,
   adminSalon,
+  cancelMyBooking,
   inviteMember,
   loadAccount,
   loadMyBookings,
@@ -178,41 +180,26 @@ export const editSalonAsAdmin = createServerFn({ method: "POST" })
 
 export const getMyBookings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => loadMyBookings(context.supabase, context.userId));
+  .handler(async ({ context }) => loadMyBookings(context.supabase));
+
+/** Cancels one of the signed-in customer's own bookings, under the salon's cancellation rule. */
+export const cancelBooking = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ bookingId: id }).parse(d))
+  .handler(async ({ data, context }) => cancelMyBooking(context.supabase, data.bookingId));
 
 /**
- * Booking as a signed-in customer: name and mobile come from the customer's own profile, and the
- * booking is linked to their account. Refused until the profile has them.
+ * Booking as a signed-in customer: there is no name, phone or user id in the input. The user id is the
+ * verified session's; the database takes name and mobile from that user's profile and links the booking.
+ * Refused until the profile has them.
  */
 export const createMyBooking = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
-    z
-      .object({
-        slug,
-        day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-        items: z
-          .array(
-            z.object({
-              serviceId: z.guid(),
-              specialistId: z.guid(),
-              start: z.number().int().min(0).max(1440),
-            }),
-          )
-          .min(1)
-          .max(5),
-      })
-      .parse(d),
-  )
+  .inputValidator((d) => accountBookingInput.parse(d))
   .handler(async ({ data, context }) => {
     const account = await loadAccount(context.supabase, me(context));
     const gaps = bookingProfileGaps(account.profile, account.requireVerifiedPhone);
-    if (!account.profile || gaps.length > 0)
-      return { ok: false as const, reason: "profile" as const, gaps };
-    return placeBooking({
-      ...data,
-      name: account.profile.fullName,
-      phone: account.profile.phone!,
-      customerUserId: context.userId,
-    });
+    if (!account.ready || gaps.length > 0)
+      return { ok: false as const, reason: "profile" as const };
+    return placeCustomerBooking({ ...data, userId: context.userId });
   });
