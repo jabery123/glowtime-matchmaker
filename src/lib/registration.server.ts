@@ -13,6 +13,7 @@ import {
   type MemberRole,
   type Profile,
   type ReviewAction,
+  type ReviewState,
   type SalonStatus,
 } from "./registration-rules";
 
@@ -254,6 +255,28 @@ const mapHistory = (rows: unknown) =>
       at: h.created_at,
     }));
 
+/**
+ * Review decisions per field (0008: one table for every source). Falls back to the 0007 column on
+ * extra values when 0008 is not applied yet.
+ */
+async function loadReviews(db: Db, salonId: string, values: Record<string, RegistrationValue>) {
+  const { data, error } = await db
+    .from("salon_field_reviews")
+    .select("field_key, state")
+    .eq("salon_id", salonId);
+  if (missingSchema(error))
+    return Object.fromEntries(
+      Object.entries(values).flatMap(([k, v]) => (v.review === "pending" ? [] : [[k, v.review]])),
+    ) as Record<string, ReviewState>;
+  if (error) fail(error);
+  return Object.fromEntries(
+    z
+      .array(z.object({ field_key: z.string(), state: z.enum(["accepted", "rejected"]) }))
+      .parse(data ?? [])
+      .map((r) => [r.field_key, r.state]),
+  ) as Record<string, ReviewState>;
+}
+
 async function salonIdOf(db: Db, slug: string): Promise<string | null> {
   const { data, error } = await db.from("salons").select("id").eq("slug", slug).maybeSingle();
   if (error) fail(error);
@@ -277,10 +300,12 @@ export async function loadOnboarding(base: SupabaseClient<Database>, slug: strin
     db.from("salon_status_history").select("*").eq("salon_id", s.id).order("created_at"),
   ]);
   for (const r of [fields, values, missing, history]) if (r.error) fail(r.error);
+  const vals = valuesByKey(values.data);
   return {
     salon: { ...s, status: asStatus(s.status) as SalonStatus },
     fields: z.array(fieldRow).parse(fields.data).map(toRule),
-    values: valuesByKey(values.data),
+    values: vals,
+    reviews: await loadReviews(db, s.id, vals),
     missing: z.array(z.string()).parse(missing.data ?? []),
     history: mapHistory(history.data),
   };
@@ -455,10 +480,18 @@ export async function adminSalon(base: SupabaseClient<Database>, salonId: string
     if (signed.error) console.error(signed.error);
     for (const s of signed.data ?? []) if (s.path && s.signedUrl) links[s.path] = s.signedUrl;
   }
+  const owner = people.find((m) => m.role === "owner" && m.status === "active");
+  const ownerProfile = owner?.user_id ? profileOf.get(owner.user_id) : undefined;
   return {
     salon: { ...salonRow.parse(salon.data), status: asStatus(salonRow.parse(salon.data).status) },
     fields: rules,
     values: vals,
+    reviews: await loadReviews(db, salonId, vals),
+    owner: {
+      owner_name: ownerProfile?.full_name ?? "",
+      owner_mobile: ownerProfile?.phone ?? "",
+      mobileVerified: !!ownerProfile?.phone_verified_at,
+    },
     fileLinks: links,
     missingToApprove: z.array(z.string()).parse(missing.data ?? []),
     history: mapHistory(history.data),

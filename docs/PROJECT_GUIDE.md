@@ -188,6 +188,11 @@ All state changes go through SECURITY DEFINER functions that check the caller: `
 `invite_member`, `respond_to_invitation`, `admin_salon_counts` (admin). Private files: bucket
 `salon-private`, path `<salon id>/...`, managers of that salon and admins only.
 
+0008 (`0008_registration_review_rules.sql`) corrects 0007: in the test setup only the salon name is required;
+`salon_field_reviews` holds one review per field of any source and approval needs every filled
+needs-review field accepted; `salon_missing_fields` returns tokens `key`, `key:unverified`,
+`key:not_reviewed`, `key:rejected`; switch `salon_owner_requires_verified_phone`. Checked by `check-0008.mjs`.
+
 Screens: `/auth` (email + password or Google), `/panel` (profile, invitations, my salons with status, my
 bookings), `/panel/register`, `/panel/$slug/onboarding`, `/admin`, `/admin/salons/$salonId`. Server code:
 `src/lib/registration.server.ts` (user's own client, zod-checked rows until `types.ts` is regenerated).

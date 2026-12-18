@@ -3,6 +3,21 @@
 This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
 Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
 
+## 2026-12-18 — Review fixes for PR #3 (Hark)
+
+- **Migration:** new `drizzle/migrations/0008_registration_review_rules.sql` (0007 unchanged, nothing re-run).
+  Test flags: only `name` is required; owner fields follow required_to_submit / required_to_activate /
+  needs_admin_review like other sources; mobile present vs verified (`salon_owner_requires_verified_phone`,
+  token `owner_mobile:unverified`). New `salon_field_reviews`: one review per field of any source; approval
+  needs every filled needs_admin_review field accepted (`:not_reviewed`, `:rejected` block it); changed values,
+  files or owner name/mobile reset their review. `admin_update_salon` reviews any field, refuses empty edits,
+  audits reason with before/after of changed columns only.
+- **App:** admin salon page gains an edit form (`components/account/AdminParts.tsx`) and one review list for
+  all fields; owner and admin read reviews from the new table; missing tokens shown in Persian.
+- **Validation run (2026-12-18):** Vitest 84/84 (13 files); tsc 0; vite build 0; ESLint on changed files 0
+  (repo 633, unchanged); PGlite: check-0006 83/83, check-0007 101/101 (now pinned to 0000-0007),
+  check-0008 34/34 (0000-0008). Not run on real Supabase; no CI.
+
 ## 2026-12-17 — Registration, membership and salon approval (Hark)
 
 - **Task:** self-service sign-up for salon owners, customers and specialists; salon request with

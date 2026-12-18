@@ -147,3 +147,46 @@ export const ROLE_LABEL = {
   specialist: "متخصص",
 } as const;
 export type MemberRole = keyof typeof ROLE_LABEL;
+
+export type ReviewState = "accepted" | "rejected";
+
+const MISSING_REASON = {
+  "": "خالی است",
+  unverified: "شماره موبایل تأیید نشده است",
+  not_reviewed: "هنوز بررسی نشده است",
+  rejected: "رد شده و باید اصلاح شود",
+} as const;
+
+/**
+ * Turns a token from salon_missing_fields ("key", "key:unverified", "key:not_reviewed",
+ * "key:rejected") into the field's label and the reason, in Persian.
+ */
+export function describeMissing(token: string, fields: Pick<FieldRule, "key" | "label">[]) {
+  const [key = "", reason = ""] = token.split(":");
+  const label = fields.find((f) => f.key === key)?.label ?? key;
+  const why = MISSING_REASON[reason as keyof typeof MISSING_REASON] ?? MISSING_REASON[""];
+  return { key, label, reason: reason || "missing", text: `${label}: ${why}` };
+}
+
+/** Salon columns the central admin may correct, in form order. */
+export const ADMIN_EDITABLE: { key: SalonColumn; label: string; long?: boolean }[] = [
+  { key: "name", label: "نام سالن" },
+  { key: "city", label: "شهر" },
+  { key: "address", label: "آدرس", long: true },
+  { key: "phone", label: "تلفن سالن" },
+  { key: "email", label: "ایمیل سالن" },
+  { key: "tagline", label: "شعار کوتاه" },
+  { key: "description", label: "توضیحات", long: true },
+];
+
+/** Only the columns that really changed, trimmed; what the admin edit sends. */
+export function changedFields(
+  initial: Record<string, string>,
+  edited: Record<string, string>,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(edited)
+      .map(([k, v]) => [k, v.trim()] as const)
+      .filter(([k, v]) => v !== (initial[k] ?? "").trim()),
+  );
+}

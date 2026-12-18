@@ -13,6 +13,7 @@ import {
 } from "@/components/account/AccountParts";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  describeMissing,
   filePath,
   isFileKind,
   isSalonColumn,
@@ -122,11 +123,9 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
         return;
       }
       if ("missing" in r && r.missing.length > 0) {
-        const labels = r.missing.map((k) => data.fields.find((f) => f.key === k)?.label ?? k);
-        {
-          toast.error(`این موارد هنوز لازم است: ${labels.join("، ")}`);
-          return;
-        }
+        const labels = r.missing.map((t) => describeMissing(t, data.fields).text);
+        toast.error(`این موارد هنوز لازم است: ${labels.join("، ")}`);
+        return;
       }
       toast.success("درخواست برای بررسی فرستاده شد");
       void queryClient.invalidateQueries();
@@ -210,10 +209,10 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
                 <span className="font-bold">
                   {field.label}
                   {field.requiredToSubmit && <span className="text-destructive"> *</span>}
-                  {data.values[field.key]?.review === "accepted" && (
+                  {data.reviews[field.key] === "accepted" && (
                     <span className="mr-2 text-xs text-emerald-700">تأییدشده</span>
                   )}
-                  {data.values[field.key]?.review === "rejected" && (
+                  {data.reviews[field.key] === "rejected" && (
                     <span className="mr-2 text-xs text-destructive">نیازمند اصلاح</span>
                   )}
                 </span>

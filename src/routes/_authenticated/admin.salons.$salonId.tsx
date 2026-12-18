@@ -14,12 +14,14 @@ import {
 import {
   ACTION_LABEL,
   actionsFor,
+  describeMissing,
   isFileKind,
   needsReason,
   ROLE_LABEL,
   STATUS_LABEL,
   type ReviewAction,
 } from "@/lib/registration-rules";
+import { SalonEditForm } from "@/components/account/AdminParts";
 import { editSalonAsAdmin, getAdminSalon, reviewSalon } from "@/lib/registration.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/salons/$salonId")({
@@ -76,12 +78,39 @@ function AdminSalon() {
     },
   });
 
+  const saveEdit = useMutation({
+    mutationFn: (change: { fields: Record<string, string>; reason: string }) =>
+      edit({ data: { salonId, fields: change.fields, reviews: {}, reason: change.reason } }),
+    onSuccess: (r) => {
+      if (!r.ok) {
+        toast.error(RESULT_ERROR[r.reason]);
+        return;
+      }
+      toast.success("اطلاعات سالن به‌روز شد");
+      void refresh();
+    },
+  });
+
   if (isPending) return <p className="p-8 text-center">در حال بارگذاری…</p>;
   if (!data)
     return <p className="p-8 text-center">این سالن پیدا نشد یا به این بخش دسترسی ندارید.</p>;
 
   const s = data.salon;
-  const fileFields = data.fields.filter((f) => isFileKind(f.kind) && data.values[f.key]);
+  const valueOf = (key: string, source: string) =>
+    (source === "owner"
+      ? data.owner[key as "owner_name" | "owner_mobile"]
+      : source === "salon"
+        ? (s as unknown as Record<string, string>)[key]
+        : data.values[key]?.value) || "—";
+  const filled = (key: string, source: string) =>
+    source === "value"
+      ? !!data.values[key] &&
+        (data.values[key]!.value.trim() !== "" || data.values[key]!.files.length > 0)
+      : valueOf(key, source) !== "—";
+  // Every field that needs review, from any source, plus any uploaded file, once it has a value.
+  const reviewFields = data.fields.filter(
+    (f) => (f.needsAdminReview || isFileKind(f.kind)) && filled(f.key, f.source),
+  );
   const textFields = data.fields.filter((f) => !isFileKind(f.kind) && f.source === "value");
   const info: [string, string][] = [
     ["شهر", s.city],
@@ -135,39 +164,58 @@ function AdminSalon() {
       </section>
 
       <section className="mt-8">
-        <h2 className="font-bold">مدارک و تصاویر</h2>
-        {fileFields.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">فایلی بارگذاری نشده است.</p>
+        <h2 className="font-bold">بررسی اطلاعات و مدارک</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          موارد نیازمند بررسی تا «تأیید» نشوند، سالن تأیید نمی‌شود؛ «نیازمند اصلاح» هم مانع تأیید
+          است.
+        </p>
+        {reviewFields.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">موردی برای بررسی ثبت نشده است.</p>
         ) : (
           <ul className="mt-3 grid gap-2 text-sm">
-            {fileFields.map((f) => {
-              const v = data.values[f.key]!;
+            {reviewFields.map((f) => {
+              const files = data.values[f.key]?.files ?? [];
               return (
                 <li key={f.key} className="rounded-xl border p-3">
-                  <p className="font-bold">{f.label}</p>
-                  <div className="mt-1 flex flex-wrap gap-3">
-                    {v.files.map((path, i) =>
-                      data.fileLinks[path] ? (
-                        <a
-                          key={path}
-                          href={data.fileLinks[path]}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-primary underline"
-                        >
-                          فایل {i + 1}
-                        </a>
-                      ) : (
-                        <span key={path} className="text-muted-foreground">
-                          فایل {i + 1} (در دسترس نیست)
-                        </span>
-                      ),
+                  <p className="font-bold">
+                    {f.label}
+                    {f.needsAdminReview && (
+                      <span className="mr-2 text-xs text-muted-foreground">نیازمند بررسی</span>
                     )}
-                  </div>
+                  </p>
+                  {files.length > 0 ? (
+                    <div className="mt-1 flex flex-wrap gap-3">
+                      {files.map((path, i) =>
+                        data.fileLinks[path] ? (
+                          <a
+                            key={path}
+                            href={data.fileLinks[path]}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-primary underline"
+                          >
+                            فایل {i + 1}
+                          </a>
+                        ) : (
+                          <span key={path} className="text-muted-foreground">
+                            فایل {i + 1} (در دسترس نیست)
+                          </span>
+                        ),
+                      )}
+                    </div>
+                  ) : (
+                    <p className="mt-1 break-words">
+                      {valueOf(f.key, f.source)}
+                      {f.key === "owner_mobile" &&
+                        (data.owner.mobileVerified
+                          ? " (تأییدشده با پیامک)"
+                          : " (تأییدنشده با پیامک)")}
+                    </p>
+                  )}
                   <select
                     aria-label={`بررسی ${f.label}`}
                     className="mt-2 rounded-lg border bg-background px-2 py-1"
-                    value={reviews[f.key] ?? v.review}
+                    value={reviews[f.key] ?? data.reviews[f.key] ?? "pending"}
                     onChange={(e) =>
                       setReviews((r) => ({ ...r, [f.key]: e.target.value as Review }))
                     }
@@ -203,13 +251,26 @@ function AdminSalon() {
       </section>
 
       <section className="mt-8 rounded-2xl border bg-card p-5">
+        <h2 className="font-bold">ویرایش اطلاعات سالن</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          فقط مدیر مرکزی. دلیل هر تغییر با مقدار قبلی و جدید در سابقه مدیریتی ثبت می‌شود.
+        </p>
+        <div className="mt-3">
+          <SalonEditForm
+            key={s.updated_at}
+            initial={s as unknown as Record<string, string>}
+            saving={saveEdit.isPending}
+            onSave={(change) => saveEdit.mutate(change)}
+          />
+        </div>
+      </section>
+
+      <section className="mt-8 rounded-2xl border bg-card p-5">
         <h2 className="font-bold">تصمیم</h2>
         {data.missingToApprove.length > 0 && (
           <p className="mt-2 text-sm text-destructive">
             پیش از تأیید لازم است:{" "}
-            {data.missingToApprove
-              .map((k) => data.fields.find((f) => f.key === k)?.label ?? k)
-              .join("، ")}
+            {data.missingToApprove.map((t) => describeMissing(t, data.fields).text).join("، ")}
           </p>
         )}
         <textarea
