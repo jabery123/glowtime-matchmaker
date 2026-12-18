@@ -66,8 +66,19 @@ export async function completePasswordRecovery(
   } catch {
     return { ok: false, message: "ارتباط برقرار نشد. دوباره تلاش کنید." };
   }
-  await auth.signOut({ scope: "global" }).catch(() => undefined);
-  return { ok: true, message: "رمز عبور شما تغییر کرد. اکنون با رمز جدید وارد شوید." };
+  let signOutFailed = false;
+  try {
+    const { error } = await auth.signOut({ scope: "global" });
+    signOutFailed = Boolean(error);
+  } catch {
+    signOutFailed = true;
+  }
+  return {
+    ok: true,
+    message: signOutFailed
+      ? "رمز عبور تغییر کرد، اما خروج از همه دستگاه‌ها کامل نشد. برای امنیت، نشست‌های فعال دیگر را از تنظیمات حساب Supabase بررسی کنید."
+      : "رمز عبور شما تغییر کرد. اکنون با رمز جدید وارد شوید.",
+  };
 }
 
 /**
@@ -99,9 +110,17 @@ export async function changePassword(
   } catch {
     return { ok: false, message: "ارتباط برقرار نشد. دوباره تلاش کنید." };
   }
-  await auth.signOut({ scope: "others" }).catch(() => undefined);
+  let signOutFailed = false;
+  try {
+    const { error } = await auth.signOut({ scope: "others" });
+    signOutFailed = Boolean(error);
+  } catch {
+    signOutFailed = true;
+  }
   return {
     ok: true,
-    message: "رمز عبور تغییر کرد. ورود شما در دستگاه‌های دیگر بسته شد.",
+    message: signOutFailed
+      ? "رمز عبور تغییر کرد، اما بستن نشست دستگاه‌های دیگر کامل نشد. نشست‌های فعال را از تنظیمات امنیتی بررسی کنید."
+      : "رمز عبور تغییر کرد. ورود شما در دستگاه‌های دیگر بسته شد.",
   };
 }
