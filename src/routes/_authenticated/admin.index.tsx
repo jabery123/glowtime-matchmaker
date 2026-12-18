@@ -47,7 +47,12 @@ function AdminHome() {
         <ChevronRight className="size-4" />
         حساب من
       </Link>
-      <h1 className="mt-4 text-2xl font-extrabold">مدیریت مرکزی سالن‌ها</h1>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold">مدیریت مرکزی سالن‌ها</h1>
+        <Link to="/admin/fields" className="text-sm font-bold text-primary">
+          فیلدهای ثبت‌نام
+        </Link>
+      </div>
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {CARDS.map((c) => (
           <div key={c.label} className="rounded-2xl border bg-card p-4">

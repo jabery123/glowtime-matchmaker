@@ -17,6 +17,7 @@ import { Route as AuthForgotRouteImport } from './routes/auth_.forgot'
 import { Route as AuthResetRouteImport } from './routes/auth_.reset'
 import { Route as SalonSlugRouteImport } from './routes/salon.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminFieldsRouteImport } from './routes/_authenticated/admin.fields'
 import { Route as AuthenticatedPanelIndexRouteImport } from './routes/_authenticated/panel.index'
 import { Route as AuthenticatedPanelSlugRouteImport } from './routes/_authenticated/panel.$slug'
 import { Route as AuthenticatedPanelRegisterRouteImport } from './routes/_authenticated/panel.register'
@@ -69,6 +70,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminFieldsRoute =
+  AuthenticatedAdminFieldsRouteImport.update({
+    id: '/admin/fields',
+    path: '/admin/fields',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPanelIndexRoute = AuthenticatedPanelIndexRouteImport.update({
   id: '/panel/',
   path: '/panel/',
@@ -147,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/auth/forgot': typeof AuthForgotRoute
   '/auth/reset': typeof AuthResetRoute
   '/salon/$slug': typeof SalonSlugRoute
+  '/admin/fields': typeof AuthenticatedAdminFieldsRoute
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel/register': typeof AuthenticatedPanelRegisterRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -168,6 +176,7 @@ export interface FileRoutesByTo {
   '/auth/forgot': typeof AuthForgotRoute
   '/auth/reset': typeof AuthResetRoute
   '/salon/$slug': typeof SalonSlugRoute
+  '/admin/fields': typeof AuthenticatedAdminFieldsRoute
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/panel/register': typeof AuthenticatedPanelRegisterRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -191,6 +200,7 @@ export interface FileRoutesById {
   '/auth_/forgot': typeof AuthForgotRoute
   '/auth_/reset': typeof AuthResetRoute
   '/salon/$slug': typeof SalonSlugRoute
+  '/_authenticated/admin/fields': typeof AuthenticatedAdminFieldsRoute
   '/_authenticated/panel/$slug': typeof AuthenticatedPanelSlugRoute
   '/_authenticated/panel/register': typeof AuthenticatedPanelRegisterRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/auth/forgot'
     | '/auth/reset'
     | '/salon/$slug'
+    | '/admin/fields'
     | '/panel/$slug'
     | '/panel/register'
     | '/admin/'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/auth/forgot'
     | '/auth/reset'
     | '/salon/$slug'
+    | '/admin/fields'
     | '/panel/$slug'
     | '/panel/register'
     | '/admin'
@@ -257,6 +269,7 @@ export interface FileRouteTypes {
     | '/auth_/forgot'
     | '/auth_/reset'
     | '/salon/$slug'
+    | '/_authenticated/admin/fields'
     | '/_authenticated/panel/$slug'
     | '/_authenticated/panel/register'
     | '/_authenticated/admin/'
@@ -337,6 +350,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/fields': {
+      id: '/_authenticated/admin/fields'
+      path: '/admin/fields'
+      fullPath: '/admin/fields'
+      preLoaderRoute: typeof AuthenticatedAdminFieldsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/panel/': {
@@ -428,6 +448,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBookingsRoute: typeof AuthenticatedBookingsRoute
+  AuthenticatedAdminFieldsRoute: typeof AuthenticatedAdminFieldsRoute
   AuthenticatedPanelSlugRoute: typeof AuthenticatedPanelSlugRoute
   AuthenticatedPanelRegisterRoute: typeof AuthenticatedPanelRegisterRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -445,6 +466,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBookingsRoute: AuthenticatedBookingsRoute,
+  AuthenticatedAdminFieldsRoute: AuthenticatedAdminFieldsRoute,
   AuthenticatedPanelSlugRoute: AuthenticatedPanelSlugRoute,
   AuthenticatedPanelRegisterRoute: AuthenticatedPanelRegisterRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,

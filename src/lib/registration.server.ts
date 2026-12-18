@@ -6,6 +6,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
+import { normalizePhone } from "./format";
+import { cleanFieldValue, valueProblem } from "./registration-fields";
 import {
   asStatus,
   isFileKind,
@@ -324,10 +326,40 @@ export async function saveOnboarding(
   if (!salonId) return { ok: false, reason: "forbidden" };
   if (Object.values(input.values).some((v) => v.files.some((f) => !f.startsWith(`${salonId}/`))))
     return { ok: false, reason: "invalid" };
+  // 0012: each extra value is cleaned and checked by its field kind, as the database does again.
+  let values = input.values;
+  if (Object.keys(values).length > 0) {
+    const kinds = await db
+      .from("salon_registration_fields")
+      .select("key, kind")
+      .eq("source", "value")
+      .eq("is_active", true);
+    if (kinds.error) fail(kinds.error);
+    const kindOf = new Map(
+      z
+        .array(z.object({ key: z.string(), kind: fieldRow.shape.kind }))
+        .parse(kinds.data ?? [])
+        .map((f) => [f.key, f.kind]),
+    );
+    const cleaned: typeof values = {};
+    for (const [key, v] of Object.entries(values)) {
+      const kind = kindOf.get(key);
+      if (!kind) return { ok: false, reason: "invalid" };
+      const value = cleanFieldValue(kind, v.value);
+      if (valueProblem(kind, value, v.files) !== null) return { ok: false, reason: "invalid" };
+      cleaned[key] = { value, files: v.files };
+    }
+    values = cleaned;
+  }
+  // The salon phone is stored the same way as phone values (Latin digits, no separators).
+  const fields =
+    typeof input.fields["phone"] === "string" && input.fields["phone"].trim() !== ""
+      ? { ...input.fields, phone: normalizePhone(input.fields["phone"]) }
+      : input.fields;
   const { error } = await db.rpc("save_salon_registration", {
     _salon: salonId,
-    _fields: input.fields,
-    _values: input.values,
+    _fields: fields,
+    _values: values,
   });
   return done(error);
 }
