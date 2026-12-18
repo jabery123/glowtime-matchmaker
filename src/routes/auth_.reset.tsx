@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { completePasswordRecovery } from "@/lib/password-actions";
-import { MIN_PASSWORD_LENGTH, readRecoveryLink } from "@/lib/password-rules";
+import { MIN_PASSWORD_LENGTH, isRecoverySession, readRecoveryLink } from "@/lib/password-rules";
 
 export const Route = createFileRoute("/auth_/reset")({
   // The recovery link's token arrives in the address bar and the session lives in the browser.
@@ -38,12 +38,16 @@ export function ResetPasswordPage() {
     // Only a session that came from a recovery link may set a password without the current one.
     void supabase.auth
       .getSession()
-      .then(() => {
+      .then(({ data: s }) => {
         if (!active) return;
         // A session alone is not proof of a recovery link: a normal signed-in session
         // must never be allowed to set a password without the current password.
-        // Supabase's PASSWORD_RECOVERY event is the authoritative signal.
-        setStage((prev) => (prev === "checking" ? "invalid" : prev));
+        // Proof is Supabase's PASSWORD_RECOVERY event, or a session whose token says it was
+        // issued by a recovery link (the event can fire before this page subscribes).
+        const fromLink =
+          link === "recovery" &&
+          isRecoverySession(s.session?.access_token, Math.floor(Date.now() / 1000));
+        setStage((prev) => (prev === "checking" ? (fromLink ? "ready" : "invalid") : prev));
       })
       .catch(() => {
         if (active) setStage((prev) => (prev === "checking" ? "invalid" : prev));

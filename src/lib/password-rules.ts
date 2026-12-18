@@ -68,3 +68,37 @@ export function explainNewPasswordError(message: string): string {
 function toPersianDigits(n: number): string {
   return String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!);
 }
+
+/** How long after the email link a recovery session may still set a password. */
+export const RECOVERY_WINDOW_SECONDS = 60 * 60;
+
+/**
+ * True when an access token was issued for a password-recovery link: Supabase Auth signs the
+ * sign-in method into the token's `amr` claim (`{ method: "recovery", timestamp }`). An ordinary
+ * session (password, Google, Lovable) never carries it, so it cannot reach the reset form; an old
+ * recovery session (past the window) cannot either. The token is not verified here (Supabase does
+ * that when the password is saved); this only decides whether the form is shown.
+ */
+export function isRecoverySession(accessToken: string | undefined, nowSeconds: number): boolean {
+  if (!accessToken) return false;
+  try {
+    const part = accessToken.split(".")[1];
+    if (!part) return false;
+    const json = atob(
+      part
+        .replace(/-/g, "+")
+        .replace(/_/g, "/")
+        .padEnd(Math.ceil(part.length / 4) * 4, "="),
+    );
+    const claims = JSON.parse(json) as { amr?: Array<{ method?: string; timestamp?: number }> };
+    return (claims.amr ?? []).some(
+      (a) =>
+        a.method === "recovery" &&
+        typeof a.timestamp === "number" &&
+        nowSeconds - a.timestamp <= RECOVERY_WINDOW_SECONDS &&
+        a.timestamp <= nowSeconds + 60,
+    );
+  } catch {
+    return false;
+  }
+}

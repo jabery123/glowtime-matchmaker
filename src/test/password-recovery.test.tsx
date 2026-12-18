@@ -68,7 +68,7 @@ import {
   requestPasswordReset,
   type PasswordAuth,
 } from "@/lib/password-actions";
-import { checkNewPassword, readRecoveryLink } from "@/lib/password-rules";
+import { checkNewPassword, isRecoverySession, readRecoveryLink } from "@/lib/password-rules";
 import { Route as AuthRoute } from "@/routes/auth";
 import { ForgotPasswordPage } from "@/routes/auth_.forgot";
 import { ResetPasswordPage } from "@/routes/auth_.reset";
@@ -83,6 +83,16 @@ function fakeAuth(): FakeAuth {
     signInWithPassword: vi.fn().mockResolvedValue(ok),
     signOut: vi.fn().mockResolvedValue(ok),
   };
+}
+
+/** An unsigned stand-in for a Supabase access token with the given sign-in method. */
+function token(method: string, secondsAgo = 0): string {
+  const claims = { amr: [{ method, timestamp: Math.floor(Date.now() / 1000) - secondsAgo }] };
+  const b64 = btoa(JSON.stringify(claims))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  return `header.${b64}.signature`;
 }
 
 function setUrl(path: string) {
@@ -216,6 +226,24 @@ describe("recovery link", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("معتبر نیست");
   });
 
+  it("a forged recovery address cannot reuse an ordinary signed-in session", async () => {
+    auth.session = { access_token: token("password") };
+    setUrl("/auth/reset#access_token=forged&type=recovery");
+    render(<ResetPasswordPage />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("معتبر نیست");
+    expect(screen.queryByLabelText("رمز عبور جدید")).toBeNull();
+  });
+
+  it("only a fresh recovery token counts as coming from the email link", () => {
+    const now = Math.floor(Date.now() / 1000);
+    expect(isRecoverySession(token("recovery"), now)).toBe(true);
+    expect(isRecoverySession(token("recovery", 2 * 60 * 60), now)).toBe(false);
+    expect(isRecoverySession(token("password"), now)).toBe(false);
+    expect(isRecoverySession(token("oauth"), now)).toBe(false);
+    expect(isRecoverySession("not-a-jwt", now)).toBe(false);
+    expect(isRecoverySession(undefined, now)).toBe(false);
+  });
+
   it("a bogus PKCE code cannot reuse an ordinary signed-in session for password reset", async () => {
     auth.session = { access_token: "ordinary-session" };
     setUrl("/auth/reset?code=bogus");
@@ -268,7 +296,7 @@ describe("setting the new password", () => {
   });
 
   it("the reset page sets the password from a recovery link and sends the user to sign in", async () => {
-    auth.session = { access_token: "recovery" };
+    auth.session = { access_token: token("recovery") };
     setUrl("/auth/reset#access_token=recovery&type=recovery");
     render(<ResetPasswordPage />);
     const pw = await screen.findByLabelText("رمز عبور جدید");
@@ -352,7 +380,13 @@ describe("changing the password from the account", () => {
   it("reports when signing out other devices fails after the password changed", async () => {
     const a = fakeAuth();
     a.signOut.mockResolvedValue({ error: { message: "network failure" } });
-    const r = await changePassword(a, "s@example.com", "oldpassword", "newpassword1", "newpassword1");
+    const r = await changePassword(
+      a,
+      "s@example.com",
+      "oldpassword",
+      "newpassword1",
+      "newpassword1",
+    );
     expect(r.ok).toBe(true);
     expect(r.message).toContain("بستن نشست دستگاه‌های دیگر کامل نشد");
   });
