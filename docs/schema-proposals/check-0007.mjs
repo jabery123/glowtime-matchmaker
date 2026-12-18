@@ -1,4 +1,4 @@
-// Applies drizzle/migrations 0000-0007 to an in-memory PostgreSQL (PGlite) and checks registration,
+// Applies drizzle/migrations 0000-0007 (state as of 0007; 0008 is checked by check-0008.mjs) to an in-memory PostgreSQL (PGlite) and checks registration,
 // membership, salon approval, the central review functions and the private-file rules.
 // This is plain PostgreSQL with small stand-ins for Supabase's auth and storage schemas. It is NOT a test
 // against a real Supabase project (Auth, Storage API and PostgREST are not involved).
@@ -34,7 +34,7 @@ grant select, insert, update, delete on storage.objects to anon, authenticated;
 const dir = `${repo}/drizzle/migrations`;
 const files = fs
   .readdirSync(dir)
-  .filter((f) => f.endsWith(".sql"))
+  .filter((f) => f.endsWith(".sql") && f < "0008")
   .sort();
 const apply = async (f) => {
   await db.exec(fs.readFileSync(`${dir}/${f}`, "utf8").replaceAll("--> statement-breakpoint", ""));
