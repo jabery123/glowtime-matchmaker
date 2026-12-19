@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Database } from "@/integrations/supabase/types";
 import {
   actionsFor,
+  asStatus,
   bookingProfileGaps,
   cleanMobile,
   filePath,
@@ -66,6 +67,12 @@ function fakeDb(
 }
 
 describe("approval rules", () => {
+  it("accepts known statuses and rejects unknown database values", () => {
+    expect(asStatus("approved")).toBe("approved");
+    expect(() => asStatus("unexpected")).toThrow("Unknown salon status: unexpected");
+    expect(() => asStatus(null)).toThrow("Unknown salon status: null");
+  });
+
   it("allow only the documented transitions", () => {
     expect(nextStatus("pending_review", "approve")).toBe("approved");
     expect(nextStatus("draft", "approve")).toBeNull();
