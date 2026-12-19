@@ -204,3 +204,18 @@ Validation at this checkpoint: platform typecheck passed; 65/65 Vitest tests pas
 Supabase Auth accounts and salon-scoped memberships already separate identity from access. An account alone grants no salon membership or booking visibility. The current social sign-in supports new identities; creating a salon owner without manual membership still needs a protected atomic salon-and-owner creation operation. Do not grant unrestricted salon/member INSERT to all authenticated users.
 
 Before implementing registration: choose stable user-ID binding and verified-email linking for legacy memberships; define owner vs manager permissions; add a separate pending/approved/suspended publication state (not the login role or `is_active`), owner read-own access for pending salons and an approval authority; decide customer booking ownership and a verified claim/backfill path for existing guest bookings. No customer approval by salon managers is needed for creating an identity. No registration form, profile, invitation flow or progress dashboard was added. These decisions and their implementation remain for the separately assigned task.
+
+## 9. Supabase staging (Hark, 2026-12-19)
+
+- Staging project `salonos-staging` (ref `hafrlbsrjbusxciaidjb`, eu-central-1) in org "Reservations salonon Org".
+  Separate from production; the Lovable project is untouched. Keys and the DB password are not in the repo.
+- Restored from the production backup of 2026-12-18: `public` and `drizzle` schemas only (no Auth or
+  Storage rows; real e-mails and customer data replaced by test values).
+- Migration path on main: 0000-0008 are main's (applied in production). The Hark/ChatGPT chain's
+  unapplied 0007-0012 are ported as 0009-0014 (0009 keeps main's narrower work-hours policies);
+  the chain's own 0006 is superseded by main's 0007/0008. 0015-0017 fix gaps that only real Supabase
+  shows: default privileges give anon/authenticated EXECUTE and table-level ALL, so `REVOKE ... FROM PUBLIC`
+  and column-level `GRANT UPDATE (...)` restricted nothing (0015, 0016); the private bucket had no size/type
+  limit (0017).
+- Real integration checks: `scripts/staging/supabase-staging.test.mjs` (needs STAGING_URL,
+  STAGING_ANON_KEY, STAGING_SERVICE_KEY; refuses production URLs).
