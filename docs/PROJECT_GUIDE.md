@@ -216,8 +216,17 @@ receptionist, specialist + permissions), `respond_to_invitation`, `cancel_invita
 `salon_member_list`, `salon_member_history`, `my_salon_role`. Server: `src/lib/membership.server.ts`,
 rules `src/lib/membership-rules.ts`; the staff page uses the same functions. Checked by `check-0011.mjs`.
 
+0012 (`0012_registration_field_management.sql`): platform admins manage `salon_registration_fields` only
+through `admin_registration_fields`, `admin_create_registration_field`, `admin_update_registration_field`
+and `admin_reorder_registration_fields` (reason 3..500 characters checked in each, audited as `field.*`).
+Key / kind / source immutable; `name` stays active and required; owner and file fields private; at most 60
+active fields (also on re-activation). Extra values checked by kind, phones normalised and matched with
+`^\+?[0-9]{5,20}$` (also the salon phone column). Rule changes never change a salon's status.
+`salon_public_details(uuid)` (values of fields needing review only once accepted). Screen `/admin/fields`; rules `src/lib/registration-fields.ts`; checked by
+`check-0012.mjs`.
+
 Screens: `/bookings` (customer's own bookings), `/auth` (email + password or Google; forgot link), `/auth/forgot`, `/auth/reset`, `/panel` (profile, invitations, my salons with status, my
-bookings, change password), `/panel/register`, `/panel/$slug/onboarding`, `/admin`, `/admin/salons/$salonId`. Server code:
+bookings, change password), `/panel/register`, `/panel/$slug/onboarding`, `/admin`, `/admin/fields`, `/admin/salons/$salonId`. Server code:
 `src/lib/registration.server.ts` (user's own client, zod-checked rows until `types.ts` is regenerated).
 
 ## 5. Scheduling engine (`src/lib/scheduling/engine.ts`)

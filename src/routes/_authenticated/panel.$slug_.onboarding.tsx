@@ -12,6 +12,13 @@ import {
   primaryButton,
 } from "@/components/account/AccountParts";
 import { supabase } from "@/integrations/supabase/client";
+import { normalizePhone } from "@/lib/format";
+import {
+  cleanFieldValue,
+  PROBLEM_LABEL,
+  valueProblem,
+  type ValueProblem,
+} from "@/lib/registration-fields";
 import {
   describeMissing,
   filePath,
@@ -91,6 +98,22 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
     ),
   );
   const [uploading, setUploading] = useState<string | null>(null);
+  // 0012: the same kind rules as the server and the database, shown next to each field.
+  const problems: Record<string, ValueProblem> = {};
+  for (const f of data.fields) {
+    const problem =
+      f.source === "value"
+        ? valueProblem(
+            f.kind,
+            cleanFieldValue(f.kind, extra[f.key]?.value ?? ""),
+            extra[f.key]?.files ?? [],
+          )
+        : f.source === "salon" && f.kind === "phone"
+          ? valueProblem("phone", normalizePhone(salonValues[f.key] ?? ""), [])
+          : null;
+    if (problem) problems[f.key] = problem;
+  }
+  const hasProblems = Object.keys(problems).length > 0;
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["onboarding", slug] });
 
   const saving = useMutation({
@@ -281,6 +304,11 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
                     }
                   />
                 )}
+                {problems[field.key] && (
+                  <span role="alert" className="text-xs text-destructive">
+                    {PROBLEM_LABEL[problems[field.key]!]}
+                  </span>
+                )}
               </div>
             ))}
           </section>
@@ -291,14 +319,14 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
         <div className="mt-8 flex flex-wrap gap-2">
           <button
             className={outlineButton}
-            disabled={saving.isPending}
+            disabled={saving.isPending || hasProblems}
             onClick={() => saving.mutate()}
           >
             ذخیره
           </button>
           <button
             className={primaryButton}
-            disabled={sending.isPending}
+            disabled={sending.isPending || hasProblems}
             onClick={() => sending.mutate()}
           >
             ارسال برای بررسی

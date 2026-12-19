@@ -267,12 +267,19 @@ function AdminSalon() {
 
       <section className="mt-8 rounded-2xl border bg-card p-5">
         <h2 className="font-bold">تصمیم</h2>
-        {data.missingToApprove.length > 0 && (
-          <p className="mt-2 text-sm text-destructive">
-            پیش از تأیید لازم است:{" "}
-            {data.missingToApprove.map((t) => describeMissing(t, data.fields).text).join("، ")}
-          </p>
-        )}
+        {data.missingToApprove.length > 0 &&
+          (s.status === "approved" || s.status === "suspended" ? (
+            // 0012: field rules may change after approval; that never changes the salon's status.
+            <p className="mt-2 text-sm text-muted-foreground">
+              طبق قواعد فعلی فیلدها کامل نیست (روی وضعیت فعلی سالن اثری ندارد):{" "}
+              {data.missingToApprove.map((t) => describeMissing(t, data.fields).text).join("، ")}
+            </p>
+          ) : (
+            <p className="mt-2 text-sm text-destructive">
+              پیش از تأیید لازم است:{" "}
+              {data.missingToApprove.map((t) => describeMissing(t, data.fields).text).join("، ")}
+            </p>
+          ))}
         <textarea
           className={`${inputClass} mt-3`}
           rows={2}
