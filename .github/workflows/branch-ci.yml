@@ -42,12 +42,14 @@ jobs:
         shell: bash
         run: |
           git fetch origin hark/staging-migrations
-          mapfile -t files < <(git diff --name-only --diff-filter=ACMRT origin/hark/staging-migrations...HEAD -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs')
-          if (\${#files[@]} -gt 0); then
-            bunx eslint "\${files[@]}"
-          else
-            echo "No changed JavaScript/TypeScript files to lint."
+          BASE="$(git merge-base HEAD FETCH_HEAD)"
+          mapfile -t FILES < <(git diff --name-only --diff-filter=ACMR "$BASE"...HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' | grep -v '^routeTree.gen.ts$' || true)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No changed source files to lint."
+            exit 0
           fi
+          printf 'Linting %s changed source files\n' "${#FILES[@]}"
+          bunx eslint "${FILES[@]}"
 
       - name: Production build
         run: bun run build
