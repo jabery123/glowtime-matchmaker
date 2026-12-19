@@ -23,8 +23,12 @@ export const STATUS_LABEL: Record<SalonStatus, string> = {
   suspended: "تعلیق‌شده",
 };
 
-export const asStatus = (raw: unknown): SalonStatus =>
-  SALON_STATUSES.includes(raw as SalonStatus) ? (raw as SalonStatus) : "approved";
+export const asStatus = (raw: unknown): SalonStatus => {
+  if (typeof raw === "string" && SALON_STATUSES.includes(raw as SalonStatus)) {
+    return raw as SalonStatus;
+  }
+  throw new TypeError(`Unknown salon status: ${String(raw)}`);
+};
 
 /** The owner may edit and (re)submit the request only in these states. */
 export const ownerCanEdit = (status: SalonStatus) =>
