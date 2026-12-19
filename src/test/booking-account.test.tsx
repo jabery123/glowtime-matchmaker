@@ -27,7 +27,6 @@ vi.mock("@/lib/registration.functions", () => ({ getMyAccount }));
 import { useBookingAccount } from "@/components/booking/useBookingAccount";
 
 const account = {
-  ready: true,
   profile: { fullName: "سارا رضایی", phone: "09123456789", phoneVerified: false },
   invitations: [],
   isAdmin: false,
@@ -82,26 +81,6 @@ describe("who books: guest or account", () => {
     const { result } = renderHook(() => useBookingAccount(true), { wrapper });
     await waitFor(() => expect(result.current.mode).toBe("account"));
     expect(result.current).toMatchObject({ gaps: ["name", "phone"] });
-  });
-
-  it.each([
-    ["migration 0007 is not applied", { ...account, ready: false }],
-    ["the readiness flag is missing", { ...account, ready: undefined }],
-  ])("a signed-in visitor is blocked when %s", async (_label, response) => {
-    auth.session = { access_token: "t" };
-    getMyAccount.mockResolvedValue(response);
-    const modes: string[] = [];
-    const { result } = renderHook(
-      () => {
-        const r = useBookingAccount(true);
-        modes.push(r.mode);
-        return r;
-      },
-      { wrapper },
-    );
-    await waitFor(() => expect(result.current.mode).toBe("error"));
-    expect(modes).not.toContain("guest");
-    expect(result.current.mode === "error").toBe(true);
   });
 
   it("a signed-in visitor whose account fails to load gets an error, never guest mode", async () => {

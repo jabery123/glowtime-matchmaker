@@ -1,3 +1,4 @@
+// Numbering: named after chain proposal 0012; on the main migration path (PR #9) it is 0014_*.sql.
 // Applies drizzle/migrations 0000-0012 to PostgreSQL and checks the registration field management of
 // 0012: admin-only functions (role refusals, no direct writes), the reason rule inside every function,
 // locked settings, key / kind / source immutability, the audit log, the 60-active-field limit (also on
@@ -95,7 +96,8 @@ create function auth.jwt() returns jsonb language sql stable as
   $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
-create table storage.buckets (id text primary key, name text, public boolean default false);
+create table storage.buckets (id text primary key, name text, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[]); -- same columns as Supabase (0017 sets them)
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as
@@ -144,7 +146,7 @@ const val = async (sql, params) => (await superuser(sql, params)).rows[0]?.v;
 
 // --- State before 0012 (0000-0011): salons in every status, a manager in the draft salon, extra
 // values (opening hours, logo) and an accepted review.
-for (const f of files.filter((f) => f < "0012")) await apply(f);
+for (const f of files.filter((f) => f < "0014")) await apply(f);
 const A = "a0000000-0000-0000-0000-000000000001"; // seed salon (approved, legacy manager)
 const SVC = "c0000000-0000-0000-0000-000000000001";
 const SP = "d0000000-0000-0000-0000-000000000001";
@@ -249,7 +251,7 @@ const snap = async () =>
 const fieldsBefore = await fieldRows();
 const pre = await snap();
 
-await apply(files.find((f) => f.startsWith("0012")));
+await apply(files.find((f) => f.startsWith("0014")));
 console.log("");
 
 console.log("1. Existing data is kept");

@@ -20,6 +20,8 @@ import {
   ROLE_LABEL,
   STATUS_LABEL,
   type ReviewAction,
+  salonColumnValue,
+  salonColumnValues,
 } from "@/lib/registration-rules";
 import { SalonEditForm } from "@/components/account/AdminParts";
 import { editSalonAsAdmin, getAdminSalon, reviewSalon } from "@/lib/registration.functions";
@@ -100,7 +102,7 @@ function AdminSalon() {
     (source === "owner"
       ? data.owner[key as "owner_name" | "owner_mobile"]
       : source === "salon"
-        ? (s as unknown as Record<string, string>)[key]
+        ? salonColumnValue(s, key)
         : data.values[key]?.value) || "—";
   const filled = (key: string, source: string) =>
     source === "value"
@@ -258,7 +260,7 @@ function AdminSalon() {
         <div className="mt-3">
           <SalonEditForm
             key={s.updated_at}
-            initial={s as unknown as Record<string, string>}
+            initial={salonColumnValues(s)}
             saving={saveEdit.isPending}
             onSave={(change) => saveEdit.mutate(change)}
           />

@@ -84,8 +84,6 @@ export function useBookingAccount(enabled: boolean): BookingAccount {
   if (account.isError && !account.isFetching)
     return { mode: "error", retry: () => void account.refetch() };
   if (!account.data) return { mode: "loading" };
-  // Migration 0007 not applied (or an unexpected response): account booking is unavailable.
-  if (account.data.ready !== true) return { mode: "error", retry: () => void account.refetch() };
 
   const profile = account.data.profile;
   return {

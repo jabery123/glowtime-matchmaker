@@ -39,7 +39,6 @@ export const Route = createFileRoute("/_authenticated/panel/$slug_/hours")({
 const RESULT_ERROR = {
   forbidden: "اجازه این تغییر را ندارید.",
   invalid: "مقدارها درست نیست. بازه‌ها را بررسی کنید.",
-  missing: "این بخش هنوز روی پایگاه داده فعال نشده است.",
   failed: "ذخیره نشد. دوباره تلاش کنید.",
 } as const;
 const CLOSURE_ERROR = {
@@ -87,16 +86,8 @@ function SalonHoursPage() {
       </Link>
       <h1 className="mt-4 text-2xl font-extrabold">ساعات کاری و تعطیلات سالن</h1>
       <p className="mt-1 truncate text-muted-foreground">{data.salon.name}</p>
-      {!data.ready ? (
-        <p className="mt-6 rounded-2xl bg-secondary p-5 text-sm leading-7">
-          {RESULT_ERROR.missing}
-        </p>
-      ) : (
-        <>
-          <WeeklyHours data={data} saving={change.isPending} onChange={change.mutate} />
-          <Closures data={data} saving={change.isPending} onChange={change.mutate} />
-        </>
-      )}
+      <WeeklyHours data={data} saving={change.isPending} onChange={change.mutate} />
+      <Closures data={data} saving={change.isPending} onChange={change.mutate} />
     </main>
   );
 }

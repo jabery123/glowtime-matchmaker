@@ -289,3 +289,14 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - src/integrations/supabase/types.ts regenerated with Supabase's generator from the staging schema (= 0017); casts removed: staff-db.ts deleted, loose() helpers and untyped rpc() wrappers removed.
 - Checks run: tsc 0 errors; vitest 21 files / 215 tests passed; vite build OK (routeTree.gen.ts unchanged); eslint on changed code clean apart from prettier errors already present on main or the chain.
 - Not run: browser tests, real-DB checks for app code (scripts/staging/supabase-staging.test.mjs exists from PR #9; not re-run here).
+
+## 2026-12-20 Hark: cleanup on integration/feature-stack-staging-0017 (PR #10)
+- Salon columns: `salonColumnValues` / `salonColumnValue` (registration-rules.ts) replace the
+  `as unknown as Record<string, string>` casts in onboarding and admin salon pages; only SALON_COLUMNS
+  are readable by field key, `changedFields` and the admin form are typed by SalonColumn.
+- One manager-invite path: onboarding uses `changeSalonMember` (membership.server → invite_member);
+  `inviteSalonMember` / `registration.server.inviteMember` removed. Specialist logins stay on staff.server.
+- Removed "migration not applied" fallbacks (missingSchema, `ready`, reason "missing") in registration,
+  registration-fields, salon-schedule and booking servers and their screens; database errors now surface.
+- check-0007…0012: filename cut-offs moved to the main numbering (0009…0014), stand-in storage.buckets got
+  Supabase's file_size_limit / allowed_mime_types columns. All six pass on PGlite.

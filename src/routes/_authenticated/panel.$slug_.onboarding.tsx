@@ -4,6 +4,8 @@ import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@ta
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
+import { changeSalonMember } from "@/lib/membership.functions";
+import { RESULT_TEXT as MEMBER_RESULT_TEXT } from "@/lib/membership-rules";
 import {
   RESULT_ERROR,
   StatusBadge,
@@ -24,6 +26,8 @@ import {
   filePath,
   isFileKind,
   isSalonColumn,
+  salonColumnValue,
+  salonColumnValues,
   MAX_UPLOAD_BYTES,
   ownerCanEdit,
   STAGE_LABEL,
@@ -31,12 +35,7 @@ import {
   UPLOAD_TYPES,
   type FieldRule,
 } from "@/lib/registration-rules";
-import {
-  getOnboarding,
-  inviteSalonMember,
-  sendForReview,
-  updateOnboarding,
-} from "@/lib/registration.functions";
+import { getOnboarding, sendForReview, updateOnboarding } from "@/lib/registration.functions";
 import { cleanEmail } from "@/lib/staff-rules";
 
 const onboardingQuery = (slug: string) =>
@@ -81,10 +80,12 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
   const save = useServerFn(updateOnboarding);
   const submit = useServerFn(sendForReview);
   const editable = ownerCanEdit(data.salon.status);
-  const salon = data.salon as unknown as Record<string, string>;
+  const salon = salonColumnValues(data.salon);
   const [salonValues, setSalonValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
-      data.fields.filter((f) => f.source === "salon").map((f) => [f.key, salon[f.key] ?? ""]),
+      data.fields
+        .filter((f) => f.source === "salon")
+        .map((f) => [f.key, salonColumnValue(salon, f.key)]),
     ),
   );
   const [extra, setExtra] = useState<Record<string, { value: string; files: string[] }>>(() =>
@@ -360,14 +361,16 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
 }
 
 function InviteManager({ slug }: { slug: string }) {
-  const invite = useServerFn(inviteSalonMember);
+  // The one way to invite a manager: the people screen's change, through invite_member (0013).
+  // The database lets only the owner (or the platform admin) invite a manager.
+  const invite = useServerFn(changeSalonMember);
   const [email, setEmail] = useState("");
   const mutation = useMutation({
     mutationFn: (address: string) =>
-      invite({ data: { slug, email: address, role: "manager", specialistId: null } }),
+      invite({ data: { slug, change: { kind: "invite", email: address, role: "manager" } } }),
     onSuccess: (r) => {
       if (!r.ok) {
-        toast.error(RESULT_ERROR[r.reason]);
+        toast.error(MEMBER_RESULT_TEXT[r.reason]);
         return;
       }
       setEmail("");

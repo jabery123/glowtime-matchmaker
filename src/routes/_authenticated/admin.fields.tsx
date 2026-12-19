@@ -61,8 +61,6 @@ function AdminFields() {
   if (isError) return <Message text="بارگذاری نشد. صفحه را دوباره باز کنید." />;
   if (isPending) return <Message text="در حال بارگذاری…" />;
   if (data === null) return <Message text="این بخش فقط برای مدیر مرکزی SalonOS است." />;
-  if (!data.ready)
-    return <Message text="مدیریت فیلدها هنوز روی پایگاه داده فعال نشده است (Migration 0012)." />;
 
   const fields = data.fields;
   const activeCount = fields.filter((f) => f.is_active).length;

@@ -173,6 +173,35 @@ describe("people screen server", () => {
     expect(names(calls).some((n) => n.startsWith("salon_members."))).toBe(false);
   });
 
+  it("invites a manager through the same path (the onboarding screen uses it too)", async () => {
+    const { db, calls } = fakeDb({});
+    const r = await saveMemberChange(db, "negar", {
+      kind: "invite",
+      email: "m@x.io",
+      role: "manager",
+    });
+    expect(r).toEqual({ ok: true });
+    expect(calls).toContainEqual({
+      name: "rpc:invite_member",
+      args: { _salon: SALON, _email: "m@x.io", _role: "manager" },
+    });
+  });
+
+  it("a manager inviting another manager is refused by the database and shown as forbidden", async () => {
+    const { db } = fakeDb({
+      rpcs: { invite_member: { error: { code: "42501", message: "not allowed" } } },
+    });
+    expect(
+      await saveMemberChange(db, "negar", { kind: "invite", email: "m@x.io", role: "manager" }),
+    ).toEqual({ ok: false, reason: "forbidden" });
+  });
+
+  it("the people-screen change does not accept a specialist invitation", () => {
+    expect(
+      memberChange.safeParse({ kind: "invite", email: "s@x.io", role: "specialist" }).success,
+    ).toBe(false);
+  });
+
   it("refuses a member of another salon before calling the database function", async () => {
     const { db, calls } = fakeDb({ rows: { salon_members: [] } });
     const r = await saveMemberChange(db, "negar", { kind: "remove", memberId: MEMBER, note: "" });

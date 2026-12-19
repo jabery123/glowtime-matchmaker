@@ -42,9 +42,6 @@ function fail(error: NonNullable<PgError>): never {
   console.error(error);
   throw new Error("Could not load account data");
 }
-/** The function or table does not exist: migration 0007 is not applied to this database yet. */
-const missingSchema = (error: PgError) =>
-  !!error && ["42883", "42P01", "PGRST202", "PGRST205"].includes(error.code ?? "");
 
 // ---------------------------------------------------------------------------------------------
 // Account: profile, invitations, admin flag
@@ -66,7 +63,6 @@ const invitationRow = z.object({
 
 export type Invitation = { id: string; role: MemberRole; salonName: string; city: string };
 export type Account = {
-  ready: boolean; // false while migration 0007 is not applied
   profile: Profile | null;
   invitations: Invitation[];
   isAdmin: boolean;
@@ -79,14 +75,6 @@ export async function loadAccount(
 ): Promise<Account> {
   const db = base;
   const claimed = await db.rpc("claim_my_memberships");
-  if (missingSchema(claimed.error))
-    return {
-      ready: false,
-      profile: null,
-      invitations: [],
-      isAdmin: false,
-      requireVerifiedPhone: false,
-    };
   if (claimed.error) fail(claimed.error);
   const [profile, invites, admin, setting] = await Promise.all([
     db
@@ -109,7 +97,6 @@ export async function loadAccount(
   const p = profile.data ? profileRow.parse(profile.data) : null;
   const email = me.email.toLowerCase();
   return {
-    ready: true,
     profile: p && {
       fullName: p.full_name,
       phone: p.phone,
@@ -256,19 +243,12 @@ const mapHistory = (rows: unknown) =>
       at: h.created_at,
     }));
 
-/**
- * Review decisions per field (0008: one table for every source). Falls back to the 0007 column on
- * extra values when 0008 is not applied yet.
- */
-async function loadReviews(db: Db, salonId: string, values: Record<string, RegistrationValue>) {
+/** Review decisions per field (migration 0010: one table for every source). */
+async function loadReviews(db: Db, salonId: string) {
   const { data, error } = await db
     .from("salon_field_reviews")
     .select("field_key, state")
     .eq("salon_id", salonId);
-  if (missingSchema(error))
-    return Object.fromEntries(
-      Object.entries(values).flatMap(([k, v]) => (v.review === "pending" ? [] : [[k, v.review]])),
-    ) as Record<string, ReviewState>;
   if (error) fail(error);
   return Object.fromEntries(
     z
@@ -306,7 +286,7 @@ export async function loadOnboarding(base: SupabaseClient<Database>, slug: strin
     salon: { ...s, status: asStatus(s.status) as SalonStatus },
     fields: z.array(fieldRow).parse(fields.data).map(toRule),
     values: vals,
-    reviews: await loadReviews(db, s.id, vals),
+    reviews: await loadReviews(db, s.id),
     missing: z.array(z.string()).parse(missing.data ?? []),
     history: mapHistory(history.data),
   };
@@ -375,36 +355,12 @@ export async function submitOnboarding(
   return { ok: true, missing: z.array(z.string()).parse(data ?? []) };
 }
 
-/** Owner invites a manager; owner or manager invites a specialist (must belong to the salon). */
-export async function inviteMember(
-  base: SupabaseClient<Database>,
-  input: {
-    slug: string;
-    email: string;
-    role: "manager" | "specialist";
-    specialistId: string | null;
-  },
-): Promise<Result> {
-  const db = base;
-  const salonId = await salonIdOf(db, input.slug);
-  if (!salonId) return { ok: false, reason: "forbidden" };
-  if (input.role === "specialist" && !input.specialistId) return { ok: false, reason: "invalid" };
-  const { error } = await db.rpc("invite_member", {
-    _salon: salonId,
-    _email: input.email,
-    _role: input.role,
-    ...(input.specialistId ? { _specialist: input.specialistId } : {}),
-  });
-  return done(error);
-}
-
 // ---------------------------------------------------------------------------------------------
 // Platform admin: overview, one salon, decisions
 // ---------------------------------------------------------------------------------------------
 
 async function isAdmin(db: Db) {
   const { data, error } = await db.rpc("is_platform_admin");
-  if (missingSchema(error)) return false;
   if (error) fail(error);
   return data === true;
 }
@@ -517,7 +473,7 @@ export async function adminSalon(base: SupabaseClient<Database>, salonId: string
     salon: { ...salonRow.parse(salon.data), status: asStatus(salonRow.parse(salon.data).status) },
     fields: rules,
     values: vals,
-    reviews: await loadReviews(db, salonId, vals),
+    reviews: await loadReviews(db, salonId),
     owner: {
       owner_name: ownerProfile?.full_name ?? "",
       owner_mobile: ownerProfile?.phone ?? "",
@@ -628,12 +584,11 @@ export type MyBooking = {
 };
 
 /**
- * The signed-in customer's own bookings (my_bookings, migration 0009: filtered by auth.uid() in the
- * database). Empty until that migration is applied.
+ * The signed-in customer's own bookings (my_bookings, migration 0011: filtered by auth.uid() in the
+ * database).
  */
 export async function loadMyBookings(base: SupabaseClient<Database>): Promise<MyBooking[]> {
   const { data, error } = await base.rpc("my_bookings");
-  if (missingSchema(error)) return [];
   if (error) fail(error);
   return z
     .array(myBookingRow)

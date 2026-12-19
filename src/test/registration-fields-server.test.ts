@@ -71,11 +71,11 @@ describe("admin field server functions go through the 0012 database functions on
     expect(fieldRefusal({ code: "23505", message: "duplicate" }).reason).toBe("taken");
   });
 
-  it("returns null for a non-admin and 'not ready' before 0012 is applied", async () => {
+  it("returns null for a non-admin and does not hide other database errors", async () => {
     expect(await loadAdminFields(rpcDb({ error: { code: "42501", message: "" } }).db)).toBeNull();
-    expect(await loadAdminFields(rpcDb({ error: { code: "PGRST202", message: "" } }).db)).toEqual({
-      ready: false,
-    });
+    await expect(
+      loadAdminFields(rpcDb({ error: { code: "PGRST202", message: "" } }).db),
+    ).rejects.toThrow();
   });
 });
 

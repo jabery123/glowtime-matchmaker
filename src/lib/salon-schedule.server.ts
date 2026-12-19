@@ -3,7 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { checkWindows, REASON_MAX, type Window } from "./schedule-rules";
 
 /*
- * The salon's opening hours and holidays (migration 0010). Every call uses the signed-in caller's
+ * The salon's opening hours and holidays (migration 0012). Every call uses the signed-in caller's
  * client: the database functions check that the caller manages the salon, and row-level security keeps
  * other salons' rows out. Nothing here trusts the browser for the salon or the caller's role.
  */
@@ -15,26 +15,21 @@ export type SalonScheduleChange =
   | { kind: "removeClosure"; id: string };
 
 export type SalonScheduleResult =
-  { ok: true } | { ok: false; reason: "forbidden" | "invalid" | "missing" | "failed" };
+  { ok: true } | { ok: false; reason: "forbidden" | "invalid" | "failed" };
 
 export interface SalonSchedule {
   salon: { id: string; name: string; slug: string };
-  ready: boolean;
   enabled: boolean;
   hours: { weekday: number; start: number; end: number }[];
   closures: { id: string; from: string; to: string; start: number; end: number; reason: string }[];
 }
-
-// Salon hours and closures: migration 0012.
-const missing = (e: { code?: string } | null) =>
-  !!e && ["42703", "42P01", "42883", "PGRST202", "PGRST204", "PGRST205"].includes(e.code ?? "");
 
 function fail(error: unknown): never {
   console.error(error);
   throw new Error("Could not load salon schedule");
 }
 
-async function managedSalon(db: SupabaseClient, slug: string) {
+async function managedSalon(db: SupabaseClient<Database>, slug: string) {
   const { data: salon, error } = await db
     .from("salons")
     .select("id, name, slug")
@@ -46,7 +41,7 @@ async function managedSalon(db: SupabaseClient, slug: string) {
     _salon: salon.id,
   });
   if (roleError) fail(roleError);
-  return manager ? (salon as { id: string; name: string; slug: string }) : null;
+  return manager ? salon : null;
 }
 
 /** The salon's schedule for its manager, or null for anyone else. Past closures are left out. */
@@ -68,26 +63,16 @@ export async function loadSalonSchedule(
       .gte("end_day", today)
       .order("start_day"),
   ]);
-  if (missing(flag.error) || missing(hours.error) || missing(closures.error))
-    return { salon, ready: false, enabled: false, hours: [], closures: [] };
-  for (const r of [flag, hours, closures]) if (r.error) fail(r.error);
-  type H = { weekday: number; start_min: number; end_min: number };
-  type C = {
-    id: string;
-    start_day: string;
-    end_day: string;
-    start_min: number;
-    end_min: number;
-    reason: string;
-  };
+  if (flag.error) fail(flag.error);
+  if (hours.error) fail(hours.error);
+  if (closures.error) fail(closures.error);
   return {
     salon,
-    ready: true,
-    enabled: !!(flag.data as { operating_hours_enabled?: boolean } | null)?.operating_hours_enabled,
-    hours: (hours.data as H[])
+    enabled: !!flag.data?.operating_hours_enabled,
+    hours: hours.data
       .map((h) => ({ weekday: h.weekday, start: h.start_min, end: h.end_min }))
       .sort((a, b) => a.weekday - b.weekday || a.start - b.start),
-    closures: (closures.data as C[]).map((c) => ({
+    closures: closures.data.map((c) => ({
       id: c.id,
       from: c.start_day,
       to: c.end_day,
@@ -155,7 +140,6 @@ export async function saveSalonScheduleChange(
   }
   const { error } = await call;
   if (!error) return { ok: true };
-  if (missing(error)) return { ok: false, reason: "missing" };
   if (error.code === "42501") return { ok: false, reason: "forbidden" };
   if (error.code === "22023" || error.code === "23P01") return { ok: false, reason: "invalid" };
   console.error(error);

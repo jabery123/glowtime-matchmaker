@@ -63,7 +63,7 @@ const permissionsOf = (
   timeOff: row.can_edit_time_off,
 });
 
-/** Invited or active (rows from before 0007 have no status and are active). */
+/** Invited or active membership (migration 0013 keeps ended rows as history). */
 const liveStatus = (status: string | undefined) =>
   status === undefined || status === "invited" || status === "active";
 

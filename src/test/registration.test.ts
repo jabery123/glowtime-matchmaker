@@ -185,12 +185,12 @@ describe("registration server", () => {
     expect(account.isAdmin).toBe(false);
   });
 
-  it("works before migration 0007 is applied", async () => {
+  it("does not hide a database error as a missing migration", async () => {
     const { db } = fakeDb(
       {},
       { claim_my_memberships: { error: { code: "42883", message: "missing" } } },
     );
-    expect((await loadAccount(db, ME)).ready).toBe(false);
+    await expect(loadAccount(db, ME)).rejects.toThrow();
   });
 });
 

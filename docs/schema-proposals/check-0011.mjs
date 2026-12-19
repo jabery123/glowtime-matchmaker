@@ -1,3 +1,4 @@
+// Numbering: named after chain proposal 0011; on the main migration path (PR #9) it is 0013_*.sql.
 // Applies drizzle/migrations 0000-0011 to PostgreSQL and checks the membership lifecycle: invitations
 // (specialist, receptionist, manager), accept / decline, another account trying to accept, duplicates,
 // cancel and re-invite, role and permission changes, removal and leaving, the last-owner and
@@ -94,7 +95,8 @@ create function auth.jwt() returns jsonb language sql stable as
   $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
-create table storage.buckets (id text primary key, name text, public boolean default false);
+create table storage.buckets (id text primary key, name text, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[]); -- same columns as Supabase (0017 sets them)
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as
@@ -141,7 +143,7 @@ const one = async (who, sql, params) => (await as(who, sql, params)).rows?.[0];
 
 // --- State before 0011 (0000-0010): legacy manager of salon A, an active specialist login, and a
 // salon B registered by its owner with an accepted manager.
-for (const f of files.filter((f) => f < "0011")) await apply(f);
+for (const f of files.filter((f) => f < "0013")) await apply(f);
 const A = "a0000000-0000-0000-0000-000000000001";
 const SP1 = "d0000000-0000-0000-0000-000000000001";
 const SP2 = "d0000000-0000-0000-0000-000000000002";
@@ -195,7 +197,7 @@ const before = {
   obManagesB: (await one(OB, `select public.is_salon_manager($1) v`, [B])).v,
 };
 
-await apply(files.find((f) => f.startsWith("0011")));
+await apply(files.find((f) => f.startsWith("0013")));
 console.log("");
 
 // 13. Existing access is kept

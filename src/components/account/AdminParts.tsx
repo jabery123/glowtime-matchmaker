@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ADMIN_EDITABLE, changedFields } from "@/lib/registration-rules";
+import { ADMIN_EDITABLE, changedFields, type SalonColumnValues } from "@/lib/registration-rules";
 import { inputClass, primaryButton } from "./AccountParts";
 
 /**
@@ -11,13 +11,11 @@ export function SalonEditForm({
   saving,
   onSave,
 }: {
-  initial: Record<string, string>;
+  initial: SalonColumnValues;
   saving: boolean;
-  onSave: (change: { fields: Record<string, string>; reason: string }) => void;
+  onSave: (change: { fields: Partial<SalonColumnValues>; reason: string }) => void;
 }) {
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(ADMIN_EDITABLE.map((f) => [f.key, initial[f.key] ?? ""])),
-  );
+  const [values, setValues] = useState<SalonColumnValues>(initial);
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   return (

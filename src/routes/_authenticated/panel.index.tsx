@@ -163,7 +163,7 @@ function PanelHome() {
         </button>
       </div>
 
-      {account.ready && gaps.length > 0 && (
+      {gaps.length > 0 && (
         <section className="mt-8 rounded-2xl border bg-card p-5">
           <h2 className="font-bold">تکمیل پروفایل</h2>
           <p className="mt-1 text-sm leading-7 text-muted-foreground">
@@ -209,20 +209,18 @@ function PanelHome() {
         </section>
       )}
 
-      {account.ready && (
-        <div className="mt-8 flex flex-wrap gap-2">
-          <Link to="/panel/register" className={linkPrimary}>
-            <Plus className="size-4" />
-            ثبت سالن جدید
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Link to="/panel/register" className={linkPrimary}>
+          <Plus className="size-4" />
+          ثبت سالن جدید
+        </Link>
+        {account.isAdmin && (
+          <Link to="/admin" className={linkOutline}>
+            <ShieldCheck className="size-4" />
+            مدیریت مرکزی
           </Link>
-          {account.isAdmin && (
-            <Link to="/admin" className={linkOutline}>
-              <ShieldCheck className="size-4" />
-              مدیریت مرکزی
-            </Link>
-          )}
-        </div>
-      )}
+        )}
+      </div>
 
       <h2 className="mt-10 font-bold">سالن‌های من</h2>
       {salons.length === 0 ? (

@@ -127,6 +127,20 @@ export const SALON_COLUMNS = [
 export type SalonColumn = (typeof SALON_COLUMNS)[number];
 export const isSalonColumn = (key: string): key is SalonColumn =>
   (SALON_COLUMNS as readonly string[]).includes(key);
+export type SalonColumnValues = Record<SalonColumn, string>;
+/** Only the owner-editable columns of a salon row, so a dynamic key can never reach status etc. */
+export const salonColumnValues = (salon: SalonColumnValues): SalonColumnValues => ({
+  name: salon.name,
+  city: salon.city,
+  address: salon.address,
+  phone: salon.phone,
+  email: salon.email,
+  description: salon.description,
+  tagline: salon.tagline,
+});
+/** A salon column's value for a field key; "" for any key that is not an editable column. */
+export const salonColumnValue = (salon: SalonColumnValues, key: string): string =>
+  isSalonColumn(key) ? salon[key] : "";
 
 export const isFileKind = (kind: FieldRule["kind"]) =>
   kind === "file" || kind === "image" || kind === "images";
@@ -181,12 +195,14 @@ export const ADMIN_EDITABLE: { key: SalonColumn; label: string; long?: boolean }
 
 /** Only the columns that really changed, trimmed; what the admin edit sends. */
 export function changedFields(
-  initial: Record<string, string>,
-  edited: Record<string, string>,
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(edited)
-      .map(([k, v]) => [k, v.trim()] as const)
-      .filter(([k, v]) => v !== (initial[k] ?? "").trim()),
-  );
+  initial: Partial<SalonColumnValues>,
+  edited: Partial<SalonColumnValues>,
+): Partial<SalonColumnValues> {
+  const out: Partial<SalonColumnValues> = {};
+  for (const key of SALON_COLUMNS) {
+    const value = edited[key];
+    if (value === undefined) continue;
+    if (value.trim() !== (initial[key] ?? "").trim()) out[key] = value.trim();
+  }
+  return out;
 }

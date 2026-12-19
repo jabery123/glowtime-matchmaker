@@ -17,7 +17,6 @@ import {
   adminReview,
   adminSalon,
   cancelMyBooking,
-  inviteMember,
   loadAccount,
   loadMyBookings,
   loadOnboarding,
@@ -129,20 +128,6 @@ export const sendForReview = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ slug }).parse(d))
   .handler(async ({ data, context }) => submitOnboarding(context.supabase, data.slug));
 
-export const inviteSalonMember = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
-    z
-      .object({
-        slug,
-        email,
-        role: z.enum(["manager", "specialist"]),
-        specialistId: id.nullable(),
-      })
-      .parse(d),
-  )
-  .handler(async ({ data, context }) => inviteMember(context.supabase, data));
-
 export const getAdminOverview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
@@ -199,7 +184,6 @@ export const createMyBooking = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const account = await loadAccount(context.supabase, me(context));
     const gaps = bookingProfileGaps(account.profile, account.requireVerifiedPhone);
-    if (!account.ready || gaps.length > 0)
-      return { ok: false as const, reason: "profile" as const };
+    if (gaps.length > 0) return { ok: false as const, reason: "profile" as const };
     return placeCustomerBooking({ ...data, userId: context.userId });
   });

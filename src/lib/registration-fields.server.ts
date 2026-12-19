@@ -54,21 +54,17 @@ const adminFieldRow = z.object({
 });
 export type AdminField = z.infer<typeof adminFieldRow>;
 
-/**
- * Every field with its usage, for the admin screen. null: the caller is not a platform admin;
- * ready false: migration 0012 is not applied to this database yet.
- */
+/** Every field with its usage, for the admin screen. null: the caller is not a platform admin. */
 export async function loadAdminFields(
   base: SupabaseClient<Database>,
-): Promise<{ ready: false } | { ready: true; fields: AdminField[] } | null> {
+): Promise<{ fields: AdminField[] } | null> {
   const { data, error } = await base.rpc("admin_registration_fields");
-  if (error && ["42883", "PGRST202"].includes(error.code ?? "")) return { ready: false };
   if (error?.code === "42501") return null;
   if (error) {
     console.error(error);
     throw new Error("Could not load the registration fields");
   }
-  return { ready: true, fields: z.array(adminFieldRow).parse(data ?? []) };
+  return { fields: z.array(adminFieldRow).parse(data ?? []) };
 }
 
 export async function createField(

@@ -1,3 +1,4 @@
+// Numbering: named after chain proposal 0010; on the main migration path (PR #9) it is 0012_*.sql.
 // Applies drizzle/migrations 0000-0010 to an in-memory PostgreSQL (PGlite) and checks the salon's
 // operating schedule: weekly hours with several windows, closed weekdays, specialist hours inside the
 // salon's hours, specialist leave, salon holidays, bookings outside open time, cross-salon denial and
@@ -24,7 +25,8 @@ create function auth.jwt() returns jsonb language sql stable as
   $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
-create table storage.buckets (id text primary key, name text, public boolean default false);
+create table storage.buckets (id text primary key, name text, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[]); -- same columns as Supabase (0017 sets them)
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as
@@ -46,7 +48,7 @@ const apply = async (f) => {
 
 // Before 0007: the live state today (0000-0006), with an existing manager who has an account and an
 // email-only specialist login who has not signed up yet.
-for (const f of files.filter((f) => f < "0007")) await apply(f);
+for (const f of files.filter((f) => f < "0009")) await apply(f);
 const A = "a0000000-0000-0000-0000-000000000001";
 const SP1 = "d0000000-0000-0000-0000-000000000001";
 const MA_EMAIL = (await db.query(`select email from salon_members where salon_id=$1`, [A])).rows[0]
@@ -59,7 +61,7 @@ await db.query(
   `insert into salon_members (salon_id,email,role,specialist_id,can_edit_schedule) values ($1,$2,'specialist',$3,true)`,
   [A, OLD_SP.email, SP1],
 );
-for (const f of files.filter((f) => f >= "0007")) await apply(f);
+for (const f of files.filter((f) => f >= "0009")) await apply(f);
 console.log("");
 
 const OA = u(10, "owner-a@example.com");

@@ -82,11 +82,11 @@ describe("customer booking list", () => {
     expect(list[0]).toMatchObject({ code: "AAAAAA", canCancel: true, salon: { city: "T" } });
   });
 
-  it("is empty before migration 0009 is applied", async () => {
+  it("does not hide a database error as an empty list", async () => {
     const rpc = vi
       .fn()
       .mockResolvedValue({ data: null, error: { code: "PGRST202", message: "x" } });
-    expect(await loadMyBookings({ rpc } as unknown as SupabaseClient<Database>)).toEqual([]);
+    await expect(loadMyBookings({ rpc } as unknown as SupabaseClient<Database>)).rejects.toThrow();
   });
 
   it("passes the database's cancellation answer through and nothing else", async () => {
