@@ -63,32 +63,63 @@ const permissionsOf = (
   timeOff: row.can_edit_time_off,
 });
 
-const permissionColumns = (p: Permissions) => ({
-  can_edit_services: p.services,
-  can_define_services: p.define,
-  can_edit_schedule: p.schedule,
-  can_edit_time_off: p.timeOff,
+/** Invited or active (rows from before 0007 have no status and are active). */
+const liveStatus = (status: string | undefined) =>
+  status === undefined || status === "invited" || status === "active";
+
+/** Permission switches as the 0011 membership functions take them. */
+const permissionJson = (p: Permissions) => ({
+  services: p.services,
+  define: p.define,
+  schedule: p.schedule,
+  time_off: p.timeOff,
 });
 
-/** Salons where the signed-in email is a manager or a specialist, with that role. */
-export async function listMySalons(base: SupabaseClient<Database>, email: string) {
+/** Salons where the signed-in user is an active owner, manager or specialist, with that role. */
+export async function listMySalons(
+  base: SupabaseClient<Database>,
+  email: string,
+  userId: string | null = null,
+) {
+  // "*": every membership column (status, user_id, specialist_id) and the salon's status (0009).
   const { data, error } = await base
     .from("salon_members")
-    .select("role, specialist_id, salons(name, slug, city)")
-    .eq("email", email.toLowerCase())
+    .select("*, salons(*)")
     .order("created_at");
   if (error) fail(error);
-  return data.flatMap((row) =>
-    row.salons
-      ? [
-          {
-            ...row.salons,
-            role: row.role === "specialist" ? ("specialist" as const) : ("manager" as const),
-            specialistId: row.specialist_id,
-          },
-        ]
-      : [],
-  );
+  type Row = {
+    role: string;
+    email: string | null;
+    status?: string;
+    specialist_id?: string | null;
+    salons: { name: string; slug: string; city: string; status?: string } | null;
+  };
+  type MySalon = {
+    name: string;
+    slug: string;
+    city: string;
+    salonStatus: string;
+    role: "manager" | "specialist";
+    specialistId: string | null;
+  };
+  const mine = email.toLowerCase();
+  return (data as Row[]).flatMap((row): MySalon[] => {
+    // A manager also reads the other members of their salon: keep the caller's own rows only, by user
+    // id once a row is linked (0007), else by email.
+    if (!row.salons || (row.status ?? "active") !== "active") return [];
+    const linked = (row as { user_id?: string | null }).user_id ?? null;
+    if (linked ? linked !== userId : row.email !== mine) return [];
+    if (row.role === "receptionist") return [];
+    const salon = {
+      name: row.salons.name,
+      slug: row.salons.slug,
+      city: row.salons.city,
+      salonStatus: row.salons.status ?? "approved",
+    };
+    return row.role === "specialist" && row.specialist_id
+      ? [{ ...salon, role: "specialist" as const, specialistId: row.specialist_id }]
+      : [{ ...salon, role: "manager" as const, specialistId: null }];
+  });
 }
 
 /** The salon behind a slug and what the caller is there, or null when the caller is not staff of it. */
@@ -105,16 +136,20 @@ async function salonAccess(db: StaffDb, slug: string, email: string) {
   });
   if (roleError) fail(roleError);
   if (manager) return { salon, access: { role: "manager" } as Access };
-  const { data: member, error: memberError } = await db
+  // Not a manager, so row-level security shows only the caller's own rows (by user id after 0007,
+  // by email before it). "*" so the 0007 status column is read when it exists.
+  const { data: rows, error: memberError } = await db
     .from("salon_members")
-    .select(
-      "specialist_id, can_edit_services, can_define_services, can_edit_schedule, can_edit_time_off",
-    )
+    .select("*")
     .eq("salon_id", salon.id)
-    .eq("role", "specialist")
-    .eq("email", email.toLowerCase())
-    .maybeSingle();
+    .eq("role", "specialist");
   if (memberError) fail(memberError);
+  const mine = email.toLowerCase();
+  const member = (rows ?? []).find((r) => {
+    const row = r as typeof r & { status?: string; user_id?: string | null };
+    if ((row.status ?? "active") !== "active") return false;
+    return "user_id" in row && row.user_id ? true : row.email === mine;
+  });
   if (!member?.specialist_id) return null;
   const access: Access = {
     role: "specialist",
@@ -140,13 +175,7 @@ export async function loadStaff(base: SupabaseClient<Database>, slug: string, em
       .select("id, name, title, is_active")
       .eq("salon_id", salonId)
       .order("name"),
-    db
-      .from("salon_members")
-      .select(
-        "id, email, specialist_id, can_edit_services, can_define_services, can_edit_schedule, can_edit_time_off",
-      )
-      .eq("salon_id", salonId)
-      .eq("role", "specialist"),
+    db.from("salon_members").select("*").eq("salon_id", salonId).eq("role", "specialist"),
     db
       .from("stations")
       .select("id, name, line_id, is_active")
@@ -161,14 +190,22 @@ export async function loadStaff(base: SupabaseClient<Database>, slug: string, em
   return {
     salon: { name: found.salon.name, slug: found.salon.slug },
     specialists: specialists.data.map((sp) => {
-      const member = members.data.find((m) => m.specialist_id === sp.id);
+      // Only a live login counts: since 0011 a removed, declined or cancelled row stays as history.
+      const member = members.data.find(
+        (m) => m.specialist_id === sp.id && liveStatus((m as { status?: string }).status),
+      );
       return {
         id: sp.id,
         name: sp.name,
         title: sp.title,
         active: sp.is_active,
         login: member
-          ? { id: member.id, email: member.email, permissions: permissionsOf(member) }
+          ? {
+              id: member.id,
+              email: member.email,
+              permissions: permissionsOf(member),
+              pending: (member as { status?: string }).status === "invited",
+            }
           : null,
       };
     }),
@@ -193,39 +230,43 @@ export async function saveStaffChange(
   if (!found || found.access.role !== "manager") return FORBIDDEN;
   const salon_id = found.salon.id;
   switch (change.kind) {
+    // Since 0011 every membership change goes through a database function that checks the caller
+    // and records the change in salon_member_events; direct writes to salon_members are refused.
     case "grant":
-      return written(
-        await db
-          .from("salon_members")
-          .insert({
-            salon_id,
-            email: change.email,
-            role: "specialist",
-            specialist_id: change.specialistId,
-            ...permissionColumns(change.permissions),
-          })
-          .select("id"),
+      return done(
+        await db.rpc("invite_member", {
+          _salon: salon_id,
+          _email: change.email,
+          _role: "specialist",
+          _specialist: change.specialistId,
+          _permissions: permissionJson(change.permissions),
+        }),
       );
     case "permissions":
-      return written(
-        await db
-          .from("salon_members")
-          .update(permissionColumns(change.permissions))
-          .eq("id", change.memberId)
-          .eq("salon_id", salon_id)
-          .eq("role", "specialist")
-          .select("id"),
+      return done(
+        await db.rpc("set_member_permissions", {
+          _member: change.memberId,
+          _permissions: permissionJson(change.permissions),
+        }),
       );
-    case "revoke":
-      return written(
-        await db
-          .from("salon_members")
-          .delete()
-          .eq("id", change.memberId)
-          .eq("salon_id", salon_id)
-          .eq("role", "specialist")
-          .select("id"),
+    case "revoke": {
+      // A login not accepted yet is an invitation to withdraw; an accepted one is a membership to end.
+      const { data, error } = await db
+        .from("salon_members")
+        .select("*")
+        .eq("id", change.memberId)
+        .eq("salon_id", salon_id)
+        .eq("role", "specialist")
+        .maybeSingle();
+      if (error) return refused(error);
+      if (!data) return FORBIDDEN;
+      const status = (data as { status?: string }).status ?? "active";
+      return done(
+        status === "invited"
+          ? await db.rpc("cancel_invitation", { _member: change.memberId })
+          : await db.rpc("remove_member", { _member: change.memberId, _note: "" }),
       );
+    }
     case "addStation":
       return addStation(db, salon_id, change.name, change.lineId);
     case "updateStation":

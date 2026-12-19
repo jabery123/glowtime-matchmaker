@@ -40,3 +40,12 @@ use the editor.
 - `docs/PROJECT_GUIDE.md` is the hand-over document for other developers and AI models; update it in the same change whenever a table, route, engine rule or standard changes. Why: the owner continues the project with different tools and must not re-explain it.
 
 - Specialist access and schedule management reuse `staff.functions.ts` → `staff.server.ts` with the caller’s generated `Database` client, and pure schedule rules; never introduce proposed-schema client casts. Why: RLS and generated types must verify the same actual schema.
+
+## AI collaboration workflow
+
+Before starting a task, read `docs/ai-work-log.md` in addition to this file, `docs/PROJECT_GUIDE.md` and `roadmap.md`.
+
+- Do not repeat a full project, architecture or security audit by default. Prior reviews and open findings are recorded in `docs/ai-work-log.md`; work on the assigned item only.
+- Use a dedicated branch for each task. Never push directly to `main` or rewrite published history.
+- Keep changes narrowly scoped, add focused tests, and report only validation that was actually executed.
+- Update `docs/ai-work-log.md` and `docs/PROJECT_GUIDE.md` when a change affects project behavior or architecture.

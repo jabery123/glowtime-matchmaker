@@ -4,14 +4,18 @@ import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
+import { explainPasswordError } from "@/lib/auth-messages";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "ورود مدیران سالن | SalonOS" },
-      { name: "description", content: "ورود مدیران سالن به پنل مدیریت SalonOS." },
-      { property: "og:title", content: "ورود مدیران سالن | SalonOS" },
-      { property: "og:description", content: "ورود مدیران سالن به پنل مدیریت SalonOS." },
+      { title: "ورود و ثبت‌نام | SalonOS" },
+      { name: "description", content: "ورود و ثبت‌نام مشتریان، سالن‌ها و متخصصان در SalonOS." },
+      { property: "og:title", content: "ورود و ثبت‌نام | SalonOS" },
+      {
+        property: "og:description",
+        content: "ورود و ثبت‌نام مشتریان، سالن‌ها و متخصصان در SalonOS.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -59,6 +63,115 @@ function explainSignInError(message: string): string {
     return "پنجره ورود پیش از رسیدن نتیجه بسته شد. دوباره تلاش کنید؛ اگر باز هم همین شد، نشانی سایت را در یک برگه تازه مرورگر باز کنید و از همان‌جا وارد شوید.";
   if (/timed out/i.test(message)) return "پاسخی از پنجره ورود نرسید. دوباره تلاش کنید.";
   return "دوباره تلاش کنید؛ اگر باز هم نشد، نشانی سایت را در یک برگه تازه مرورگر باز کنید و از همان‌جا وارد شوید.";
+}
+
+function EmailForm({ onDone }: { onDone: () => void }) {
+  const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
+
+  async function submit() {
+    if (password.length < 8) {
+      setMessage({ error: true, text: "رمز عبور باید دست‌کم ۸ نویسه باشد." });
+      return;
+    }
+    setBusy(true);
+    setMessage(null);
+    try {
+      if (mode === "signIn") {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (error) {
+          setMessage({ error: true, text: explainPasswordError(error.message) });
+          return;
+        }
+        onDone();
+      } else {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/auth` },
+        });
+        if (error) {
+          setMessage({ error: true, text: explainPasswordError(error.message) });
+          return;
+        }
+        if (data.session) return onDone();
+        setMessage({
+          error: false,
+          text: "لینک تأیید به ایمیل شما فرستاده شد. پس از تأیید، از همین صفحه وارد شوید.",
+        });
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      className="grid gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      <div className="grid grid-cols-2 rounded-full bg-secondary p-1 text-sm font-bold">
+        {(["signIn", "signUp"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => {
+              setMode(m);
+              setMessage(null);
+            }}
+            className={m === mode ? "rounded-full bg-background py-2 shadow-sm" : "py-2"}
+          >
+            {m === "signIn" ? "ورود" : "ساخت حساب"}
+          </button>
+        ))}
+      </div>
+      <input
+        type="email"
+        required
+        dir="ltr"
+        autoComplete="email"
+        placeholder="ایمیل"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        className="w-full rounded-xl border bg-background px-3 py-2 text-base"
+      />
+      <input
+        type="password"
+        required
+        dir="ltr"
+        autoComplete={mode === "signIn" ? "current-password" : "new-password"}
+        placeholder="رمز عبور (دست‌کم ۸ نویسه)"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        className="w-full rounded-xl border bg-background px-3 py-2 text-base"
+      />
+      <Button type="submit" disabled={busy} className="h-11 w-full rounded-full">
+        {mode === "signIn" ? "ورود" : "ساخت حساب"}
+      </Button>
+      {mode === "signIn" && (
+        <Link
+          to="/auth/forgot"
+          className="justify-self-start text-sm text-primary underline-offset-4 hover:underline"
+        >
+          رمز عبور را فراموش کرده‌اید؟
+        </Link>
+      )}
+      {message && (
+        <p
+          role={message.error ? "alert" : "status"}
+          className={message.error ? "text-sm text-destructive" : "text-sm text-emerald-700"}
+        >
+          {message.text}
+        </p>
+      )}
+    </form>
+  );
 }
 
 function AuthPage() {
@@ -109,11 +222,16 @@ function AuthPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-5 py-10">
       <p className="text-sm font-bold tracking-wide text-primary">SalonOS</p>
-      <h1 className="mt-3 text-2xl font-extrabold">ورود مدیران سالن</h1>
+      <h1 className="mt-3 text-2xl font-extrabold">ورود و ثبت‌نام</h1>
       <p className="mt-2 text-sm leading-7 text-muted-foreground">
-        با همان ایمیلی وارد شوید که برای مدیریت سالن شما ثبت شده است.
+        برای رزرو نوبت، ثبت سالن یا کار در سالن یک حساب بسازید. مدیرانی که قبلاً ثبت شده‌اند با همان
+        ایمیل وارد شوند.
       </p>
-      <div className="mt-8 grid gap-3">
+      <div className="mt-8">
+        <EmailForm onDone={() => void navigate({ to: "/panel", replace: true })} />
+      </div>
+      <p className="mt-6 text-center text-xs text-muted-foreground">یا</p>
+      <div className="mt-3 grid gap-3">
         <Button
           type="button"
           disabled={busy}

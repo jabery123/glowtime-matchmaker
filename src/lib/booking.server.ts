@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { toPublicSuggestions, type PublicSuggestion } from "./public-plan";
@@ -170,17 +170,61 @@ async function loadDayWindows(salonId: string, from: string, to: string) {
   }));
 }
 
+/**
+ * The salon's weekly opening windows and closures (migration 0010). Null hours = the salon has not
+ * turned its hours on (or 0010 is not applied): no salon-wide limit, as before.
+ */
+async function loadSalonSchedule(salonId: string, from: string, to: string) {
+  const db = publicClient();
+  const [salon, hours, closed] = await Promise.all([
+    db.from("salons").select("operating_hours_enabled").eq("id", salonId).maybeSingle(),
+    db.from("salon_hours").select("weekday, start_min, end_min").eq("salon_id", salonId),
+    db.rpc("get_salon_closed_intervals", { p_salon: salonId, p_from: from, p_to: to }),
+  ]);
+  const missing = (e: { code?: string } | null) =>
+    !!e && ["42703", "42P01", "42883", "PGRST202", "PGRST204", "PGRST205"].includes(e.code ?? "");
+  if (missing(salon.error) || missing(hours.error) || missing(closed.error))
+    return { salonHours: null, closures: [] };
+  for (const r of [salon, hours, closed]) {
+    if (r.error) {
+      console.error(r.error);
+      throw new Error("Could not load salon data");
+    }
+  }
+  const enabled = (salon.data as { operating_hours_enabled?: boolean } | null)
+    ?.operating_hours_enabled;
+  type Row = { weekday: number; start_min: number; end_min: number };
+  type Closed = { day: string; start_min: number; end_min: number };
+  return {
+    salonHours: enabled
+      ? (hours.data as Row[]).map((h) => ({
+          weekday: h.weekday,
+          start: h.start_min,
+          end: h.end_min,
+        }))
+      : null,
+    closures: ((closed.data ?? []) as Closed[]).map((c) => ({
+      day: c.day,
+      start: c.start_min,
+      end: c.end_min,
+    })),
+  };
+}
+
 async function engineData(catalog: Catalog, from: string, to: string): Promise<EngineData> {
-  const [busyResult, dayWindows] = await Promise.all([
+  const [busyResult, dayWindows, schedule] = await Promise.all([
     publicClient().rpc("get_busy_intervals", {
       p_salon: catalog.salon.id,
       p_from: from,
       p_to: to,
     }),
     loadDayWindows(catalog.salon.id, from, to),
+    loadSalonSchedule(catalog.salon.id, from, to),
   ]);
   const busy = check(busyResult);
   return {
+    salonHours: schedule.salonHours,
+    closures: schedule.closures,
     services: catalog.services,
     offers: catalog.offers,
     windows: catalog.windows,
@@ -229,6 +273,64 @@ export async function searchSuggestions(input: {
 
 export type BookingResult =
   { ok: true; code: string } | { ok: false; reason: "taken" | "invalid" | "failed" };
+
+/** Re-validates a chosen plan with the engine against live data; the result is what may be inserted. */
+async function checkedPlan(input: {
+  slug: string;
+  day: string;
+  items: { serviceId: string; specialistId: string; start: number }[];
+}) {
+  const catalog = await loadCatalog(input.slug);
+  if (!catalog || !catalog.days.includes(input.day)) return null;
+  const now = salonNow();
+  const data = await engineData(catalog, input.day, input.day);
+  const checked = validatePlan(data, input.day, input.items, now);
+  if (!checked.ok) return { ok: false as const, taken: checked.error === "specialist" };
+  return {
+    ok: true as const,
+    salonId: catalog.salon.id,
+    items: checked.plan.items.map((i) => ({
+      service_id: i.serviceId,
+      specialist_id: i.specialistId,
+      start_min: i.start,
+      end_min: i.end,
+      busy_end_min: i.busyEnd,
+      price: i.price,
+    })),
+  };
+}
+
+export type CustomerBookingResult = BookingResult | { ok: false; reason: "profile" };
+
+/**
+ * Booking from a signed-in customer's account. The user id comes from the verified session (never the
+ * browser); the database takes name and phone from that user's profile and links the booking in the
+ * same transaction (create_customer_booking, migration 0009).
+ */
+export async function placeCustomerBooking(input: {
+  slug: string;
+  day: string;
+  items: { serviceId: string; specialistId: string; start: number }[];
+  userId: string;
+}): Promise<CustomerBookingResult> {
+  const plan = await checkedPlan(input);
+  if (!plan) return { ok: false, reason: "invalid" };
+  if (!plan.ok) return { ok: false, reason: plan.taken ? "taken" : "invalid" };
+  // create_customer_booking (migration 0011) is callable only by the server's service client.
+  const { data: code, error } = await supabaseAdmin.rpc("create_customer_booking", {
+    p_salon: plan.salonId,
+    p_day: input.day,
+    p_user: input.userId,
+    p_items: plan.items,
+  });
+  if (error || typeof code !== "string") {
+    if (error?.code === "23P01") return { ok: false, reason: "taken" };
+    if (error?.code === "22023") return { ok: false, reason: "profile" };
+    console.error(error);
+    return { ok: false, reason: "failed" };
+  }
+  return { ok: true, code };
+}
 
 export async function placeBooking(input: {
   slug: string;
