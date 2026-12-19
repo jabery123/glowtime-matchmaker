@@ -43,17 +43,7 @@ jobs:
         run: |
           git fetch origin hark/staging-migrations
           BASE="$(git merge-base HEAD FETCH_HEAD)"
-          mapfile -t FILES < <(git diff --name-only --diff-filter=ACMR "$BASE"...HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' | grep -Ev '^(routeTree\.gen\.ts|src/integrations/supabase/types\.ts)
-          if [ "${#FILES[@]}" -eq 0 ]; then
-            echo "No changed source files to lint."
-            exit 0
-          fi
-          printf 'Linting %s changed source files\n' "${#FILES[@]}"
-          bunx eslint "${FILES[@]}"
-
-      - name: Production build
-        run: bun run build
- || true)
+          mapfile -t FILES < <(git diff --name-only --diff-filter=ACMR "$BASE"...HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' | grep -Ev '^(routeTree\.gen\.ts|src/integrations/supabase/types\.ts)$' || true)
           if [ "${#FILES[@]}" -eq 0 ]; then
             echo "No changed source files to lint."
             exit 0
