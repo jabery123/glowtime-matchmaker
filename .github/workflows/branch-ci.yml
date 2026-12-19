@@ -1,0 +1,43 @@
+name: Branch CI
+
+on:
+  push:
+    branches:
+      - integration/feature-stack-staging-0017
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Typecheck, tests, lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript
+        run: bunx tsc --noEmit -p .
+
+      - name: Vitest
+        run: bunx vitest run
+
+      - name: ESLint
+        run: bun run lint
+
+      - name: Production build
+        run: bun run build
