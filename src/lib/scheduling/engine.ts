@@ -168,7 +168,10 @@ function dayContext(data: EngineData, day: string): DayContext {
   }
   for (const w of data.windows) {
     if (w.weekday !== weekday || dated.has(w.specialistId)) continue;
-    windowsBySpecialist.set(w.specialistId, [...(windowsBySpecialist.get(w.specialistId) ?? []), w]);
+    windowsBySpecialist.set(w.specialistId, [
+      ...(windowsBySpecialist.get(w.specialistId) ?? []),
+      w,
+    ]);
   }
   // Specialists only work while the salon is open.
   if (data.salonHours || data.closures?.some((c) => c.day === day)) {
@@ -268,7 +271,9 @@ export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOpt
   if (wanted.length === 0) return [];
   const offerSets = wanted.map((w) =>
     data.offers.filter(
-      (o) => o.serviceId === w.serviceId && (w.specialistId === null || o.specialistId === w.specialistId),
+      (o) =>
+        o.serviceId === w.serviceId &&
+        (w.specialistId === null || o.specialistId === w.specialistId),
     ),
   );
   if (offerSets.some((set) => set.length === 0)) return [];
@@ -373,10 +378,16 @@ export function validatePlan(
   const ctx = dayContext(data, day);
   const placed: PlanItem[] = [];
   for (const c of chosen) {
-    const offer = data.offers.find((o) => o.serviceId === c.serviceId && o.specialistId === c.specialistId);
+    const offer = data.offers.find(
+      (o) => o.serviceId === c.serviceId && o.specialistId === c.specialistId,
+    );
     if (!offer) return { ok: false, error: "unknown_service" };
-    if (!Number.isInteger(c.start) || c.start % data.step !== 0) return { ok: false, error: "grid" };
-    if (notBefore && (day < notBefore.day || (day === notBefore.day && c.start < notBefore.minute))) {
+    if (!Number.isInteger(c.start) || c.start % data.step !== 0)
+      return { ok: false, error: "grid" };
+    if (
+      notBefore &&
+      (day < notBefore.day || (day === notBefore.day && c.start < notBefore.minute))
+    ) {
       return { ok: false, error: "past" };
     }
     const problem = slotProblem(ctx, offer, c.start, placed);

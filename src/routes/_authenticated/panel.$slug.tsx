@@ -108,7 +108,12 @@ function SettingsPage() {
     mutationFn: (change: SettingsChange) => save({ data: { slug, change } }),
     onSuccess: (result) => {
       if (result.ok) toast.success("ذخیره شد");
-      else toast.error(result.reason === "forbidden" ? "اجازه این تغییر را ندارید" : "ذخیره نشد. دوباره تلاش کنید.");
+      else
+        toast.error(
+          result.reason === "forbidden"
+            ? "اجازه این تغییر را ندارید"
+            : "ذخیره نشد. دوباره تلاش کنید.",
+        );
     },
     onError: () => toast.error("ذخیره نشد. دوباره تلاش کنید."),
     onSettled: () =>
@@ -170,7 +175,9 @@ function SettingsPage() {
             hint="روشن: خدماتی که اجازه دارند می‌توانند هم‌زمان نزد دو متخصص انجام شوند. خاموش: همه خدمات هر مشتری پشت‌سرهم چیده می‌شود."
             checked={salon.parallelEnabled}
             disabled={saving}
-            onChange={(value) => mutation.mutate({ target: "salon", field: "parallelEnabled", value })}
+            onChange={(value) =>
+              mutation.mutate({ target: "salon", field: "parallelEnabled", value })
+            }
           />
           <ToggleRow
             id="salon-durations"
@@ -178,7 +185,9 @@ function SettingsPage() {
             hint="خاموش: مشتری فقط ساعت شروع و پایان تقریبی مراجعه را می‌بیند."
             checked={salon.showDurations}
             disabled={saving}
-            onChange={(value) => mutation.mutate({ target: "salon", field: "showDurations", value })}
+            onChange={(value) =>
+              mutation.mutate({ target: "salon", field: "showDurations", value })
+            }
           />
         </div>
       </section>
@@ -206,7 +215,9 @@ function SettingsPage() {
                     title={service.name}
                     checked={service.parallel}
                     disabled={detailDisabled}
-                    onChange={(value) => mutation.mutate({ target: "service", id: service.id, value })}
+                    onChange={(value) =>
+                      mutation.mutate({ target: "service", id: service.id, value })
+                    }
                   />
                 ))}
               </div>
@@ -231,7 +242,9 @@ function SettingsPage() {
               hint={specialist.title}
               checked={specialist.parallel}
               disabled={detailDisabled}
-              onChange={(value) => mutation.mutate({ target: "specialist", id: specialist.id, value })}
+              onChange={(value) =>
+                mutation.mutate({ target: "specialist", id: specialist.id, value })
+              }
             />
           ))}
         </div>

@@ -15,7 +15,9 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: {
       getSession: () => auth.getSession(),
-      onAuthStateChange: (callback: (event: string, session: null | { access_token: string }) => void) => {
+      onAuthStateChange: (
+        callback: (event: string, session: null | { access_token: string }) => void,
+      ) => {
         auth.authCallback = callback;
         return { data: { subscription: { unsubscribe: () => {} } } };
       },
