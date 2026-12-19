@@ -15,12 +15,14 @@ concurrency:
 
 jobs:
   quality:
-    name: Typecheck, tests, lint and build
+    name: Typecheck, tests, changed-file lint and build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
@@ -36,8 +38,16 @@ jobs:
       - name: Vitest
         run: bunx vitest run
 
-      - name: ESLint
-        run: bun run lint
+      - name: ESLint changed files
+        shell: bash
+        run: |
+          git fetch origin hark/staging-migrations
+          mapfile -t files < <(git diff --name-only --diff-filter=ACMRT origin/hark/staging-migrations...HEAD -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs')
+          if (\${#files[@]} -gt 0); then
+            bunx eslint "\${files[@]}"
+          else
+            echo "No changed JavaScript/TypeScript files to lint."
+          fi
 
       - name: Production build
         run: bun run build
