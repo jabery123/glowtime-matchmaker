@@ -16,6 +16,10 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
   -> row-level security. Limits live in a small tested rule file (like `offer-rules.ts`).
 - Things are switched off (`is_active = false`), never deleted, once a booking may refer to them.
 
+## Staging (2026-12-19)
+- Real Supabase staging project with production data restored; migrations 0009-0017 applied there and checked
+  with real Auth, PostgREST and Storage requests. Next: connect a staging build of the app, custom SMTP.
+
 ## Phase 0: Core booking (done)
 
 - [x] Smart booking engine with the simultaneous-services rule, tested

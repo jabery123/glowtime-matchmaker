@@ -64,6 +64,69 @@
       "when": 1797529623196,
       "tag": "0008_specialist_service_optional_arguments",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797696855989,
+      "tag": "0009_registration_and_salon_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797696856989,
+      "tag": "0010_registration_review_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797696857989,
+      "tag": "0011_customer_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797696858989,
+      "tag": "0012_salon_operating_schedule",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797696859989,
+      "tag": "0013_membership_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797696860989,
+      "tag": "0014_registration_field_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797697031609,
+      "tag": "0015_supabase_anon_function_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797697232760,
+      "tag": "0016_supabase_column_update_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797697317201,
+      "tag": "0017_salon_private_bucket_limits",
+      "breakpoints": true
     }
   ]
 }
