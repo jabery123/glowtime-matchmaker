@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { jalaliDateTime, jalaliLong } from "@/lib/format";
+import { STATUS_LABEL as MEMBER_STATUS_LABEL } from "@/lib/membership-rules";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -121,8 +123,8 @@ function AdminSalon() {
     ["ایمیل", s.email],
     ["توضیحات", s.description],
     ["نشانی صفحه", s.slug],
-    ["تاریخ ثبت", s.created_at.slice(0, 10)],
-    ["آخرین تغییر", s.updated_at.slice(0, 10)],
+    ["تاریخ ثبت", jalaliLong(s.created_at.slice(0, 10))],
+    ["آخرین تغییر", jalaliLong(s.updated_at.slice(0, 10))],
   ];
 
   return (
@@ -159,7 +161,8 @@ function AdminSalon() {
               <span className="font-bold">{ROLE_LABEL[m.role] ?? m.role}</span> ·{" "}
               {m.name || "بی‌نام"} · <span dir="ltr">{m.email ?? "—"}</span> ·{" "}
               <span dir="ltr">{m.phone ?? "بدون موبایل"}</span>
-              {m.phone && (m.phoneVerified ? " (تأییدشده)" : " (تأییدنشده)")} · {m.status}
+              {m.phone && (m.phoneVerified ? " (تأییدشده)" : " (تأییدنشده)")} ·{" "}
+              {MEMBER_STATUS_LABEL[m.status as keyof typeof MEMBER_STATUS_LABEL] ?? m.status}
             </li>
           ))}
         </ul>
@@ -315,7 +318,7 @@ function AdminSalon() {
               {STATUS_LABEL[h.to]} · {h.by === "admin" ? "مدیر مرکزی" : "مالک"}
               {h.note && <span className="text-muted-foreground"> · {h.note}</span>}
               <span dir="ltr" className="float-left text-xs text-muted-foreground">
-                {h.at.slice(0, 16).replace("T", " ")}
+                {jalaliDateTime(h.at)}
               </span>
             </li>
           ))}
@@ -327,7 +330,7 @@ function AdminSalon() {
         <ul className="mt-3 grid gap-2 text-xs">
           {data.audit.map((a, i) => (
             <li key={i} dir="ltr" className="break-all rounded-xl border p-3 text-left">
-              {a.at.slice(0, 16).replace("T", " ")} · {a.action} · {a.detail}
+              {jalaliDateTime(a.at)} · {a.action} · {a.detail}
             </li>
           ))}
         </ul>

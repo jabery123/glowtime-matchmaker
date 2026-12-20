@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { jalaliDateTime } from "@/lib/format";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -202,6 +203,13 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
         <ChevronRight className="size-4" />
         حساب من
       </Link>
+      <Link
+        to="/panel/$slug"
+        params={{ slug }}
+        className="mr-4 inline-flex text-sm font-bold text-primary"
+      >
+        تنظیمات و مدیریت سالن
+      </Link>
       <div className="mt-4 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold">{data.salon.name}</h1>
         <StatusBadge status={data.salon.status} />
@@ -244,6 +252,8 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
                   <>
                     <input
                       type="file"
+                      className="block w-full text-sm file:ml-3 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-bold file:text-primary-foreground"
+                      title="انتخاب فایل"
                       aria-label={field.label}
                       disabled={!editable || uploading !== null}
                       multiple={field.kind === "images"}
@@ -349,7 +359,7 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
                 {STATUS_LABEL[h.to]}
                 {h.note && <span className="text-muted-foreground"> · {h.note}</span>}
                 <span dir="ltr" className="float-left text-xs text-muted-foreground">
-                  {h.at.slice(0, 16).replace("T", " ")}
+                  {jalaliDateTime(h.at)}
                 </span>
               </li>
             ))}

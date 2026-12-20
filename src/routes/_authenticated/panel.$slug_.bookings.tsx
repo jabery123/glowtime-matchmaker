@@ -69,7 +69,9 @@ function NoAccess() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
       <h1 className="text-xl font-bold">به این سالن دسترسی ندارید</h1>
-      <p className="text-sm leading-7 text-muted-foreground">این سالن وجود ندارد یا ایمیل شما مدیر آن نیست.</p>
+      <p className="text-sm leading-7 text-muted-foreground">
+        این سالن وجود ندارد یا ایمیل شما مدیر آن نیست.
+      </p>
       <BackLink />
     </main>
   );
@@ -102,10 +104,14 @@ function BookingsPage() {
   const queryClient = useQueryClient();
   const change = useServerFn(setBookingStatus);
   const mutation = useMutation({
-    mutationFn: (input: { bookingId: string; status: BookingStatus }) => change({ data: { slug, ...input } }),
+    mutationFn: (input: { bookingId: string; status: BookingStatus }) =>
+      change({ data: { slug, ...input } }),
     onSuccess: (result) => {
       if (result.ok) toast.success("ذخیره شد");
-      else toast.error(result.reason === "forbidden" ? "این تغییر مجاز نیست" : "ذخیره نشد. دوباره تلاش کنید.");
+      else
+        toast.error(
+          result.reason === "forbidden" ? "این تغییر مجاز نیست" : "ذخیره نشد. دوباره تلاش کنید.",
+        );
     },
     onError: () => toast.error("ذخیره نشد. دوباره تلاش کنید."),
     onSettled: () =>
@@ -125,7 +131,10 @@ function BookingsPage() {
       <h1 className="mt-4 text-2xl font-extrabold">نوبت‌های سالن</h1>
       <p className="mt-1 truncate text-muted-foreground">{data.salon.name}</p>
 
-      <nav className="mt-6 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2" aria-label="انتخاب روز">
+      <nav
+        className="mt-6 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"
+        aria-label="انتخاب روز"
+      >
         <Link to="." from={Route.fullPath} search={{ day: shiftDay(day, -1) }} className={dayLink}>
           روز قبل
         </Link>
@@ -138,23 +147,35 @@ function BookingsPage() {
         </Link>
       </nav>
       {day !== today && (
-        <Link to="." from={Route.fullPath} search={{}} className="mt-3 inline-block text-sm font-bold text-primary">
+        <Link
+          to="."
+          from={Route.fullPath}
+          search={{}}
+          className="mt-3 inline-block text-sm font-bold text-primary"
+        >
           برو به امروز
         </Link>
       )}
 
       {data.bookings.length === 0 ? (
-        <p className="mt-6 rounded-2xl bg-secondary p-6 text-sm text-muted-foreground">برای این روز نوبتی ثبت نشده است.</p>
+        <p className="mt-6 rounded-2xl bg-secondary p-6 text-sm text-muted-foreground">
+          برای این روز نوبتی ثبت نشده است.
+        </p>
       ) : (
         <>
           <p className="mt-6 text-sm text-muted-foreground">
-            {faNumber(active.length)} نوبت فعال، جمع {toman(active.reduce((sum, b) => sum + b.total, 0))}
+            {faNumber(active.length)} نوبت فعال، جمع{" "}
+            {toman(active.reduce((sum, b) => sum + b.total, 0))}
           </p>
           <ul className="mt-3 grid gap-3">
             {data.bookings.map((b) => {
               const closed = b.status === "cancelled" || b.status === "no_show";
               return (
-                <li key={b.id} data-testid="booking" className={cn("rounded-2xl border bg-card p-5", closed && "opacity-60")}>
+                <li
+                  key={b.id}
+                  data-testid="booking"
+                  className={cn("rounded-2xl border bg-card p-5", closed && "opacity-60")}
+                >
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                     <div className="min-w-0">
                       <p className="text-xl font-extrabold">
@@ -167,7 +188,11 @@ function BookingsPage() {
                     </span>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                    <a href={`tel:${b.phone}`} dir="ltr" className="inline-flex items-center gap-1 font-bold text-primary">
+                    <a
+                      href={`tel:${b.phone}`}
+                      dir="ltr"
+                      className="inline-flex items-center gap-1 font-bold text-primary"
+                    >
                       <Phone className="size-4" />
                       {b.phone}
                     </a>
@@ -178,7 +203,10 @@ function BookingsPage() {
                   </div>
                   <ul className="mt-3 space-y-1.5 rounded-xl bg-muted p-3 text-sm">
                     {b.items.map((item) => (
-                      <li key={`${item.service}-${item.start}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+                      <li
+                        key={`${item.service}-${item.start}`}
+                        className="grid grid-cols-[auto_minmax(0,1fr)] gap-3"
+                      >
                         <span className="font-bold tabular-nums">
                           {clock(item.start)} تا {clock(item.end)}
                         </span>
@@ -199,12 +227,20 @@ function BookingsPage() {
                             type="button"
                             disabled={mutation.isPending}
                             onClick={() => {
-                              if (negative && !window.confirm(`«${ACTION_LABEL[status]}» برای ${b.name}؟ این کار برگشت ندارد.`)) return;
+                              if (
+                                negative &&
+                                !window.confirm(
+                                  `«${ACTION_LABEL[status]}» برای ${b.name}؟ این کار برگشت ندارد.`,
+                                )
+                              )
+                                return;
                               mutation.mutate({ bookingId: b.id, status });
                             }}
                             className={cn(
                               "rounded-full px-4 py-2 text-sm font-bold disabled:opacity-50",
-                              negative ? "border text-destructive hover:border-destructive" : "bg-primary text-primary-foreground",
+                              negative
+                                ? "border text-destructive hover:border-destructive"
+                                : "bg-primary text-primary-foreground",
                             )}
                           >
                             {ACTION_LABEL[status]}

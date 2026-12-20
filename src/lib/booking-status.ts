@@ -1,5 +1,12 @@
 /** Life cycle of a visit. Shared by the panel UI and the server; the database repeats the final-state rule. */
-export const BOOKING_STATUSES = ["confirmed", "checked_in", "in_progress", "completed", "cancelled", "no_show"] as const;
+export const BOOKING_STATUSES = [
+  "confirmed",
+  "checked_in",
+  "in_progress",
+  "completed",
+  "cancelled",
+  "no_show",
+] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 const NEXT: Record<BookingStatus, readonly BookingStatus[]> = {

@@ -64,7 +64,8 @@ describe("smart booking", () => {
     for (const plan of plans) {
       const cut = plan.items.find((i) => i.serviceId === "cut");
       const color = plan.items.find((i) => i.serviceId === "color");
-      if (cut && color && cut.start < color.start) expect(color.start).toBeGreaterThanOrEqual(cut.end + 15);
+      if (cut && color && cut.start < color.start)
+        expect(color.start).toBeGreaterThanOrEqual(cut.end + 15);
     }
     expect(plans.length).toBeGreaterThan(0);
   });
@@ -90,7 +91,10 @@ describe("smart booking", () => {
 
   it("offers nothing on a closed day or before the allowed moment", () => {
     expect(findPlans(base, [any("cut")], { days: ["2026-12-11"] })).toEqual([]);
-    const plans = findPlans(base, [any("cut")], { days: [DAY], notBefore: { day: DAY, minute: 700 } });
+    const plans = findPlans(base, [any("cut")], {
+      days: [DAY],
+      notBefore: { day: DAY, minute: 700 },
+    });
     expect(Math.min(...plans.map((p) => p.start))).toBe(705);
   });
 });
@@ -134,13 +138,17 @@ describe("salon choices for simultaneous services", () => {
 
 describe("booking re-check", () => {
   it("accepts a free visit and returns the specialist's own price", () => {
-    const result = validatePlan(base, DAY, [{ serviceId: "cut", specialistId: "hairB", start: 600 }]);
+    const result = validatePlan(base, DAY, [
+      { serviceId: "cut", specialistId: "hairB", start: 600 },
+    ]);
     expect(result.ok && result.plan.total).toBe(200);
   });
 
   it("rejects a taken slot, an overlap on the customer and a time outside working hours", () => {
     const taken = { ...base, busy: [{ specialistId: "hairB", day: DAY, start: 600, end: 660 }] };
-    expect(validatePlan(taken, DAY, [{ serviceId: "cut", specialistId: "hairB", start: 630 }])).toEqual({
+    expect(
+      validatePlan(taken, DAY, [{ serviceId: "cut", specialistId: "hairB", start: 630 }]),
+    ).toEqual({
       ok: false,
       error: "specialist",
     });
@@ -150,7 +158,9 @@ describe("booking re-check", () => {
         { serviceId: "color", specialistId: "hairA", start: 615 },
       ]),
     ).toEqual({ ok: false, error: "customer" });
-    expect(validatePlan(base, DAY, [{ serviceId: "cut", specialistId: "hairB", start: 1050 }])).toEqual({
+    expect(
+      validatePlan(base, DAY, [{ serviceId: "cut", specialistId: "hairB", start: 1050 }]),
+    ).toEqual({
       ok: false,
       error: "hours",
     });

@@ -47,9 +47,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          این صفحه باز نشد
-        </h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">این صفحه باز نشد</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           مشکلی پیش آمد. دوباره تلاش کنید یا به صفحه اصلی برگردید.
         </p>
@@ -84,10 +82,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "SalonOS | نوبت‌دهی هوشمند سالن زیبایی" },
-      { name: "description", content: "رزرو هوشمند نوبت سالن زیبایی: بهترین زمان برای چند خدمت و چند متخصص در یک مراجعه." },
+      {
+        name: "description",
+        content:
+          "رزرو هوشمند نوبت سالن زیبایی: بهترین زمان برای چند خدمت و چند متخصص در یک مراجعه.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "SalonOS | نوبت‌دهی هوشمند سالن زیبایی" },
-      { property: "og:description", content: "رزرو هوشمند نوبت سالن زیبایی: بهترین زمان برای چند خدمت و چند متخصص در یک مراجعه." },
+      {
+        property: "og:description",
+        content:
+          "رزرو هوشمند نوبت سالن زیبایی: بهترین زمان برای چند خدمت و چند متخصص در یک مراجعه.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },

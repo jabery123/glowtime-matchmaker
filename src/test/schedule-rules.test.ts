@@ -126,20 +126,23 @@ describe("Jalali month", () => {
   });
 });
 
-
 describe("integration edge cases", () => {
   it("counts overlapping absences only once", () => {
     const off = [
       { id: "a", day: "2026-12-12", start: 600, end: 720, reason: "" },
       { id: "b", day: "2026-12-12", start: 660, end: 780, reason: "" },
     ];
-    expect(workMinutes(dayPlan("2026-12-12", [{ weekday: 6, start: 540, end: 1080 }], [], off))).toBe(360);
+    expect(
+      workMinutes(dayPlan("2026-12-12", [{ weekday: 6, start: 540, end: 1080 }], [], off)),
+    ).toBe(360);
   });
   it("rejects impossible dates instead of normalising or crashing", () => {
     expect(isValidDay("2026-02-30")).toBe(false);
     expect(isValidDay("2026-13-01")).toBe(false);
     expect(isValidDay("2028-02-29")).toBe(true);
     expect(daysBetween("2026-13-01", "2027-01-01")).toEqual([]);
-    expect(timeOffProblem({ from: "2026-02-30", to: "2026-03-01", start: 0, end: 1440, reason: "" })).toBe("dates");
+    expect(
+      timeOffProblem({ from: "2026-02-30", to: "2026-03-01", start: 0, end: 1440, reason: "" }),
+    ).toBe("dates");
   });
 });

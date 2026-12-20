@@ -158,6 +158,27 @@ function SettingsPage() {
           اعضای سالن و دعوت‌ها
         </Link>
         <Link
+          to="/panel/$slug/catalog"
+          params={{ slug: salon.slug }}
+          className="col-span-2 inline-flex w-fit items-center rounded-full border px-4 py-2 text-sm font-bold"
+        >
+          خدمات سالن
+        </Link>
+        <Link
+          to="/panel/$slug/prices"
+          params={{ slug: salon.slug }}
+          className="col-span-2 inline-flex w-fit items-center rounded-full border px-4 py-2 text-sm font-bold"
+        >
+          قیمت‌ها و مدت خدمات
+        </Link>
+        <Link
+          to="/panel/$slug/staff"
+          params={{ slug: salon.slug }}
+          className="col-span-2 inline-flex w-fit items-center rounded-full border px-4 py-2 text-sm font-bold"
+        >
+          متخصص‌ها
+        </Link>
+        <Link
           to="/salon/$slug"
           params={{ slug: salon.slug }}
           className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary"

@@ -1,4 +1,10 @@
-import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  useRouter,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, MapPin } from "lucide-react";
 import { BookingFlow } from "@/components/booking/BookingFlow";
@@ -17,7 +23,9 @@ const catalogQuery = (slug: string) =>
 export const Route = createFileRoute("/salon/$slug")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(catalogQuery(params.slug)),
   head: ({ loaderData }) => {
-    const title = loaderData ? `رزرو نوبت ${loaderData.salon.name} | SalonOS` : "رزرو نوبت | SalonOS";
+    const title = loaderData
+      ? `رزرو نوبت ${loaderData.salon.name} | SalonOS`
+      : "رزرو نوبت | SalonOS";
     const description = loaderData
       ? `رزرو آنلاین و هوشمند نوبت در ${loaderData.salon.name}، ${loaderData.salon.city}.`
       : "رزرو آنلاین نوبت سالن زیبایی.";
@@ -35,7 +43,10 @@ export const Route = createFileRoute("/salon/$slug")({
   },
   component: SalonPage,
   notFoundComponent: () => (
-    <Message title="این سالن پیدا نشد" text="نشانی را بررسی کنید یا از فهرست سالن‌ها انتخاب کنید." />
+    <Message
+      title="این سالن پیدا نشد"
+      text="نشانی را بررسی کنید یا از فهرست سالن‌ها انتخاب کنید."
+    />
   ),
   errorComponent: SalonError,
 });
@@ -47,7 +58,10 @@ function Message({ title, text, onRetry }: { title: string; text: string; onRetr
       <p className="mt-2 text-sm text-muted-foreground">{text}</p>
       <div className="mt-6 flex gap-2">
         {onRetry && (
-          <button onClick={onRetry} className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground">
+          <button
+            onClick={onRetry}
+            className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground"
+          >
             تلاش دوباره
           </button>
         )}

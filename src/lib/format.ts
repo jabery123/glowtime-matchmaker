@@ -6,9 +6,18 @@ const longDay = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
   month: "long",
   timeZone: "UTC",
 });
-const weekdayName = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { weekday: "short", timeZone: "UTC" });
-const dayOfMonth = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric", timeZone: "UTC" });
-const monthName = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { month: "short", timeZone: "UTC" });
+const weekdayName = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  weekday: "short",
+  timeZone: "UTC",
+});
+const dayOfMonth = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  day: "numeric",
+  timeZone: "UTC",
+});
+const monthName = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  month: "short",
+  timeZone: "UTC",
+});
 
 const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
@@ -42,3 +51,13 @@ export const tehranToday = () => new Date(Date.now() + 210 * 60_000).toISOString
 /** The date `days` after (or before) a YYYY-MM-DD day. */
 export const shiftDay = (day: string, days: number) =>
   new Date(asDate(day).getTime() + days * 86_400_000).toISOString().slice(0, 10);
+
+const dateTime = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  timeZone: "Asia/Tehran",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+export const jalaliDateTime = (iso: string) => dateTime.format(new Date(iso));

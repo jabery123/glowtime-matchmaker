@@ -50,7 +50,13 @@ export const createBooking = createServerFn({ method: "POST" })
         slug,
         day,
         items: z
-          .array(z.object({ serviceId: z.guid(), specialistId: z.guid(), start: z.number().int().min(0).max(1440) }))
+          .array(
+            z.object({
+              serviceId: z.guid(),
+              specialistId: z.guid(),
+              start: z.number().int().min(0).max(1440),
+            }),
+          )
           .min(1)
           .max(5),
         name: z.string().trim().min(2).max(60),
