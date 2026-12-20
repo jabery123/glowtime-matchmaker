@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/feature-stack-staging-0017
+      - qa/staging-contract-ci-2026-12-20
   workflow_dispatch:
 
 permissions:
@@ -53,3 +54,24 @@ jobs:
 
       - name: Production build
         run: bun run build
+
+      - name: Install isolated PGlite test dependency
+        run: npm install --no-save --package-lock=false @electric-sql/pglite@0.6.3
+
+      - name: PostgreSQL migration and RLS contract tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for script in \
+            docs/schema-proposals/check-0006.mjs \
+            docs/schema-proposals/check-0007.mjs \
+            docs/schema-proposals/check-0008.mjs \
+            docs/schema-proposals/check-0009.mjs \
+            docs/schema-proposals/check-0010.mjs \
+            docs/schema-proposals/check-0011.mjs \
+            docs/schema-proposals/check-0012.mjs
+          do
+            echo "::group::${script}"
+            node "${script}" "$GITHUB_WORKSPACE"
+            echo "::endgroup::"
+          done
