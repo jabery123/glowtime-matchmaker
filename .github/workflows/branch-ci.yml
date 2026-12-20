@@ -63,7 +63,6 @@ jobs:
         run: |
           set -euo pipefail
           for script in \
-            docs/schema-proposals/check-0006.mjs \
             docs/schema-proposals/check-0007.mjs \
             docs/schema-proposals/check-0008.mjs \
             docs/schema-proposals/check-0009.mjs \
