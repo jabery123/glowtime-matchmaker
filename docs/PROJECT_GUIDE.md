@@ -349,3 +349,9 @@ Before implementing registration: choose stable user-ID binding and verified-ema
 Branch `integration/feature-stack-staging-0017` = PR #9 migration path (0000-0017) + all app features of
 PRs #1-#8. `types.ts` there matches schema 0017. Server code uses the typed client only; any new
 `as unknown as SupabaseClient` is a regression.
+
+## 11. Staging browser checks (Hark, 2026-12-20)
+
+`scripts/staging/e2e/` (see its README): Playwright drives the app (vite dev with staging env) against
+staging only. `booking.e2e.mjs` covers the guest booking path and its guards; `password-reset.e2e.mjs`
+covers recovery link → new password → sign-in. Email delivery needs custom SMTP on Supabase Auth.

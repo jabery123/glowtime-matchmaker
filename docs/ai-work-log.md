@@ -300,3 +300,15 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
   registration-fields, salon-schedule and booking servers and their screens; database errors now surface.
 - check-0007…0012: filename cut-offs moved to the main numbering (0009…0014), stand-in storage.buckets got
   Supabase's file_size_limit / allowed_mime_types columns. All six pass on PGlite.
+
+## 2026-12-20 Hark: MVP launch readiness (branch mvp/launch-readiness, from Lovable 4c0a362)
+- Reviewed 4c0a362 against 19e14eb: 16 of 22 files are formatting only (checked by formatting both
+  versions with prettier); real changes are Jalali dates, settings links, upload button, member status
+  labels. No migration, policy, permission or types change.
+- Fix: registration dates used the UTC day (`created_at.slice(0, 10)`); now `tehranDayOf()` (format.ts,
+  tested). Persian timestamps no longer sit inside `dir="ltr"`.
+- New `scripts/staging/e2e/`: real Chromium checks against staging only. Booking 16/16 passed;
+  password reset: link, reset page, new password, sign-in, used-link and no-link refusals passed; email
+  delivery BLOCKED (no custom SMTP; built-in mailer refuses non-team addresses, 2 mails/hour).
+- Staging Auth: redirect allow list set to `http://127.0.0.1:8080/**` (staging only).
+- CI: branch-ci also runs on mvp/launch-readiness; generated-file exclusion fixed to `src/routeTree.gen.ts`.

@@ -18,7 +18,7 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 
 ## Staging (2026-12-19)
 - Real Supabase staging project with production data restored; migrations 0009-0017 applied there and checked
-  with real Auth, PostgREST and Storage requests. Next: connect a staging build of the app, custom SMTP.
+  with real Auth, PostgREST and Storage requests. Next: custom SMTP (password email), preview build on staging. Browser checks for booking and password reset exist (scripts/staging/e2e, 2026-12-20).
 
 ## Phase 0: Core booking (done)
 
