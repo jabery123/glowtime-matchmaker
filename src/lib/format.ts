@@ -46,6 +46,10 @@ export const normalizePhone = (raw: string) =>
     .replace(/[\s-]/g, "")
     .replace(/^\+98/, "0");
 
+/** The Tehran calendar day (UTC+3:30, no daylight saving) of a timestamp, as YYYY-MM-DD. */
+export const tehranDayOf = (iso: string) =>
+  new Date(Date.parse(iso) + 210 * 60_000).toISOString().slice(0, 10);
+
 /** Today's date in Tehran (UTC+3:30, no daylight saving), as YYYY-MM-DD. */
 export const tehranToday = () => new Date(Date.now() + 210 * 60_000).toISOString().slice(0, 10);
 /** The date `days` after (or before) a YYYY-MM-DD day. */

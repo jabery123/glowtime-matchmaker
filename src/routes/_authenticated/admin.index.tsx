@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { StatusBadge, inputClass } from "@/components/account/AccountParts";
-import { faNumber, jalaliLong } from "@/lib/format";
+import { faNumber, jalaliLong, tehranDayOf } from "@/lib/format";
 import { SALON_STATUSES, STATUS_LABEL, type SalonStatus } from "@/lib/registration-rules";
 import { getAdminOverview } from "@/lib/registration.functions";
 import { cn } from "@/lib/utils";
@@ -96,8 +96,8 @@ function AdminHome() {
                   <span className="block truncate font-bold">{s.name}</span>
                   <span className="text-xs text-muted-foreground">
                     {s.city || "شهر نامشخص"} · ثبت{" "}
-                    <span>{jalaliLong(s.created_at.slice(0, 10))}</span> · آخرین تغییر{" "}
-                    <span>{jalaliLong(s.updated_at.slice(0, 10))}</span>
+                    <span>{jalaliLong(tehranDayOf(s.created_at))}</span> · آخرین تغییر{" "}
+                    <span>{jalaliLong(tehranDayOf(s.updated_at))}</span>
                   </span>
                 </span>
                 <StatusBadge status={s.status} />

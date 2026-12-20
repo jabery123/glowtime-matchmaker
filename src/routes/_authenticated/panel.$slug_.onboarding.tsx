@@ -358,7 +358,7 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
               <li key={i} className="rounded-xl border p-3">
                 {STATUS_LABEL[h.to]}
                 {h.note && <span className="text-muted-foreground"> · {h.note}</span>}
-                <span dir="ltr" className="float-left text-xs text-muted-foreground">
+                <span className="float-left text-xs text-muted-foreground">
                   {jalaliDateTime(h.at)}
                 </span>
               </li>

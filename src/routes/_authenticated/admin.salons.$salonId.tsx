@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { jalaliDateTime, jalaliLong } from "@/lib/format";
+import { jalaliDateTime, jalaliLong, tehranDayOf } from "@/lib/format";
 import { STATUS_LABEL as MEMBER_STATUS_LABEL } from "@/lib/membership-rules";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -123,8 +123,8 @@ function AdminSalon() {
     ["ایمیل", s.email],
     ["توضیحات", s.description],
     ["نشانی صفحه", s.slug],
-    ["تاریخ ثبت", jalaliLong(s.created_at.slice(0, 10))],
-    ["آخرین تغییر", jalaliLong(s.updated_at.slice(0, 10))],
+    ["تاریخ ثبت", jalaliLong(tehranDayOf(s.created_at))],
+    ["آخرین تغییر", jalaliLong(tehranDayOf(s.updated_at))],
   ];
 
   return (
@@ -317,7 +317,7 @@ function AdminSalon() {
               {h.from ? `${STATUS_LABEL[h.from]} ← ` : ""}
               {STATUS_LABEL[h.to]} · {h.by === "admin" ? "مدیر مرکزی" : "مالک"}
               {h.note && <span className="text-muted-foreground"> · {h.note}</span>}
-              <span dir="ltr" className="float-left text-xs text-muted-foreground">
+              <span className="float-left text-xs text-muted-foreground">
                 {jalaliDateTime(h.at)}
               </span>
             </li>
