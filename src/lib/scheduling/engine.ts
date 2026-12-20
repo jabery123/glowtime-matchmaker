@@ -1,4 +1,5 @@
 // Pure scheduling engine: no I/O, minutes-from-midnight on a single salon-local day.
+import { clipToOpen, openIntervals, type ClosedInterval, type SalonWindow } from "./open-hours";
 
 export interface ServiceInfo {
   id: string;
@@ -67,6 +68,13 @@ export interface EngineData {
   parallelEnabled: boolean;
   /** Specialists who never work on a customer at the same time as a colleague. */
   soloSpecialists: string[];
+  /**
+   * The salon's own weekly opening windows (optional). Absent or null: the salon has not turned its hours
+   * on and every specialist works their own hours. A weekday without windows is closed.
+   */
+  salonHours?: SalonWindow[] | null;
+  /** Salon-wide closures (holidays) per date (optional). Nothing can be booked in them. */
+  closures?: ClosedInterval[];
 }
 export interface SearchOptions {
   days: string[];
@@ -160,7 +168,17 @@ function dayContext(data: EngineData, day: string): DayContext {
   }
   for (const w of data.windows) {
     if (w.weekday !== weekday || dated.has(w.specialistId)) continue;
-    windowsBySpecialist.set(w.specialistId, [...(windowsBySpecialist.get(w.specialistId) ?? []), w]);
+    windowsBySpecialist.set(w.specialistId, [
+      ...(windowsBySpecialist.get(w.specialistId) ?? []),
+      w,
+    ]);
+  }
+  // Specialists only work while the salon is open.
+  if (data.salonHours || data.closures?.some((c) => c.day === day)) {
+    const open = openIntervals(day, weekday, data.salonHours ?? null, data.closures ?? []);
+    for (const [id, list] of windowsBySpecialist) {
+      windowsBySpecialist.set(id, clipToOpen(list, open));
+    }
   }
   const busyBySpecialist = new Map<string, Busy[]>();
   for (const b of data.busy) {
@@ -253,7 +271,9 @@ export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOpt
   if (wanted.length === 0) return [];
   const offerSets = wanted.map((w) =>
     data.offers.filter(
-      (o) => o.serviceId === w.serviceId && (w.specialistId === null || o.specialistId === w.specialistId),
+      (o) =>
+        o.serviceId === w.serviceId &&
+        (w.specialistId === null || o.specialistId === w.specialistId),
     ),
   );
   if (offerSets.some((set) => set.length === 0)) return [];
@@ -358,10 +378,16 @@ export function validatePlan(
   const ctx = dayContext(data, day);
   const placed: PlanItem[] = [];
   for (const c of chosen) {
-    const offer = data.offers.find((o) => o.serviceId === c.serviceId && o.specialistId === c.specialistId);
+    const offer = data.offers.find(
+      (o) => o.serviceId === c.serviceId && o.specialistId === c.specialistId,
+    );
     if (!offer) return { ok: false, error: "unknown_service" };
-    if (!Number.isInteger(c.start) || c.start % data.step !== 0) return { ok: false, error: "grid" };
-    if (notBefore && (day < notBefore.day || (day === notBefore.day && c.start < notBefore.minute))) {
+    if (!Number.isInteger(c.start) || c.start % data.step !== 0)
+      return { ok: false, error: "grid" };
+    if (
+      notBefore &&
+      (day < notBefore.day || (day === notBefore.day && c.start < notBefore.minute))
+    ) {
       return { ok: false, error: "past" };
     }
     const problem = slotProblem(ctx, offer, c.start, placed);

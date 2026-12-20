@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, CheckCircle2, Clock, Loader2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createBooking, findSuggestions, type getCatalog } from "@/lib/booking.functions";
+import { createMyBooking } from "@/lib/registration.functions";
+import { useBookingAccount } from "./useBookingAccount";
 import { clock, jalaliLong, jalaliParts, minutesText, normalizePhone, toman } from "@/lib/format";
 import type { PublicSuggestion } from "@/lib/public-plan";
 import { cn } from "@/lib/utils";
@@ -24,6 +27,8 @@ const FAILURES = {
   taken: "این زمان همین حالا گرفته شد. پیشنهادها به‌روز شد؛ زمان دیگری انتخاب کنید.",
   invalid: "این زمان دیگر قابل رزرو نیست. زمان دیگری انتخاب کنید.",
   failed: "ثبت نوبت انجام نشد. دوباره تلاش کنید.",
+  profile: "برای رزرو با حساب، نام و شماره موبایل خود را در حساب کامل کنید.",
+  account: "اطلاعات حساب شما بارگذاری نشد. «تلاش دوباره» را بزنید؛ تا آن زمان نوبت ثبت نمی‌شود.",
 } as const;
 
 const chip = (active: boolean) =>
@@ -32,7 +37,8 @@ const chip = (active: boolean) =>
     active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary",
   );
 
-const planKey = (p: PublicSuggestion) => `${p.day}|${p.items.map((i) => `${i.serviceId}:${i.specialistId}:${i.start}`).join(",")}`;
+const planKey = (p: PublicSuggestion) =>
+  `${p.day}|${p.items.map((i) => `${i.serviceId}:${i.specialistId}:${i.start}`).join(",")}`;
 
 export function BookingFlow({ catalog }: { catalog: Catalog }) {
   const slug = catalog.salon.slug;
@@ -53,9 +59,18 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
   const queryClient = useQueryClient();
   const search = useServerFn(findSuggestions);
   const book = useServerFn(createBooking);
+  const bookMine = useServerFn(createMyBooking);
+  // Signed-in customers book from their account (name and mobile from their profile); others as guests.
+  const account = useBookingAccount(ready);
 
-  const serviceName = useMemo(() => new Map(catalog.services.map((s) => [s.id, s.name])), [catalog]);
-  const specialistName = useMemo(() => new Map(catalog.specialists.map((s) => [s.id, s.name])), [catalog]);
+  const serviceName = useMemo(
+    () => new Map(catalog.services.map((s) => [s.id, s.name])),
+    [catalog],
+  );
+  const specialistName = useMemo(
+    () => new Map(catalog.specialists.map((s) => [s.id, s.name])),
+    [catalog],
+  );
   const wanted = useMemo(
     () => Object.entries(chosen).map(([serviceId, specialistId]) => ({ serviceId, specialistId })),
     [chosen],
@@ -69,16 +84,17 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
   });
 
   const booking = useMutation({
-    mutationFn: (plan: PublicSuggestion) =>
-      book({
-        data: {
-          slug,
-          day: plan.day,
-          items: plan.items.map((i) => ({ serviceId: i.serviceId, specialistId: i.specialistId, start: i.start })),
-          name,
-          phone,
-        },
-      }),
+    mutationFn: (plan: PublicSuggestion) => {
+      const items = plan.items.map((i) => ({
+        serviceId: i.serviceId,
+        specialistId: i.specialistId,
+        start: i.start,
+      }));
+      if (account.mode === "account") return bookMine({ data: { slug, day: plan.day, items } });
+      // Only a visitor known to be signed out books as a guest.
+      if (account.mode !== "guest") throw new Error("account not loaded");
+      return book({ data: { slug, day: plan.day, items, name, phone } });
+    },
     onSuccess: async (result, plan) => {
       await queryClient.invalidateQueries({ queryKey: ["suggestions", slug] });
       if (result.ok) {
@@ -86,7 +102,7 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
         setSelected(null);
       } else {
         setFormError(FAILURES[result.reason]);
-        if (result.reason !== "failed") setSelected(null);
+        if (result.reason === "taken" || result.reason === "invalid") setSelected(null);
       }
     },
     onError: () => setFormError(FAILURES.failed),
@@ -106,9 +122,17 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!selected) return;
+    if (!selected || account.mode === "loading") return;
+    if (account.mode === "error") return setFormError(FAILURES.account);
+    if (account.mode === "account") {
+      if (account.gaps.length > 0) return setFormError(FAILURES.profile);
+      setFormError(null);
+      booking.mutate(selected);
+      return;
+    }
     if (name.trim().length < 2) return setFormError("نام خود را وارد کنید.");
-    if (!/^09\d{9}$/.test(normalizePhone(phone))) return setFormError("شماره موبایل را درست وارد کنید، مثل ۰۹۱۲۳۴۵۶۷۸۹.");
+    if (!/^09\d{9}$/.test(normalizePhone(phone)))
+      return setFormError("شماره موبایل را درست وارد کنید، مثل ۰۹۱۲۳۴۵۶۷۸۹.");
     setFormError(null);
     booking.mutate(selected);
   };
@@ -132,6 +156,11 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
           showTimes={showDurations}
         />
         <p className="mt-4 font-bold">جمع: {toman(done.plan.total)}</p>
+        {account.mode === "account" && (
+          <Link to="/bookings" className="mt-4 block text-sm font-bold text-primary">
+            نوبت‌های من
+          </Link>
+        )}
         <Button
           className="mt-6 rounded-full"
           variant="outline"
@@ -166,7 +195,10 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                     return (
                       <li
                         key={service.id}
-                        className={cn("rounded-2xl border bg-card transition-colors", active && "border-primary")}
+                        className={cn(
+                          "rounded-2xl border bg-card transition-colors",
+                          active && "border-primary",
+                        )}
                       >
                         <button
                           type="button"
@@ -211,7 +243,10 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                                   className={cn(chip(picked === offer.specialistId), "text-start")}
                                   onClick={() => {
                                     setSelected(null);
-                                    setChosen((prev) => ({ ...prev, [service.id]: offer.specialistId }));
+                                    setChosen((prev) => ({
+                                      ...prev,
+                                      [service.id]: offer.specialistId,
+                                    }));
                                   }}
                                 >
                                   {specialistName.get(offer.specialistId)}
@@ -236,13 +271,24 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
       <section>
         <StepTitle number="۲" title="چه زمانی؟" />
         <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2">
-          <button type="button" aria-pressed={day === null} className={chip(day === null)} onClick={() => setDay(null)}>
+          <button
+            type="button"
+            aria-pressed={day === null}
+            className={chip(day === null)}
+            onClick={() => setDay(null)}
+          >
             زودترین زمان
           </button>
           {catalog.days.map((d) => {
             const parts = jalaliParts(d);
             return (
-              <button key={d} type="button" aria-pressed={day === d} className={chip(day === d)} onClick={() => setDay(d)}>
+              <button
+                key={d}
+                type="button"
+                aria-pressed={day === d}
+                className={chip(day === d)}
+                onClick={() => setDay(d)}
+              >
                 {parts.weekday} {parts.day} {parts.month}
               </button>
             );
@@ -266,7 +312,10 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
       <section aria-live="polite">
         <StepTitle number="۳" title="پیشنهادهای ما" />
         {formError && !selected && (
-          <p role="alert" className="mt-3 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+          <p
+            role="alert"
+            className="mt-3 rounded-xl bg-destructive/10 p-3 text-sm text-destructive"
+          >
             {formError}
           </p>
         )}
@@ -279,12 +328,16 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
             <Loader2 className="size-4 animate-spin" /> در حال یافتن بهترین زمان‌ها
           </p>
         ) : suggestions.isError ? (
-          <p role="alert" className="mt-4 rounded-2xl bg-destructive/10 p-5 text-sm text-destructive">
+          <p
+            role="alert"
+            className="mt-4 rounded-2xl bg-destructive/10 p-5 text-sm text-destructive"
+          >
             پیشنهادها دریافت نشد. دوباره تلاش کنید.
           </p>
         ) : suggestions.data.length === 0 ? (
           <p className="mt-4 rounded-2xl bg-secondary p-5 text-sm text-muted-foreground">
-            برای این انتخاب زمان خالی پیدا نشد. روز یا بازه دیگری را امتحان کنید، یا متخصص را روی «فرقی ندارد» بگذارید.
+            برای این انتخاب زمان خالی پیدا نشد. روز یا بازه دیگری را امتحان کنید، یا متخصص را روی
+            «فرقی ندارد» بگذارید.
           </p>
         ) : (
           <ul className={cn("mt-4 space-y-3", suggestions.isFetching && "opacity-60")}>
@@ -294,11 +347,17 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                 <li
                   key={planKey(plan)}
                   data-testid="suggestion"
-                  className={cn("rounded-2xl border bg-card p-4", isSelected && "border-primary ring-2 ring-primary/20")}
+                  className={cn(
+                    "rounded-2xl border bg-card p-4",
+                    isSelected && "border-primary ring-2 ring-primary/20",
+                  )}
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     {plan.tags.map((tag) => (
-                      <span key={tag} className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
+                      <span
+                        key={tag}
+                        className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground"
+                      >
                         {TAGS[tag]}
                       </span>
                     ))}
@@ -307,7 +366,9 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                   <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
                     <div className="min-w-0">
                       <p className="text-2xl font-extrabold">
-                        {showDurations && plan.end !== null ? `${clock(plan.start)} تا ${clock(plan.end)}` : `ساعت ${clock(plan.start)}`}
+                        {showDurations && plan.end !== null
+                          ? `${clock(plan.start)} تا ${clock(plan.end)}`
+                          : `ساعت ${clock(plan.start)}`}
                       </p>
                       <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                         <Clock className="size-4 shrink-0" />
@@ -326,28 +387,59 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                   />
                   {isSelected ? (
                     <form onSubmit={submit} className="mt-4 space-y-3 border-t pt-4" noValidate>
-                      <div className="space-y-1">
-                        <Label htmlFor="customer-name">نام و نام خانوادگی</Label>
-                        <Input id="customer-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-                      </div>
-                      <div className="space-y-1">
-                        <Label htmlFor="customer-phone">شماره موبایل</Label>
-                        <Input
-                          id="customer-phone"
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          inputMode="tel"
-                          autoComplete="tel"
-                          dir="ltr"
-                          placeholder="09123456789"
-                        />
-                      </div>
+                      {account.mode === "error" ? (
+                        <AccountError onRetry={account.retry} />
+                      ) : account.mode === "account" ? (
+                        <AccountNotice account={account} />
+                      ) : (
+                        <>
+                          <div className="space-y-1">
+                            <Label htmlFor="customer-name">نام و نام خانوادگی</Label>
+                            <Input
+                              id="customer-name"
+                              value={name}
+                              onChange={(e) => setName(e.target.value)}
+                              autoComplete="name"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label htmlFor="customer-phone">شماره موبایل</Label>
+                            <Input
+                              id="customer-phone"
+                              value={phone}
+                              onChange={(e) => setPhone(e.target.value)}
+                              inputMode="tel"
+                              autoComplete="tel"
+                              dir="ltr"
+                              placeholder="09123456789"
+                            />
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            رزرو مهمان؛ برای دیدن و لغو نوبت‌ها در حساب خود،{" "}
+                            <Link
+                              to="/auth"
+                              className="font-bold text-primary underline-offset-4 hover:underline"
+                            >
+                              وارد شوید
+                            </Link>
+                            .
+                          </p>
+                        </>
+                      )}
                       {formError && (
                         <p role="alert" className="text-sm text-destructive">
                           {formError}
                         </p>
                       )}
-                      <Button type="submit" className="w-full rounded-full" disabled={booking.isPending}>
+                      <Button
+                        type="submit"
+                        className="w-full rounded-full"
+                        disabled={
+                          booking.isPending ||
+                          account.mode === "loading" ||
+                          account.mode === "error"
+                        }
+                      >
                         {booking.isPending && <Loader2 className="size-4 animate-spin" />}
                         ثبت نوبت
                       </Button>
@@ -371,6 +463,40 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
         )}
       </section>
     </div>
+  );
+}
+
+function AccountError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div role="alert" className="rounded-xl bg-secondary p-3 text-sm leading-7">
+      <p className="font-bold text-destructive">اطلاعات حساب شما بارگذاری نشد</p>
+      <p>تا بارگذاری حساب، نوبت ثبت نمی‌شود تا به‌اشتباه بدون حساب ثبت نشود.</p>
+      <Button type="button" variant="outline" className="mt-2 rounded-full" onClick={onRetry}>
+        تلاش دوباره
+      </Button>
+    </div>
+  );
+}
+
+function AccountNotice({
+  account,
+}: {
+  account: Extract<ReturnType<typeof useBookingAccount>, { mode: "account" }>;
+}) {
+  if (account.gaps.length > 0)
+    return (
+      <p role="note" className="rounded-xl bg-secondary p-3 text-sm leading-7">
+        برای رزرو با حساب، نام و شماره موبایل خود را کامل کنید.{" "}
+        <Link to="/panel" className="font-bold text-primary">
+          تکمیل حساب
+        </Link>
+      </p>
+    );
+  return (
+    <p className="rounded-xl bg-secondary p-3 text-sm leading-7">
+      رزرو با حساب شما: <span className="font-bold">{account.fullName}</span> ·{" "}
+      <span dir="ltr">{account.phone}</span>
+    </p>
   );
 }
 
@@ -418,7 +544,9 @@ function PlanItems({
             )}
             <span className="min-w-0 truncate">
               {serviceName.get(item.serviceId)}
-              <span className="text-muted-foreground">، {specialistName.get(item.specialistId)}</span>
+              <span className="text-muted-foreground">
+                ، {specialistName.get(item.specialistId)}
+              </span>
             </span>
           </li>
         ))}

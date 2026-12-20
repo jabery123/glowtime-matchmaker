@@ -33,8 +33,8 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 
 - [ ] Panel: lines and services (add, rename, zone, order, switch off) — built, awaiting the owner's check in the app
 - [ ] Panel: specialists (add, rename, title, switch off) and which services each one offers — built, awaiting the owner's check in the app
-- [ ] Panel: weekly working hours per specialist
-- [ ] Panel: time off per specialist and closures of the whole salon (holidays)
+- [ ] Panel: weekly working hours per specialist, plus hours per date in a Jalali monthly calendar — built (branch feature/specialist-self-service-v2), needs schema proposal 0006 and the owner's check
+- [ ] Panel: time off per specialist — built with the item above; closures of the whole salon (holidays) still open
 - [ ] Panel: salon profile (name, city, address, phone, time grid step)
 
 ## Phase 2: Front desk
@@ -43,13 +43,17 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 - [ ] Move a visit to another time or specialist (reschedule)
 - [ ] Day calendar per specialist (columns), next to the list
 - [ ] Customer file per salon: visit history, private note, no-show count
+- [ ] Salon opening hours and salon-wide holidays — built (0010, branch hark/salon-operating-schedule)
+- [ ] Customer account: book from the account, own bookings page, cancel under the salon's rule — built (0009, branch hark/customer-booking); rescheduling by the customer still open
 
 ## Phase 3: Access levels and platform management
 
-- [ ] Roles inside a salon: owner, manager, receptionist, specialist (specialist sees only own calendar)
-- [ ] Salon owner invites and removes staff by email
-- [ ] Platform admin panel: create, approve, suspend salons; see all salons and totals
-- [ ] Audit log of sensitive actions (status changes, price edits, role changes)
+- [ ] Roles inside a salon: owner, manager, receptionist, specialist (specialist sees only own calendar) — specialist role with four permissions built (0006); role rules, role changes by the owner and receptionist membership built (0011, branch hark/membership-lifecycle); receptionist front-desk screens and own visits list for specialists still open
+- [ ] Salon owner invites and removes staff by email — invitations with acceptance built (0007); cancel, removal, leaving, last-owner guard and the people screen `/panel/$slug/members` built (0011, branch hark/membership-lifecycle)
+- [ ] Platform admin panel: create, approve, suspend salons; see all salons and totals — review panel built (0007): list, filters, details, documents, approve / reject / ask completion / suspend / reinstate, counts
+- [ ] Audit log of sensitive actions (status changes, price edits, role changes) — admin actions and salon status history built (0007); membership, role and permission changes logged in `salon_member_events` (0011); price edits not yet logged
+- [ ] Self-service sign-up (email + password) for customers, salon owners and specialists; salon registration with configurable required fields — built (0007), needs the migration applied and Supabase email confirmation on
+- [ ] Mobile verification by SMS / identity provider fills the profile automatically — structure ready (profiles.phone_verified_at, platform switch); provider not connected
 - [ ] Security review of every table's access rules, plus the automated security scan
 
 ## Phase 4: Customer account
@@ -57,6 +61,7 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 - [ ] Customer sees own visits by tracking code + phone (before SMS exists)
 - [ ] Cancel and reschedule own visit, under each salon's cancellation rule (hours before, limit)
 - [ ] Customer sign-in and "my visits" (moves to phone + SMS code in Phase 8)
+- [x] Password: forgot, reset from email link, change from account (Supabase Auth; branch `hark/account-password-recovery`, Dashboard redirect URL needed)
 
 ## Phase 5: Showcase and trust
 
@@ -68,7 +73,7 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 ## Phase 6: Smarter scheduling
 
 - [ ] Service order rules (e.g. color before cut) and processing gaps (specialist free while color sets)
-- [ ] Chair / room capacity
+- [ ] Chair / room capacity — stations can be defined and linked to a specialist's service (0006); the engine does not yet stop two visits using one station at the same time
 - [ ] Waiting list: offer a freed time to waiting customers
 
 ## Phase 7: Money and reports

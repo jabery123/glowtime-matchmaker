@@ -1,0 +1,128 @@
+[
+  {
+    "input": "09123456789",
+    "normalized": "09123456789",
+    "valid": true,
+    "note": "Latin digits"
+  },
+  {
+    "input": "۰۹۱۲۳۴۵۶۷۸۹",
+    "normalized": "09123456789",
+    "valid": true,
+    "note": "Persian digits"
+  },
+  {
+    "input": "٠٩١٢٣٤٥٦٧٨٩",
+    "normalized": "09123456789",
+    "valid": true,
+    "note": "Arabic-Indic digits"
+  },
+  {
+    "input": "۰۹۱۲345۶۷۸۹",
+    "normalized": "09123456789",
+    "valid": true,
+    "note": "mixed Persian and Latin"
+  },
+  {
+    "input": "0912 345 6789",
+    "normalized": "09123456789",
+    "valid": true,
+    "note": "spaces"
+  },
+  {
+    "input": "021-8888-7777",
+    "normalized": "02188887777",
+    "valid": true,
+    "note": "hyphens"
+  },
+  {
+    "input": "+98 912 345 6789",
+    "normalized": "09123456789",
+    "valid": true,
+    "note": "+98 prefix"
+  },
+  {
+    "input": "+۹۸۹۱۲۳۴۵۶۷۸۹",
+    "normalized": "09123456789",
+    "valid": true,
+    "note": "+98 in Persian digits"
+  },
+  {
+    "input": "+44 20 7946 0958",
+    "normalized": "+442079460958",
+    "valid": true,
+    "note": "other country code keeps +"
+  },
+  {
+    "input": " ۰۲۱\t۸۸۸۸ ۷۷۷۷ ",
+    "normalized": "02188887777",
+    "valid": true,
+    "note": "no-break, thin space and tab"
+  },
+  {
+    "input": "12345",
+    "normalized": "12345",
+    "valid": true,
+    "note": "5 digits (shortest)"
+  },
+  {
+    "input": "12345678901234567890",
+    "normalized": "12345678901234567890",
+    "valid": true,
+    "note": "20 digits (longest)"
+  },
+  {
+    "input": "1234",
+    "normalized": "1234",
+    "valid": false,
+    "note": "4 digits"
+  },
+  {
+    "input": "123456789012345678901",
+    "normalized": "123456789012345678901",
+    "valid": false,
+    "note": "21 digits"
+  },
+  {
+    "input": "0912abc4567",
+    "normalized": "0912abc4567",
+    "valid": false,
+    "note": "letters"
+  },
+  {
+    "input": "0912+3456789",
+    "normalized": "0912+3456789",
+    "valid": false,
+    "note": "+ in the middle"
+  },
+  {
+    "input": "++989123456789",
+    "normalized": "++989123456789",
+    "valid": false,
+    "note": "two + signs"
+  },
+  {
+    "input": "(021) 8888",
+    "normalized": "(021)8888",
+    "valid": false,
+    "note": "brackets"
+  },
+  {
+    "input": "۰۹۱۲.۳۴۵",
+    "normalized": "0912.345",
+    "valid": false,
+    "note": "dot"
+  },
+  {
+    "input": "",
+    "normalized": "",
+    "valid": true,
+    "note": "empty"
+  },
+  {
+    "input": "   ",
+    "normalized": "",
+    "valid": true,
+    "note": "only spaces (empty after cleaning)"
+  }
+]

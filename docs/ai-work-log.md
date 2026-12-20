@@ -8,3 +8,295 @@
   each recorded in drizzle.__drizzle_migrations with its file hash.
 - Real checks: scripts/staging/supabase-staging.test.mjs 68 passed, 0 failed, 2 skipped (e-mail needs SMTP).
 - Not done: app branch not yet rebased on this migration path; no staging build of the app; production untouched.
+# AI Development Work Log
+
+This file is the hand-off record for AI agents and human contributors. Read it before starting a task.
+Do not repeat a full architecture or security audit unless the assigned task specifically requires it.
+
+## 2026-12-19 — PR #8 review fix: public details respect admin review
+
+- **Fix (0012, still NOT applied):** `salon_public_details` (granted to anon) showed values of fields with
+  `needs_admin_review = true` before any review. Now such a value is shown only when `salon_field_reviews`
+  has an `accepted` row for that salon and field; fields without review need behave as before. Not
+  reviewed, cleared to pending (no row), rejected, accepted only in another salon, or changed after
+  acceptance (review reset): hidden.
+- **check-0012** section 10b, as anon and as a signed-in stranger, one field per state. With the old
+  function 14 of these checks fail.
+- **Run (2026-12-19):** check-0012 PGlite 338/338, `--pg` 353/353 twice; check-0007 102, check-0008 35,
+  check-0009 37, check-0010 49, check-0011 117 and `--pg` 124; Vitest 213/213; tsc 0; ESLint changed files 0;
+  build 0. Not Supabase; no CI.
+
+## 2026-12-19 — Registration field management for platform admins (0012)
+
+- **Branch:** `chatgpt/salon-registration-management`, based on `hark/membership-lifecycle` (ff48f04).
+  Draft PR into that branch; not merged.
+- **Migration `0012_registration_field_management.sql`** (NOT applied to any database): four admin-only
+  SECURITY DEFINER functions (`admin_registration_fields`, `admin_create_registration_field`,
+  `admin_update_registration_field`, `admin_reorder_registration_fields`), each checking the reason
+  (3..500 characters after trimming) itself and writing `field.create` / `field.update` / `field.reorder`
+  to `admin_audit_log`; no write grant added. Key, kind and source can never change (trigger, also for the
+  database owner); table CHECKs keep `name` active and required, owner and file fields private, salon
+  columns public. At most 60 active fields on insert and on re-activation (trigger under an advisory
+  transaction lock, any role). Extra values are checked by kind and phones are normalised (Persian / Arabic
+  digits, whitespace, '-', +98 -> 0) and must match `^\+?[0-9]{5,20}$`; the salon phone column uses the
+  same normalisation and pattern. `salon_public_details(uuid)` returns public non-file values of a public
+  salon. Changing the rules writes no salon or status-history row.
+- **App:** `/admin/fields` (Persian, RTL): list with value counts and missing counts per status, edit
+  (locked settings disabled, impact text for draft / pending / approved), new field, reorder; every change
+  asks for a reason. Owner form shows value problems inline; `saveOnboarding` checks and normalises values
+  before calling the database. Approved / suspended salons show missing fields only as information.
+- **Shared phone fixture:** `src/test/fixtures/phone-cases.json` (21 cases) is checked by Vitest against
+  `normalizePhone` / `valueProblem` and by check-0012 against `normalize_phone`, stored values and the
+  salon phone column.
+- **Run (2026-12-19):** Vitest 213/213 (21 files); tsc 0; ESLint changed files 0 (whole project: same 641
+  older findings as ff48f04, none in changed files); build 0. check-0012 PGlite 297/297; `--pg` 312/312
+  twice (embedded-postgres reports 19.0), including concurrent create / activation at 59 active fields,
+  concurrent reorders and updates. check-0007 102, check-0008 35, check-0009 37, check-0010 49 (0008-0010
+  also apply 0012), check-0011 117 and `--pg` 124, all passing. Not Supabase; no CI.
+
+## 2026-12-18 — PR #7 final validation (Hark)
+
+- **Fix (0011, not applied anywhere):** the history note was read from a session setting for every
+  membership change, so a caller able to set it could attach a forged note to another change; now only a
+  removal / leave records a note (set by `remove_member` for that statement).
+- **check-0011.mjs** gained re-invite after cancel, privilege and SECURITY DEFINER checks (no write grant
+  on `salon_members` or its columns, no write on history, pinned `search_path`, nothing for anon, temp
+  table shadowing), and `--pg`: a real PostgreSQL 17 (binaries from the embedded-postgres npm package,
+  temporary data folder) with concurrent owner removals, simultaneous demotions and an owner-less salon
+  whose two managers leave at once. With the salon lock removed from the guard, those checks fail.
+- **Run (2026-12-18):** Vitest 161/161 (password-recovery 29/29, membership 16/16); tsc 0; ESLint changed
+  files 0; build 0. check-0011 PGlite 117/117, `--pg` 124/124 on PostgreSQL 17.5; check-0006..0010 83, 101,
+  34, 36, 48 all passing. Not Supabase; no CI.
+
+## 2026-12-18 — Membership lifecycle and access control (Hark)
+
+- **Branch:** `hark/membership-lifecycle`, based on `hark/account-password-recovery` (gate fix 0ce46ed:
+  the reset form also opens for a fresh recovery-token session; a forged link still cannot reuse an
+  ordinary session). Not merged.
+- **Reused:** `salon_members` (roles owner / manager / receptionist / specialist from 0007, statuses,
+  `invite_member`, `respond_to_invitation`), `is_salon_manager` / `is_salon_staff` / `specialist_can`.
+  `admin_audit_log` stays admin-only (it holds platform decisions), so membership history has its own
+  table rather than opening that one to salon managers.
+- **Migration `0011_membership_lifecycle.sql`** (NOT applied): status `cancelled`; partial unique indexes
+  (one live row per email / user / specialist) replacing 0002 / 0006 / 0007 uniques; `salon_member_events`
+  + history trigger; last-owner guard trigger (also against the service role; account or salon deletion
+  allowed and recorded); direct INSERT / UPDATE / DELETE on `salon_members` revoked; functions listed in
+  PROJECT_GUIDE (0011).
+- **App:** `/panel/$slug/members` (Persian, RTL): invite manager (owner) or receptionist, cancel, change
+  role (owner), remove / leave, ended memberships, history. Staff page: grant / permissions / revoke now
+  call the 0011 functions; a pending login shows «در انتظار پذیرش دعوت» and «لغو دعوت».
+- **Behaviour to know:** access ends on the next request after removal (every check reads the row).
+  A suspended (banned) Supabase account keeps a valid access token until it expires (default 1 hour);
+  a deleted account's memberships are deleted and recorded, and a salon whose only owner deleted their
+  account is left without an owner for a platform admin to fix. Receptionist: membership and staff read
+  only; front-desk screens are the next stage. The app code needs 0011 applied with it.
+- **Validation run (2026-12-18):** Vitest 161/161 (18 files; membership.test.ts 16/16); tsc 0; build 0; ESLint new
+  files 0 (panel.$slug.tsx keeps its 5 older prettier findings). PGlite: check-0011 103/103, check-0010 48/48,
+  check-0009 36/36, check-0008 34/34, check-0007 101/101, check-0006 83/83. Not run on Supabase; no CI.
+
+## 2026-12-18 — Password recovery and change (Hark)
+
+- **Branch:** `hark/account-password-recovery`, based on `hark/salon-operating-schedule` (PR #5). Not merged.
+  No migration; nothing stored in the project database (Supabase Auth keeps passwords and tokens).
+- **Forgot:** link «رمز عبور را فراموش کرده‌اید؟» on `/auth` (sign-in tab) → `/auth/forgot`
+  (`auth_.forgot.tsx`): `resetPasswordForEmail(email, { redirectTo: origin + "/auth/reset" })`. The same
+  Persian message for every outcome that could reveal an account (unknown email, failed send, per-account
+  wait); only an invalid email, the project-wide email rate limit and a network failure are shown.
+- **Reset:** `/auth/reset` (`auth_.reset.tsx`, client only). The link is read from the address bar on first
+  render (`readRecoveryLink`: recovery / expired / invalid / none) plus the `PASSWORD_RECOVERY` event. Expired
+  or invalid link, or the page opened without a link (even while signed in), shows no form. New password +
+  repeat (min 8 characters, max 72 bytes, must match), then `updateUser` and `signOut({ scope: "global" })`
+  so the link's session and every other session end; the user signs in again from `/auth`.
+- **Change:** `ChangePasswordForm` at the bottom of `/panel`. Current password checked with
+  `signInWithPassword` (fresh authentication), then `updateUser`, then `signOut({ scope: "others" })`.
+  Google / Lovable-only accounts see a pointer to the forgot link instead of the form.
+- **Logic:** `src/lib/password-rules.ts` (pure), `src/lib/password-actions.ts` (auth client passed in).
+  Google, Lovable, email sign-in and sign-up untouched apart from the added link.
+- **Supabase settings needed (Dashboard, not changed by us):** Auth → URL Configuration: Site URL and
+  Redirect URLs must include `https://glowtime-matchmaker.lovable.app/auth/reset` (and any preview/custom
+  domain + `/auth/reset`); Auth → Email Templates → Reset Password uses `{{ .ConfirmationURL }}`; custom SMTP
+  for real users; Email provider minimum password length 8; "Secure password change" may stay on.
+- **Validation run (2026-12-18):** Vitest 140/140 (17 files; new password-recovery.test.tsx 24/24); tsc 0;
+  build 0; ESLint changed files 0. Not run against Supabase; no CI.
+
+## 2026-12-18 — Salon operating schedule, phase 2 part 1 (Hark)
+
+- **Branch:** `hark/salon-operating-schedule`, based on `hark/customer-booking` (PR #4). Not merged.
+- **Reused, unchanged:** `work_hours`, `work_days`, `time_off` (specialist leave: full day, part of a day,
+  date range — already in the specialist screen since 0006).
+- **Migration `0010_salon_operating_schedule.sql`** (after 0009; earlier files untouched; NOT applied):
+  `salons.operating_hours_enabled` (off for every existing salon), `salon_hours` (weekly, several windows
+  a day, weekday without rows = closed), `salon_closures` (holiday / closure over a date range, whole day
+  or part; reason staff-only), manager-only functions, `get_salon_closed_intervals` (public, no reasons),
+  `salon_open_between`, a BEFORE INSERT trigger on `booking_items` (new items only), and
+  `replace_weekday_hours` / `set_day_hours` re-created (same bodies) to refuse specialist hours outside the
+  salon's hours.
+- **Engine:** optional `salonHours` / `closures` in `EngineData`; specialist windows are clipped to open
+  time (`src/lib/scheduling/open-hours.ts`, pure). Absent = old behaviour. Server loads them in
+  `engineData`, so suggestions and the booking revalidation both use them.
+- **UI:** `/panel/$slug/hours` (Persian, RTL, Jalali calendar): switch, weekly windows per weekday,
+  holidays with range and partial hours. Link from the salon settings page.
+- **Validation run (2026-12-18):** Vitest 111/111 (16 files); tsc 0; build 0; ESLint new files 0, repo 631
+  (unchanged). PGlite: check-0010 48/48, check-0009 36/36, check-0008 34/34, check-0007 101/101,
+  check-0006 83/83. Not run on Supabase; no CI.
+
+## 2026-12-18 — Fix: no guest fallback for signed-in customers (Hark, PR #4)
+
+- `useBookingAccount`: a signed-in visitor whose account fails to load is now `mode: "error"` with
+  `retry`, never guest. The booking form shows a Persian error with «تلاش دوباره» and cannot be submitted;
+  the booking call itself refuses anything but account or confirmed guest mode. Guests and incomplete
+  profiles unchanged. No migration or engine change.
+- Tests: `src/test/booking-account.test.tsx` (guest, account, incomplete profile, error never guest, retry).
+  Vitest 99/99; tsc 0; build 0; ESLint changed files 0 (BookingFlow keeps its older prettier findings only).
+
+## 2026-12-18 — Customer accounts connected to booking (Hark)
+
+- **Branch:** `hark/customer-booking`, based on `hark/registration-onboarding` (PR #3). Not merged.
+- **Migration:** `drizzle/migrations/0009_customer_bookings.sql` (after 0008; no earlier migration changed;
+  NOT applied). `salons.customer_cancel_min_before` (default 120 min); `create_customer_booking` (server only:
+  name and mobile from the user's profile, link in the same transaction); `my_bookings()` (own bookings by
+  auth.uid(), with salon, services, specialists; end times hidden when the salon hides durations);
+  `cancel_my_booking` (own, confirmed, before the salon's cut-off; frees the time).
+- **App:** booking page books from the account when signed in (no name/phone/user id in the request,
+  strict input), keeps the guest form otherwise; `/bookings` page (upcoming, past, details, status,
+  cancel); `/panel` links to it. The 0007 non-atomic link in `placeBooking` was removed; guest bookings are
+  never linked. Rescheduling left for a later mission.
+- **Validation run (2026-12-18):** Vitest 94/94 (14 files); tsc 0; vite build 0; ESLint new/changed files 0
+  (BookingFlow.tsx keeps only its older prettier findings; repo total 631, was 633). PGlite: check-0009
+  36/36, check-0008 34/34, check-0007 101/101, check-0006 83/83. Not run on real Supabase; no CI.
+
+## 2026-12-18 — Review fixes for PR #3 (Hark)
+
+- **Migration:** new `drizzle/migrations/0008_registration_review_rules.sql` (0007 unchanged, nothing re-run).
+  Test flags: only `name` is required; owner fields follow required_to_submit / required_to_activate /
+  needs_admin_review like other sources; mobile present vs verified (`salon_owner_requires_verified_phone`,
+  token `owner_mobile:unverified`). New `salon_field_reviews`: one review per field of any source; approval
+  needs every filled needs_admin_review field accepted (`:not_reviewed`, `:rejected` block it); changed values,
+  files or owner name/mobile reset their review. `admin_update_salon` reviews any field, refuses empty edits,
+  audits reason with before/after of changed columns only.
+- **App:** admin salon page gains an edit form (`components/account/AdminParts.tsx`) and one review list for
+  all fields; owner and admin read reviews from the new table; missing tokens shown in Persian.
+- **Validation run (2026-12-18):** Vitest 84/84 (13 files); tsc 0; vite build 0; ESLint on changed files 0
+  (repo 633, unchanged); PGlite: check-0006 83/83, check-0007 101/101 (now pinned to 0000-0007),
+  check-0008 34/34 (0000-0008). Not run on real Supabase; no CI.
+
+## 2026-12-17 — Registration, membership and salon approval (Hark)
+
+- **Task:** self-service sign-up for salon owners, customers and specialists; salon request with
+  configurable fields and documents; approval workflow; central admin review panel; audit.
+- **Branch:** `hark/registration-onboarding`, based on `hark/specialist-self-service` (PR #2). Not merged.
+- **Database:** new `drizzle/migrations/0007_registration_and_salon_approval.sql`; 0006 moved from
+  `docs/schema-proposals/` into `drizzle/migrations/` and both added to `meta/_journal.json` (no drizzle
+  snapshots; `drizzle/schema.ts` is empty in this repo). NOT applied to any database. If 0006 was already
+  applied by hand, mark it applied in drizzle's table instead of running it again.
+  Needs Supabase Auth "Confirm email" ON (email-only invitations and old memberships rely on a verified email).
+- **Code:** `registration-rules.ts`, `registration.server.ts`, `registration.functions.ts`, `auth-messages.ts`,
+  `components/account/AccountParts.tsx`; routes `panel.register`, `panel.$slug_.onboarding`, `admin.index`,
+  `admin.salons.$salonId`; `/auth` gains email + password; `/panel` shows profile, invitations, salon status,
+  own bookings. `listMySalons` / `salonAccess` read memberships by user id and status; `placeBooking` can
+  link a booking to the signed-in customer (`createMyBooking`, profile name and mobile required).
+- **Validation actually run (2026-12-17):** Vitest 77/77 (12 files); `tsc --noEmit` clean; `vite build`
+  passed; ESLint on new and changed files 0 errors; whole repo 633 errors as before (untouched files).
+  `check-0007.mjs` 101/101 on PGlite 0.6.3; `check-0006.mjs` 83/83 (0000-0006). No real Supabase run; no CI
+  in the repo.
+- **Not done / open:** not run against Supabase or clicked through; customer booking page still uses the
+  anonymous form (the signed-in `createMyBooking` path is not wired into it); SMS/identity provider; member
+  removal screen; receptionist permissions; specialist self-application to a salon; owner edits after approval;
+  regenerate `types.ts` after 0006/0007 and delete `staff-db.ts`. Behaviour change: logins a manager adds on the
+  staff screen now start as invitations the specialist accepts on `/panel`.
+
+## 2026-12-17 — Specialist self-service (access, services, hours, time off)
+
+- **Task:** Manager gives a specialist access; the specialist picks or defines lines and services with
+  duration, cleanup/rest time, price and an optional station; weekly hours plus a Jalali monthly calendar
+  with hours per date; time off.
+- **Branch:** `feature/specialist-self-service-v2`, based on `fix/public-duration-leak` at `c23dfc3`
+  (replaces the first patch built on `6db4512`). Pushed 2026-12-17 to branch `hark/specialist-self-service`; draft PR #2 against `fix/public-duration-leak` (not merged).
+- **Database:** proposal `docs/schema-proposals/0006_specialist_self_service.sql`, NOT applied. To be
+  reviewed by the owner and applied through Lovable; then regenerate `types.ts` and delete
+  `src/lib/staff-db.ts`. `drizzle/migrations/` untouched.
+  - Specialist role with four permissions, `stations`, `specialist_services.station_id`, `work_days`.
+  - UPDATE grant on `specialist_services (duration_min, cleanup_min, price, station_id, is_active)`;
+    RLS limits a specialist to own rows; `specialist_id` / `service_id` / `salon_id` are not updatable.
+  - Same-salon triggers on `work_hours`, `work_days`, `time_off`, `salon_members`; station salon + line check.
+  - Transactional functions `replace_weekday_hours`, `set_day_hours`, `define_specialist_service`.
+- **Code:** `staff.server.ts` uses those functions (no delete-then-reinsert). Engine keeps `dayWindows`:
+  hours of a date replace weekly hours on that date only; time off stays a busy interval. Booking reads
+  `work_days` and ignores a missing table, and still returns suggestions through `toPublicSuggestions`.
+- **Validation actually run (2026-12-17):** Vitest 59/59 passed; `tsc --noEmit` clean; `vite build`
+  passed (it also regenerated `src/routeTree.gen.ts`; not edited by hand); ESLint on the changed and new files: 0
+  errors, 3 warnings (react-refresh); whole-repo ESLint: 633 errors, the same count as on `c23dfc3` (all
+  in untouched files). `check-0006.mjs` on PGlite 0.6.3 (in-memory PostgreSQL 19 build; Supabase runs 17), migrations 0000-0006: 65/65
+  checks passed; control run with the same-salon triggers and the station line check removed: 7 checks fail, as expected.
+- **Fix 2026-12-17 (review of PR #2):** reviewer found the 0006 SELECT policy on `salon_members` covers managers
+  only, so `listMySalons` and `salonAccess` could not see a specialist's own row. 0002's "Members can read their
+  own memberships" already allowed it; 0006 now adds its own "Specialists can read their own login"
+  (`role = 'specialist'` and own email) so it does not depend on 0002. `check-0006.mjs` section 13 (18 checks,
+  run with and without the 0002 policy): own row readable, other specialist / manager row / salon B unreadable,
+  manager still reads own salon, anon nothing. Control: without the new policy and the 0002 policy, 3 fail.
+  `staff-server.test.ts` +4 tests (listMySalons role, salonAccess own workspace, another specialist refused,
+  no row refused). Vitest 63/63, `tsc` clean, `vite build` passed, ESLint on changed files 0 errors,
+  check-0006 83/83. CI: none configured on the repo.
+- **Not done / open:** not clicked through in the live app (needs 0006 applied and a signed-in manager and
+  specialist). Station capacity in the engine; salon-wide closures; a specialist's own visit list.
+  `getMySalons` in `panel.functions.ts` is no longer used by the panel home and would list a salon twice for
+  a manager once 0006 is applied; remove it after the migration.
+
+## 2026-12-17 — Public booking duration privacy
+
+- **Task:** Prevent private service-duration and specialist-occupancy details from leaking through customer booking suggestions.
+- **Branch:** `fix/public-duration-leak`
+- **Pull request:** [#1](https://github.com/jabery123/glowtime-matchmaker/pull/1) (draft; not merged).
+- **Status:** Code changes committed to the branch. Automated validation has not run in this environment.
+- **Changes:**
+  - Added `src/lib/public-plan.ts` as the server-side projection from engine plans to customer-safe suggestions.
+  - Updated `src/lib/booking.server.ts` to apply that projection before returning suggestions.
+  - Updated `src/components/booking/BookingFlow.tsx` to consume the safe response and not display duration/end estimates when hidden.
+  - Added `src/test/public-plan.test.ts` for hidden/visible duration behavior.
+  - Updated `docs/PROJECT_GUIDE.md`.
+- **Privacy contract:** When `show_durations=false`, public suggestions omit per-service end times, aggregate visit end, specialist busy-end/cleanup occupancy, internal waiting time, and the duration-based `shortest` tag. The server computes the parallel-services indicator before removing item end times. When durations are visible, per-service end times are returned, but cleanup occupancy and internal waiting time remain private.
+- **Validation still required:** `bunx vitest run`, `bun run build`, and `bun run lint`. Do not merge until these pass and the booking flow is checked.
+
+## Previously reported findings — not re-audited in this task
+
+The Primio and Base44 reviews identified the following items. Treat these as a backlog, not as verified current defects: inspect only the relevant current code when one is assigned.
+
+1. Booking search applies the 30-minute lead time, while booking re-validation may use the current time without the same lead time.
+2. Database status-transition enforcement may not match `src/lib/booking-status.ts`.
+3. The repository may contain a tracked `.env`; check for exposure without printing secret values, and rotate any exposed credentials.
+4. Salon-wide closures/holidays may not be represented by the current time-off model.
+5. The product may lack a complete salon onboarding flow (create salon and invite its manager).
+6. Public booking creation may need rate limiting and anti-bot protection.
+7. Weekly work-hours and time-off management screens may still be missing.
+8. Scheduling search uses a 30-minute anchor even when the salon grid is 15 minutes.
+9. The UI may not clearly enforce the five-service request limit.
+
+## Rules for the next AI task
+
+- Read `AGENTS.md`, `docs/PROJECT_GUIDE.md`, `roadmap.md`, and this file.
+- Do not regenerate a general project analysis or repeat the two prior audits.
+- Work only on the assigned task and its directly related files.
+- Start from the current target branch, create a separate branch, and never push directly to `main`.
+- Preserve the existing architecture and database rules. Do not edit Lovable-managed migrations or generated files manually.
+- Add focused tests and run the relevant test, build, and lint commands when an execution environment is available.
+- If direct repository editing is unavailable, return a complete patch/diff; do not claim changes were committed.
+- Report changed files, behavior before/after, tests actually run and their results, and remaining work.
+- Update this log and the project guide when a task changes project behavior or architecture.
+
+## 2026-12-20 Hark: integrated feature stack on the staging migration path (integration/feature-stack-staging-0017)
+- Base hark/staging-migrations (PR #9); merged chatgpt/salon-registration-management (PRs #1-#8). Migration chain kept exactly as PR #9 (0000-0017); the chain's old 0006-0012 files dropped, not copied.
+- Conflicts: main's fixes kept (real-date check isValidDay, overlapping absences counted once, optional line/station args); the chain's features kept (membership functions, pending invitations, salon status, salon hours, customer account booking).
+- src/integrations/supabase/types.ts regenerated with Supabase's generator from the staging schema (= 0017); casts removed: staff-db.ts deleted, loose() helpers and untyped rpc() wrappers removed.
+- Checks run: tsc 0 errors; vitest 21 files / 215 tests passed; vite build OK (routeTree.gen.ts unchanged); eslint on changed code clean apart from prettier errors already present on main or the chain.
+- Not run: browser tests, real-DB checks for app code (scripts/staging/supabase-staging.test.mjs exists from PR #9; not re-run here).
+
+## 2026-12-20 Hark: cleanup on integration/feature-stack-staging-0017 (PR #10)
+- Salon columns: `salonColumnValues` / `salonColumnValue` (registration-rules.ts) replace the
+  `as unknown as Record<string, string>` casts in onboarding and admin salon pages; only SALON_COLUMNS
+  are readable by field key, `changedFields` and the admin form are typed by SalonColumn.
+- One manager-invite path: onboarding uses `changeSalonMember` (membership.server → invite_member);
+  `inviteSalonMember` / `registration.server.inviteMember` removed. Specialist logins stay on staff.server.
+- Removed "migration not applied" fallbacks (missingSchema, `ready`, reason "missing") in registration,
+  registration-fields, salon-schedule and booking servers and their screens; database errors now surface.
+- check-0007…0012: filename cut-offs moved to the main numbering (0009…0014), stand-in storage.buckets got
+  Supabase's file_size_limit / allowed_mime_types columns. All six pass on PGlite.

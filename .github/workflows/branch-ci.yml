@@ -1,0 +1,55 @@
+name: Branch CI
+
+on:
+  push:
+    branches:
+      - integration/feature-stack-staging-0017
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Typecheck, tests, changed-file lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript
+        run: bunx tsc --noEmit -p .
+
+      - name: Vitest
+        run: bunx vitest run
+
+      - name: ESLint changed files
+        shell: bash
+        run: |
+          git fetch origin hark/staging-migrations
+          BASE="$(git merge-base HEAD FETCH_HEAD)"
+          mapfile -t FILES < <(git diff --name-only --diff-filter=ACMR "$BASE"...HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' | grep -Ev '^(routeTree\.gen\.ts|src/integrations/supabase/types\.ts)$' || true)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No changed source files to lint."
+            exit 0
+          fi
+          printf 'Linting %s changed source files\n' "${#FILES[@]}"
+          bunx eslint "${FILES[@]}"
+
+      - name: Production build
+        run: bun run build

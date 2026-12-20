@@ -12,11 +12,21 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedBookingsRouteImport } from './routes/_authenticated/bookings'
+import { Route as AuthForgotRouteImport } from './routes/auth_.forgot'
+import { Route as AuthResetRouteImport } from './routes/auth_.reset'
 import { Route as SalonSlugRouteImport } from './routes/salon.$slug'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminFieldsRouteImport } from './routes/_authenticated/admin.fields'
 import { Route as AuthenticatedPanelIndexRouteImport } from './routes/_authenticated/panel.index'
 import { Route as AuthenticatedPanelSlugRouteImport } from './routes/_authenticated/panel.$slug'
+import { Route as AuthenticatedPanelRegisterRouteImport } from './routes/_authenticated/panel.register'
+import { Route as AuthenticatedAdminSalonsSalonIdRouteImport } from './routes/_authenticated/admin.salons.$salonId'
 import { Route as AuthenticatedPanelSlugBookingsRouteImport } from './routes/_authenticated/panel.$slug_.bookings'
 import { Route as AuthenticatedPanelSlugCatalogRouteImport } from './routes/_authenticated/panel.$slug_.catalog'
+import { Route as AuthenticatedPanelSlugHoursRouteImport } from './routes/_authenticated/panel.$slug_.hours'
+import { Route as AuthenticatedPanelSlugMembersRouteImport } from './routes/_authenticated/panel.$slug_.members'
+import { Route as AuthenticatedPanelSlugOnboardingRouteImport } from './routes/_authenticated/panel.$slug_.onboarding'
 import { Route as AuthenticatedPanelSlugPricesRouteImport } from './routes/_authenticated/panel.$slug_.prices'
 import { Route as AuthenticatedPanelSlugStaffRouteImport } from './routes/_authenticated/panel.$slug_.staff'
 import { Route as AuthenticatedPanelSlugSpecialistSpecialistIdRouteImport } from './routes/_authenticated/panel.$slug_.specialist.$specialistId'
@@ -35,11 +45,37 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBookingsRoute = AuthenticatedBookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthForgotRoute = AuthForgotRouteImport.update({
+  id: '/auth_/forgot',
+  path: '/auth/forgot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthResetRoute = AuthResetRouteImport.update({
+  id: '/auth_/reset',
+  path: '/auth/reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SalonSlugRoute = SalonSlugRouteImport.update({
   id: '/salon/$slug',
   path: '/salon/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminFieldsRoute =
+  AuthenticatedAdminFieldsRouteImport.update({
+    id: '/admin/fields',
+    path: '/admin/fields',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPanelIndexRoute = AuthenticatedPanelIndexRouteImport.update({
   id: '/panel/',
   path: '/panel/',
@@ -50,6 +86,18 @@ const AuthenticatedPanelSlugRoute = AuthenticatedPanelSlugRouteImport.update({
   path: '/panel/$slug',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPanelRegisterRoute =
+  AuthenticatedPanelRegisterRouteImport.update({
+    id: '/panel/register',
+    path: '/panel/register',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminSalonsSalonIdRoute =
+  AuthenticatedAdminSalonsSalonIdRouteImport.update({
+    id: '/admin/salons/$salonId',
+    path: '/admin/salons/$salonId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPanelSlugBookingsRoute =
   AuthenticatedPanelSlugBookingsRouteImport.update({
     id: '/panel/$slug_/bookings',
@@ -60,6 +108,24 @@ const AuthenticatedPanelSlugCatalogRoute =
   AuthenticatedPanelSlugCatalogRouteImport.update({
     id: '/panel/$slug_/catalog',
     path: '/panel/$slug/catalog',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPanelSlugHoursRoute =
+  AuthenticatedPanelSlugHoursRouteImport.update({
+    id: '/panel/$slug_/hours',
+    path: '/panel/$slug/hours',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPanelSlugMembersRoute =
+  AuthenticatedPanelSlugMembersRouteImport.update({
+    id: '/panel/$slug_/members',
+    path: '/panel/$slug/members',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPanelSlugOnboardingRoute =
+  AuthenticatedPanelSlugOnboardingRouteImport.update({
+    id: '/panel/$slug_/onboarding',
+    path: '/panel/$slug/onboarding',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPanelSlugPricesRoute =
@@ -84,11 +150,21 @@ const AuthenticatedPanelSlugSpecialistSpecialistIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/bookings': typeof AuthenticatedBookingsRoute
+  '/auth/forgot': typeof AuthForgotRoute
+  '/auth/reset': typeof AuthResetRoute
   '/salon/$slug': typeof SalonSlugRoute
+  '/admin/fields': typeof AuthenticatedAdminFieldsRoute
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
+  '/panel/register': typeof AuthenticatedPanelRegisterRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/panel/': typeof AuthenticatedPanelIndexRoute
+  '/admin/salons/$salonId': typeof AuthenticatedAdminSalonsSalonIdRoute
   '/panel/$slug/bookings': typeof AuthenticatedPanelSlugBookingsRoute
   '/panel/$slug/catalog': typeof AuthenticatedPanelSlugCatalogRoute
+  '/panel/$slug/hours': typeof AuthenticatedPanelSlugHoursRoute
+  '/panel/$slug/members': typeof AuthenticatedPanelSlugMembersRoute
+  '/panel/$slug/onboarding': typeof AuthenticatedPanelSlugOnboardingRoute
   '/panel/$slug/prices': typeof AuthenticatedPanelSlugPricesRoute
   '/panel/$slug/staff': typeof AuthenticatedPanelSlugStaffRoute
   '/panel/$slug/specialist/$specialistId': typeof AuthenticatedPanelSlugSpecialistSpecialistIdRoute
@@ -96,11 +172,21 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/bookings': typeof AuthenticatedBookingsRoute
+  '/auth/forgot': typeof AuthForgotRoute
+  '/auth/reset': typeof AuthResetRoute
   '/salon/$slug': typeof SalonSlugRoute
+  '/admin/fields': typeof AuthenticatedAdminFieldsRoute
   '/panel/$slug': typeof AuthenticatedPanelSlugRoute
+  '/panel/register': typeof AuthenticatedPanelRegisterRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/panel': typeof AuthenticatedPanelIndexRoute
+  '/admin/salons/$salonId': typeof AuthenticatedAdminSalonsSalonIdRoute
   '/panel/$slug/bookings': typeof AuthenticatedPanelSlugBookingsRoute
   '/panel/$slug/catalog': typeof AuthenticatedPanelSlugCatalogRoute
+  '/panel/$slug/hours': typeof AuthenticatedPanelSlugHoursRoute
+  '/panel/$slug/members': typeof AuthenticatedPanelSlugMembersRoute
+  '/panel/$slug/onboarding': typeof AuthenticatedPanelSlugOnboardingRoute
   '/panel/$slug/prices': typeof AuthenticatedPanelSlugPricesRoute
   '/panel/$slug/staff': typeof AuthenticatedPanelSlugStaffRoute
   '/panel/$slug/specialist/$specialistId': typeof AuthenticatedPanelSlugSpecialistSpecialistIdRoute
@@ -110,11 +196,21 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/bookings': typeof AuthenticatedBookingsRoute
+  '/auth_/forgot': typeof AuthForgotRoute
+  '/auth_/reset': typeof AuthResetRoute
   '/salon/$slug': typeof SalonSlugRoute
+  '/_authenticated/admin/fields': typeof AuthenticatedAdminFieldsRoute
   '/_authenticated/panel/$slug': typeof AuthenticatedPanelSlugRoute
+  '/_authenticated/panel/register': typeof AuthenticatedPanelRegisterRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/panel/': typeof AuthenticatedPanelIndexRoute
+  '/_authenticated/admin/salons/$salonId': typeof AuthenticatedAdminSalonsSalonIdRoute
   '/_authenticated/panel/$slug_/bookings': typeof AuthenticatedPanelSlugBookingsRoute
   '/_authenticated/panel/$slug_/catalog': typeof AuthenticatedPanelSlugCatalogRoute
+  '/_authenticated/panel/$slug_/hours': typeof AuthenticatedPanelSlugHoursRoute
+  '/_authenticated/panel/$slug_/members': typeof AuthenticatedPanelSlugMembersRoute
+  '/_authenticated/panel/$slug_/onboarding': typeof AuthenticatedPanelSlugOnboardingRoute
   '/_authenticated/panel/$slug_/prices': typeof AuthenticatedPanelSlugPricesRoute
   '/_authenticated/panel/$slug_/staff': typeof AuthenticatedPanelSlugStaffRoute
   '/_authenticated/panel/$slug_/specialist/$specialistId': typeof AuthenticatedPanelSlugSpecialistSpecialistIdRoute
@@ -124,11 +220,21 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/bookings'
+    | '/auth/forgot'
+    | '/auth/reset'
     | '/salon/$slug'
+    | '/admin/fields'
     | '/panel/$slug'
+    | '/panel/register'
+    | '/admin/'
     | '/panel/'
+    | '/admin/salons/$salonId'
     | '/panel/$slug/bookings'
     | '/panel/$slug/catalog'
+    | '/panel/$slug/hours'
+    | '/panel/$slug/members'
+    | '/panel/$slug/onboarding'
     | '/panel/$slug/prices'
     | '/panel/$slug/staff'
     | '/panel/$slug/specialist/$specialistId'
@@ -136,11 +242,21 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/bookings'
+    | '/auth/forgot'
+    | '/auth/reset'
     | '/salon/$slug'
+    | '/admin/fields'
     | '/panel/$slug'
+    | '/panel/register'
+    | '/admin'
     | '/panel'
+    | '/admin/salons/$salonId'
     | '/panel/$slug/bookings'
     | '/panel/$slug/catalog'
+    | '/panel/$slug/hours'
+    | '/panel/$slug/members'
+    | '/panel/$slug/onboarding'
     | '/panel/$slug/prices'
     | '/panel/$slug/staff'
     | '/panel/$slug/specialist/$specialistId'
@@ -149,11 +265,21 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/bookings'
+    | '/auth_/forgot'
+    | '/auth_/reset'
     | '/salon/$slug'
+    | '/_authenticated/admin/fields'
     | '/_authenticated/panel/$slug'
+    | '/_authenticated/panel/register'
+    | '/_authenticated/admin/'
     | '/_authenticated/panel/'
+    | '/_authenticated/admin/salons/$salonId'
     | '/_authenticated/panel/$slug_/bookings'
     | '/_authenticated/panel/$slug_/catalog'
+    | '/_authenticated/panel/$slug_/hours'
+    | '/_authenticated/panel/$slug_/members'
+    | '/_authenticated/panel/$slug_/onboarding'
     | '/_authenticated/panel/$slug_/prices'
     | '/_authenticated/panel/$slug_/staff'
     | '/_authenticated/panel/$slug_/specialist/$specialistId'
@@ -163,6 +289,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  AuthForgotRoute: typeof AuthForgotRoute
+  AuthResetRoute: typeof AuthResetRoute
   SalonSlugRoute: typeof SalonSlugRoute
 }
 
@@ -189,12 +317,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/bookings': {
+      id: '/_authenticated/bookings'
+      path: '/bookings'
+      fullPath: '/bookings'
+      preLoaderRoute: typeof AuthenticatedBookingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/auth_/forgot': {
+      id: '/auth_/forgot'
+      path: '/auth/forgot'
+      fullPath: '/auth/forgot'
+      preLoaderRoute: typeof AuthForgotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth_/reset': {
+      id: '/auth_/reset'
+      path: '/auth/reset'
+      fullPath: '/auth/reset'
+      preLoaderRoute: typeof AuthResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/salon/$slug': {
       id: '/salon/$slug'
       path: '/salon/$slug'
       fullPath: '/salon/$slug'
       preLoaderRoute: typeof SalonSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/fields': {
+      id: '/_authenticated/admin/fields'
+      path: '/admin/fields'
+      fullPath: '/admin/fields'
+      preLoaderRoute: typeof AuthenticatedAdminFieldsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/panel/': {
       id: '/_authenticated/panel/'
@@ -210,6 +373,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPanelSlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/panel/register': {
+      id: '/_authenticated/panel/register'
+      path: '/panel/register'
+      fullPath: '/panel/register'
+      preLoaderRoute: typeof AuthenticatedPanelRegisterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/salons/$salonId': {
+      id: '/_authenticated/admin/salons/$salonId'
+      path: '/admin/salons/$salonId'
+      fullPath: '/admin/salons/$salonId'
+      preLoaderRoute: typeof AuthenticatedAdminSalonsSalonIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/panel/$slug_/bookings': {
       id: '/_authenticated/panel/$slug_/bookings'
       path: '/panel/$slug/bookings'
@@ -222,6 +399,27 @@ declare module '@tanstack/react-router' {
       path: '/panel/$slug/catalog'
       fullPath: '/panel/$slug/catalog'
       preLoaderRoute: typeof AuthenticatedPanelSlugCatalogRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/panel/$slug_/hours': {
+      id: '/_authenticated/panel/$slug_/hours'
+      path: '/panel/$slug/hours'
+      fullPath: '/panel/$slug/hours'
+      preLoaderRoute: typeof AuthenticatedPanelSlugHoursRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/panel/$slug_/members': {
+      id: '/_authenticated/panel/$slug_/members'
+      path: '/panel/$slug/members'
+      fullPath: '/panel/$slug/members'
+      preLoaderRoute: typeof AuthenticatedPanelSlugMembersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/panel/$slug_/onboarding': {
+      id: '/_authenticated/panel/$slug_/onboarding'
+      path: '/panel/$slug/onboarding'
+      fullPath: '/panel/$slug/onboarding'
+      preLoaderRoute: typeof AuthenticatedPanelSlugOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/panel/$slug_/prices': {
@@ -249,20 +447,36 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBookingsRoute: typeof AuthenticatedBookingsRoute
+  AuthenticatedAdminFieldsRoute: typeof AuthenticatedAdminFieldsRoute
   AuthenticatedPanelSlugRoute: typeof AuthenticatedPanelSlugRoute
+  AuthenticatedPanelRegisterRoute: typeof AuthenticatedPanelRegisterRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedPanelIndexRoute: typeof AuthenticatedPanelIndexRoute
+  AuthenticatedAdminSalonsSalonIdRoute: typeof AuthenticatedAdminSalonsSalonIdRoute
   AuthenticatedPanelSlugBookingsRoute: typeof AuthenticatedPanelSlugBookingsRoute
   AuthenticatedPanelSlugCatalogRoute: typeof AuthenticatedPanelSlugCatalogRoute
+  AuthenticatedPanelSlugHoursRoute: typeof AuthenticatedPanelSlugHoursRoute
+  AuthenticatedPanelSlugMembersRoute: typeof AuthenticatedPanelSlugMembersRoute
+  AuthenticatedPanelSlugOnboardingRoute: typeof AuthenticatedPanelSlugOnboardingRoute
   AuthenticatedPanelSlugPricesRoute: typeof AuthenticatedPanelSlugPricesRoute
   AuthenticatedPanelSlugStaffRoute: typeof AuthenticatedPanelSlugStaffRoute
   AuthenticatedPanelSlugSpecialistSpecialistIdRoute: typeof AuthenticatedPanelSlugSpecialistSpecialistIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBookingsRoute: AuthenticatedBookingsRoute,
+  AuthenticatedAdminFieldsRoute: AuthenticatedAdminFieldsRoute,
   AuthenticatedPanelSlugRoute: AuthenticatedPanelSlugRoute,
+  AuthenticatedPanelRegisterRoute: AuthenticatedPanelRegisterRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedPanelIndexRoute: AuthenticatedPanelIndexRoute,
+  AuthenticatedAdminSalonsSalonIdRoute: AuthenticatedAdminSalonsSalonIdRoute,
   AuthenticatedPanelSlugBookingsRoute: AuthenticatedPanelSlugBookingsRoute,
   AuthenticatedPanelSlugCatalogRoute: AuthenticatedPanelSlugCatalogRoute,
+  AuthenticatedPanelSlugHoursRoute: AuthenticatedPanelSlugHoursRoute,
+  AuthenticatedPanelSlugMembersRoute: AuthenticatedPanelSlugMembersRoute,
+  AuthenticatedPanelSlugOnboardingRoute: AuthenticatedPanelSlugOnboardingRoute,
   AuthenticatedPanelSlugPricesRoute: AuthenticatedPanelSlugPricesRoute,
   AuthenticatedPanelSlugStaffRoute: AuthenticatedPanelSlugStaffRoute,
   AuthenticatedPanelSlugSpecialistSpecialistIdRoute:
@@ -276,6 +490,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  AuthForgotRoute: AuthForgotRoute,
+  AuthResetRoute: AuthResetRoute,
   SalonSlugRoute: SalonSlugRoute,
 }
 export const routeTree = rootRouteImport

@@ -136,7 +136,7 @@ function WorkspaceError({ reset }: ErrorComponentProps) {
 
 const RESULT_ERROR: Record<Exclude<StaffResult, { ok: true }>["reason"], string> = {
   forbidden: "اجازه این تغییر را ندارید",
-  invalid: "مقدارها درست نیست. دوباره بررسی کنید.",
+  invalid: "مقدارها درست نیست یا بیرون از ساعات کاری سالن است. دوباره بررسی کنید.",
   taken: "با ساعت یا مورد دیگری تداخل دارد.",
   failed: "ذخیره نشد. دوباره تلاش کنید.",
 };
