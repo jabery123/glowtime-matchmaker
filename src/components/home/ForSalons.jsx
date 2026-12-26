@@ -46,7 +46,7 @@ export default function ForSalons() {
 
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <Link
-              to="/auth"
+              to="/salon-register"
               className="group inline-flex h-12 items-center gap-2 rounded-full bg-brand-cream px-6 text-[13px] font-medium text-brand-ink transition-colors hover:bg-white"
             >
               ثبت سالن در SalonOS
