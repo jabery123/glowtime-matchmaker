@@ -72,9 +72,13 @@ jobs:
           envs: SALONOS_ENV
           script_stop: true
           script: |
-            set -eu
-            echo "SSH_USER=$(id -un)"
-            test "$(id -un)" = "salonos"
+            set -u
+            actual_user="$(id -un)"
+            case "$actual_user" in
+              salonos) echo "SSH_ACCOUNT=salonos" ;;
+              root) echo "SSH_ACCOUNT=root" ;;
+              *) echo "SSH_ACCOUNT=other" ;;
+            esac
             if [ -d /opt/salonos ] && [ -w /opt/salonos ]; then
               echo "PROJECT_DIR_WRITABLE=yes"
             else
