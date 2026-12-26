@@ -25,7 +25,7 @@ export default function FinalCta() {
             <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
           </Link>
           <Link
-            to="/auth"
+            to="/salon-register"
             className="inline-flex h-12 w-full items-center justify-center rounded-full border border-brand-ink/20 px-7 text-[13px] font-medium text-brand-ink transition-colors hover:border-brand-ink/40 sm:w-auto"
           >
             ثبت سالن
