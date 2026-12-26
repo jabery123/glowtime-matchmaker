@@ -29,3 +29,31 @@ App: run the repo with staging env (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, 
 Env for the scripts: `STAGING_SUPABASE_URL`, `STAGING_ANON_KEY`, `STAGING_SERVICE_ROLE_KEY`,
 `STAGING_DATABASE_URL` (booking only), optional `APP_URL`. Then `node booking.e2e.mjs`,
 `node password-reset.e2e.mjs`.
+
+
+## Phone-auth / roles browser check (manual, staging only)
+
+This check is intentionally **not** part of the deploy workflow. It creates temporary customer,
+owner and legacy-email accounts, one draft salon, and an admin audit row in the staging project.
+Its cleanup removes only the user IDs created by this run and the exact salon ID/name created by
+this run; it does not sweep other `E2E سالن …` records. Do not run it against production.
+
+1. Use a scratch checkout of this branch. Install dependencies: `npm i playwright pg` and
+   `npx playwright install chromium`.
+2. Configure the app process with the staging Supabase URL and publishable key (including the
+   `VITE_` equivalents), then start it at `http://127.0.0.1:8080` using
+   `vite dev --port 8080`. Do not use production credentials.
+3. In Supabase **staging only**, enable the phone provider and disable phone confirmation
+   (`external_phone_enabled`, `sms_autoconfirm`). Add
+   `http://127.0.0.1:8080/**` to allowed redirect URLs if required.
+4. In a separate terminal, set `STAGING_SUPABASE_URL`,
+   `STAGING_ANON_KEY`, `STAGING_SERVICE_ROLE_KEY`, and `STAGING_DATABASE_URL` to the
+   matching staging project's values. The database URL must point to project
+   `hafrlbsrjbusxciaidjb`; the script rejects a different project reference. Keep secrets in
+   environment variables; never commit them or paste them into chat.
+5. Run `node phone-auth-roles.e2e.mjs` from this folder. Optionally set
+   `SHOTS=./e2e-shots` and `E2E_OUT=./phone-auth-results.json` for screenshots and a result file.
+
+The mobile-invite scenario is expected to report a blocked check until migration 0018 is applied.
+This script does not apply migrations. A failed check does not authorize changing the app or
+database; inspect the report first and decide on a separate fix.
