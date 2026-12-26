@@ -41,6 +41,7 @@ const L = {
 };
 const SALON = `E2E سالن ${run}`;
 const users = [];
+let salonId = null; // exact test-owned salon only; never sweep other E2E data
 
 const browser = await chromium.launch({ args: ["--disable-dev-shm-usage"], proxy: proxyOpt() });
 async function page() {
@@ -193,6 +194,7 @@ try {
   await po.locator("form button[type=submit]").click();
   await po.waitForURL("**/onboarding**", { timeout: 30000 }).catch(() => {});
   const salon = (await q(`select id, slug, status from salons where name=$1`, [SALON]))[0];
+  if (salon?.id) salonId = salon.id;
   ok(
     "5 owner (mobile account) registers a salon",
     !!salon && salon.status === "draft",
@@ -427,8 +429,10 @@ try {
   ok("script error", false, String(e).slice(0, 300));
 } finally {
   await browser.close();
-  const salons = await q(`select id from salons where name like 'E2E سالن %'`);
-  for (const s of salons) await q(`delete from salons where id=$1`, [s.id]);
+  // Delete only the exact salon created by this run. Never remove other runs' test data.
+  const removedSalons = salonId
+    ? await q(`delete from salons where id=$1 and name=$2 returning id`, [salonId, SALON])
+    : [];
   await q(`delete from platform_admins where note='E2E test-owned'`);
   if (users.length)
     await q(`delete from admin_audit_log where actor_user_id = any($1::uuid[])`, [users]);
@@ -437,7 +441,7 @@ try {
     `select count(*)::int n from auth.users where email like 'e2e-%@staging.salonos.test' or phone like '98912${String(run).padStart(5, "0")}%'`,
   );
   console.log(
-    `cleanup: ${salons.length} salons, ${users.length} users removed; leftover users ${left[0].n}`,
+    `cleanup: ${removedSalons.length} exact test-owned salon, ${users.length} users removed; leftover users ${left[0].n}`,
   );
   console.log(
     `SUMMARY ${results.filter((r) => r.pass).length} passed, ${results.filter((r) => !r.pass).length} failed`,
