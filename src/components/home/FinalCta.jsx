@@ -17,8 +17,7 @@ export default function FinalCta() {
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
-            to="/"
-            hash="salons"
+            to="/salons"
             className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-7 text-[13px] font-medium text-brand-cream transition-colors hover:bg-brand-plum sm:w-auto"
           >
             دیدن سالن‌ها
