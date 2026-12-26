@@ -5,7 +5,7 @@ import Logo from "./Logo";
 import { Button } from "@/components/ui/button";
 
 const LINKS = [
-  { to: "/salons", label: "کشف سالن‌ها" },
+  { to: "/", hash: "salons", label: "کشف سالن‌ها" },
   { to: "/", hash: "why", label: "چرا SalonOS" },
   { to: "/", hash: "for-salons", label: "برای مدیران سالن" },
 ];
@@ -43,7 +43,7 @@ export default function SiteHeader() {
             asChild
             className="h-10 rounded-full bg-brand-ink px-5 text-[13px] font-medium text-brand-cream hover:bg-brand-plum"
           >
-            <Link to="/salon-register">ثبت سالن</Link>
+            <Link to="/auth" search={{ next: "salon-register" }}>ثبت سالن</Link>
           </Button>
         </div>
 
@@ -87,7 +87,7 @@ export default function SiteHeader() {
               asChild
               className="h-11 rounded-full bg-brand-ink text-[13px] font-medium text-brand-cream"
             >
-              <Link to="/salon-register" onClick={() => setOpen(false)}>
+              <Link to="/auth" search={{ next: "salon-register" }} onClick={() => setOpen(false)}>
                 ثبت سالن
               </Link>
             </Button>
