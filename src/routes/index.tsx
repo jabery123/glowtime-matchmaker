@@ -17,7 +17,8 @@ export const Route = createFileRoute("/")({
       { title: "SalonOS | رزرو هوشمند سالن‌های زیبایی" },
       {
         name: "description",
-        content: "سالن را انتخاب کنید، خدمات را مشخص کنید و بهترین زمان آزاد را برای یک مراجعه هوشمند ببینید.",
+        content:
+          "سالن را انتخاب کنید، خدمات را مشخص کنید و بهترین زمان آزاد را برای یک مراجعه هوشمند ببینید.",
       },
       { property: "og:title", content: "SalonOS | رزرو هوشمند سالن‌های زیبایی" },
       {
@@ -38,8 +39,7 @@ function HomePage() {
 
   const filtered = salons.filter(
     (salon) =>
-      (!city || salon.city === city) &&
-      (!service || (salon.services ?? []).includes(service)),
+      (!city || salon.city === city) && (!service || (salon.services ?? []).includes(service)),
   );
 
   const onSearch = (next: { city: string; service: string }) => {
