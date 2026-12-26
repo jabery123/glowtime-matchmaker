@@ -327,7 +327,12 @@ function AuthPage() {
   // Already signed in (or just back from the provider): go straight to the panel.
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) done();
+      if (!data.session) return;
+      if (next === "salon-register") {
+        void navigate({ to: "/panel/register", replace: true });
+      } else {
+        void navigate({ to: "/panel", search: { landing: 1 }, replace: true });
+      }
     });
   }, [navigate, next]);
 
