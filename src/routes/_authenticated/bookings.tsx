@@ -100,7 +100,8 @@ function SalonDirectory() {
         <p className="text-sm font-bold text-primary">رزرو تازه</p>
         <h1 className="mt-2 text-2xl font-extrabold">ابتدا سالن را انتخاب کنید</h1>
         <p className="mt-2 text-sm leading-7 text-muted-foreground">
-          با انتخاب هر سالن، وارد صفحه همان مجموعه می‌شوید و می‌توانید خدمت، متخصص و زمان مراجعه را مشخص کنید.
+          با انتخاب هر سالن، وارد صفحه همان مجموعه می‌شوید و می‌توانید خدمت، متخصص و زمان مراجعه را
+          مشخص کنید.
         </p>
       </header>
       {salons.length === 0 ? (
