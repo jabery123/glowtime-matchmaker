@@ -306,7 +306,7 @@ function PanelHome() {
               ))}
             </ul>
           )}
-          <Link to="/salons" className={cn(linkPrimary, "mt-4")}>
+          <Link to="/bookings" search={{ new: 1 }} className={cn(linkPrimary, "mt-4")}>
             <CalendarDays className="size-4" />
             رزرو نوبت تازه
           </Link>
