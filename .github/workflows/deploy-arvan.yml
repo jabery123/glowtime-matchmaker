@@ -42,8 +42,23 @@ jobs:
             }
             cd /opt/salonos
             test -d .git
-            printf '%s\\n' "$SALONOS_ENV" > .env.production
+            printf '%s\n' "$SALONOS_ENV" > .env.production
             chmod 600 .env.production
+            # Validate the canonical Staging values without ever printing credentials.
+            grep -q '^SUPABASE_URL=https://hafrlbsrjbusxciaidjb\.supabase\.co' .env.production || {
+              echo "Refusing deployment: Staging SUPABASE_URL is missing or incorrect."
+              exit 1
+            }
+            publishable_key="$(sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' .env.production | tail -n 1 | tr -d '\"\\r')"
+            if [ "${#publishable_key}" -lt 40 ]; then
+              echo "Refusing deployment: SUPABASE_PUBLISHABLE_KEY is missing or truncated."
+              exit 1
+            fi
+            case "$publishable_key" in
+              sb_publishable_*|eyJ*) ;;
+              *) echo "Refusing deployment: unsupported Staging publishable key format."; exit 1 ;;
+            esac
+            unset publishable_key
             git fetch origin "+refs/heads/$DEPLOY_BRANCH:refs/remotes/origin/$DEPLOY_BRANCH"
             git reset --hard "origin/$DEPLOY_BRANCH"
             docker compose --env-file .env.production build --no-cache
