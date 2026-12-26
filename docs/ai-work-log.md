@@ -312,3 +312,19 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
   delivery BLOCKED (no custom SMTP; built-in mailer refuses non-team addresses, 2 mails/hour).
 - Staging Auth: redirect allow list set to `http://127.0.0.1:8080/**` (staging only).
 - CI: branch-ci also runs on mvp/launch-readiness; generated-file exclusion fixed to `src/routeTree.gen.ts`.
+
+## 2026-12-26 Hark: mobile sign-in and role workspaces (branch hark/phone-auth-role-panels, from mvp/launch-readiness)
+- Sign-up / sign-in with mobile + password on Supabase Auth's own phone identity (no code sent in the
+  test phase: staging Auth phone provider on, "Confirm phone" off). Profile keeps name + mobile,
+  `phone_verified_at` stays empty. Existing switches `platform_settings.booking_requires_verified_phone`
+  and `salon_owner_requires_verified_phone` (both false) remain the policy for later.
+- Older email / Google / Lovable accounts keep signing in; they can add a sign-in mobile (server, Auth
+  admin API; one account per number, never merged). Profile mobile of a mobile account = its sign-in.
+- Password: change works for mobile accounts (checks current password with the mobile); no SMS
+  recovery yet, so a platform admin can issue a temporary password (audited in admin_audit_log).
+- Roles: workspaces (owner, manager, receptionist, specialist, customer, admin), top-bar switcher,
+  hub redesign ("Orchid Glow", docs/design/role-panels.md), sign-in lands in the only work place.
+- Migration 0018 (written, PGlite-checked, NOT applied anywhere): receptionist front desk (read
+  bookings, set status) and invite_member_user (invite an account by id, for mobile-only accounts).
+  The app calls it through `src/lib/db-0018.ts` until types.ts is regenerated.
+- Real browser E2E on staging: scripts/staging/e2e/phone-auth-roles.e2e.mjs.

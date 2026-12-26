@@ -46,7 +46,7 @@ export function RoleIcon({ kind, className }: { kind: WorkspaceKind; className?:
 
 export function RoleChip({ kind }: { kind: WorkspaceKind }) {
   return (
-    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", ROLE_TONE[kind])}>
+    <span className={cn("w-fit rounded-full px-2.5 py-0.5 text-xs font-bold", ROLE_TONE[kind])}>
       {WORKSPACE_LABEL[kind]}
     </span>
   );

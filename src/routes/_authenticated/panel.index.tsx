@@ -409,7 +409,9 @@ function WorkspaceCard({ workspace: w }: { workspace: Workspace }) {
       </Link>
       {manages && (
         <div className="grid gap-3">
-          <StatusBadge status={status} />
+          <span className="w-fit">
+            <StatusBadge status={status} />
+          </span>
           <div className="grid grid-cols-4 gap-2 text-center text-[11px] font-bold">
             <QuickLink to="/panel/$slug" slug={w.salon.slug} icon={Settings} label="تنظیمات" />
             <QuickLink to="/panel/$slug/catalog" slug={w.salon.slug} icon={Users} label="خدمات" />
@@ -522,7 +524,9 @@ function AccountSecurity({
           </button>
         </form>
       )}
-      {(loginPhone || email) && <ChangePasswordForm email={email} phone={loginPhone} />}
+      {(loginPhone || email) && (
+        <ChangePasswordForm email={email} phone={loginPhone} className="mt-4 bg-secondary/40" />
+      )}
     </section>
   );
 }

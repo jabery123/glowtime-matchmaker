@@ -25,9 +25,14 @@ export interface AuthAdmin {
 export type AccountResult =
   { ok: true } | { ok: false; reason: "taken" | "invalid" | "forbidden" | "failed" };
 
+// GoTrue answers "phone_exists" on sign-up but a raw unique violation on users_phone_key from the
+// admin update (seen on staging, 2026-12-26), so both count as taken.
 const isTaken = (e: { message: string; code?: string | undefined }) =>
   e.code === "phone_exists" ||
-  /already (been )?registered|already exists|phone_exists/i.test(e.message);
+  e.code === "23505" ||
+  /already (been )?registered|already exists|phone_exists|users_phone_key|duplicate key/i.test(
+    e.message,
+  );
 
 /**
  * Adds a sign-in mobile to an account that has none yet (an older email, Google or Lovable account),
@@ -40,14 +45,20 @@ export async function addLoginMobile(
   admin: AuthAdmin,
   me: { id: string; phone: string | null },
   mobile: string,
+  /** The account that already signs in with this number, if any (account-lookup.server). */
+  signsInWith: (mobile: string) => Promise<string | null> = async () => null,
 ): Promise<AccountResult> {
   if (me.phone) return { ok: false, reason: "invalid" }; // changing a sign-in number needs a real check
+  const owner = await signsInWith(mobile);
+  if (owner && owner !== me.id) return { ok: false, reason: "taken" };
   const { error } = await admin.updateUserById(me.id, {
     phone: toAuthPhone(mobile),
     phone_confirm: true,
   });
   if (error) {
-    if (isTaken(error)) return { ok: false, reason: "taken" };
+    // Supabase's admin update reports a number held by another account only as a generic
+    // "Error updating user" (staging, 2026-12-26); Auth's unique number is what refused it.
+    if (isTaken(error) || (await signsInWith(mobile))) return { ok: false, reason: "taken" };
     console.error("[account] add mobile failed", error.message);
     return { ok: false, reason: "failed" };
   }

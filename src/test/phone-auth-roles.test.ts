@@ -169,6 +169,19 @@ describe("account identity", () => {
     ).toEqual({ ok: false, reason: "invalid" });
     expect(admin.updateUserById).not.toHaveBeenCalled();
   });
+  it("refuses a number another account signs in with before touching Auth", async () => {
+    const { db } = fakeProfiles([]);
+    const admin = { updateUserById: vi.fn(), getUserById: vi.fn() };
+    const r = await addLoginMobile(
+      db as never,
+      admin,
+      { id: "me", phone: null },
+      "09121234567",
+      async () => "someone-else",
+    );
+    expect(r).toEqual({ ok: false, reason: "taken" });
+    expect(admin.updateUserById).not.toHaveBeenCalled();
+  });
   it("finds an account only when Supabase Auth signs it in with that number", async () => {
     const { db } = fakeProfiles([{ user_id: "spoof" }, { user_id: "real" }]);
     const admin = {

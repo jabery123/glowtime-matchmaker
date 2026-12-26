@@ -4,13 +4,17 @@ import { inputClass, primaryButton } from "@/components/account/AccountParts";
 import { supabase } from "@/integrations/supabase/client";
 import { changePassword } from "@/lib/password-actions";
 import { toAuthPhone } from "@/lib/phone-auth";
+import { cn } from "@/lib/utils";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
 
 /** Account settings: change the password of a signed-in user (current password required). */
 export function ChangePasswordForm({
   email,
   phone,
+  className = "mt-8 bg-card",
 }: {
+  /** Outer spacing and background; the default fits a page section of its own. */
+  className?: string;
   email: string | null;
   /** The sign-in mobile (09xxxxxxxxx); preferred over the email when the account has both. */
   phone: string | null;
@@ -64,7 +68,7 @@ export function ChangePasswordForm({
   }
 
   return (
-    <section className="mt-8 rounded-2xl border bg-card p-5">
+    <section className={cn("rounded-2xl border p-5", className)}>
       <h2 className="font-bold">تغییر رمز عبور</h2>
       {hasPassword === false ? (
         <p className="mt-2 text-sm leading-7 text-muted-foreground">

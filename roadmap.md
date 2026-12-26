@@ -61,6 +61,8 @@ been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
 - [ ] Customer sees own visits by tracking code + phone (before SMS exists)
 - [ ] Cancel and reschedule own visit, under each salon's cancellation rule (hours before, limit)
 - [ ] Customer sign-in and "my visits" (moves to phone + SMS code in Phase 8)
+- [x] Mobile + password sign-up / sign-in (no code in the test phase), role workspaces and switcher, receptionist front desk (needs 0018), invite by mobile (needs 0018) — branch `hark/phone-auth-role-panels`
+- [ ] SMS verification of mobile numbers and SMS password recovery (provider needed)
 - [x] Password: forgot, reset from email link, change from account (Supabase Auth; branch `hark/account-password-recovery`, Dashboard redirect URL needed)
 
 ## Phase 5: Showcase and trust

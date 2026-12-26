@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { findAccountByMobile } from "./account-lookup.server";
 import { addLoginMobile, adminSetTemporaryPassword } from "./account.server";
 import { fromAuthPhone } from "./phone-auth";
 import { cleanMobile } from "./registration-rules";
@@ -30,6 +31,7 @@ export const addMyLoginMobile = createServerFn({ method: "POST" })
       supabaseAdmin.auth.admin,
       { id: context.userId, phone: loginPhone(context.claims) },
       data.phone,
+      (m) => findAccountByMobile(supabaseAdmin, supabaseAdmin.auth.admin, m),
     ),
   );
 
