@@ -68,6 +68,7 @@ jobs:
           host: ${{ secrets.ARVAN_HOST }}
           username: ${{ secrets.ARVAN_USER }}
           key: ${{ secrets.ARVAN_SSH_KEY }}
+          passphrase: ${{ secrets.ARVAN_SSH_PASSPHRASE }}
           envs: SALONOS_ENV
           script_stop: true
           script: |
