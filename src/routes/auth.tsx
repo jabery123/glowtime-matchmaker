@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import { explainPasswordError } from "@/lib/auth-messages";
-import { updateMyProfile } from "@/lib/registration.functions";
 import { explainPhoneAuthError, toAuthPhone } from "@/lib/phone-auth";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
 import { cleanMobile, cleanPersonName } from "@/lib/registration-rules";
@@ -116,7 +115,6 @@ function PasswordInput({
  */
 function PhoneForm({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
-  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -129,8 +127,6 @@ function PhoneForm({ onDone }: { onDone: () => void }) {
       return setMessage(
         `رمز عبور باید دست‌کم ${MIN_PASSWORD_LENGTH.toLocaleString("fa-IR")} نویسه باشد.`,
       );
-    const fullName = mode === "signUp" ? cleanPersonName(name) : null;
-    if (mode === "signUp" && !fullName) return setMessage("نام و نام خانوادگی را کامل بنویسید.");
     setBusy(true);
     setMessage(null);
     try {
@@ -145,23 +141,14 @@ function PhoneForm({ onDone }: { onDone: () => void }) {
       const { data, error } = await supabase.auth.signUp({
         phone: toAuthPhone(mobile),
         password,
-        options: { data: { full_name: fullName } },
+        options: { data: {} },
       });
       if (error) return setMessage(explainPhoneAuthError(error.message));
       if (!data.session)
         return setMessage(
           "حساب ساخته شد ولی ورود خودکار در این محیط فعال نیست. از بخش «ورود» وارد شوید.",
         );
-      // The profile keeps the name and the same number (unverified until a real check).
-      const saved = await updateMyProfile({
-        data: { fullName: fullName ?? "", phone: mobile },
-      }).catch(() => null);
-      if (!saved?.ok) {
-        console.error("[auth] profile not saved after sign-up", saved);
-        return setMessage(
-          "حساب ساخته شد، اما ذخیره نام و موبایل در پروفایل کامل نشد. به بخش «ورود» بروید و با همین شماره وارد شوید؛ سپس اطلاعات حساب را تکمیل کنید.",
-        );
-      }
+      // Account creation is complete at this point. Role-specific profile details are collected in the panel.
       onDone();
     } catch (error) {
       setMessage(explainPhoneAuthError(error instanceof Error ? error.message : String(error)));
@@ -201,17 +188,6 @@ function PhoneForm({ onDone }: { onDone: () => void }) {
           </button>
         ))}
       </div>
-      {mode === "signUp" && (
-        <label className="grid gap-1.5 text-sm font-bold">
-          نام و نام خانوادگی
-          <input
-            className={field}
-            autoComplete="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </label>
-      )}
       <label className="grid gap-1.5 text-sm font-bold" htmlFor="auth-phone">
         شماره موبایل
       </label>
@@ -249,8 +225,7 @@ function PhoneForm({ onDone }: { onDone: () => void }) {
       </Button>
       {mode === "signUp" && (
         <p className="text-xs leading-6 text-muted-foreground">
-          حساب بلافاصله ساخته می‌شود و کدی فرستاده نمی‌شود. شماره شما تا تأیید واقعی «تأییدنشده»
-          می‌ماند.
+          حساب با شماره موبایل و رمز عبور فوراً ساخته می‌شود؛ نام و اطلاعات تکمیلی را بعداً در پنل متناسب با نقش خود وارد می‌کنید. هیچ کدی ارسال نمی‌شود.
         </p>
       )}
       {mode === "signIn" && (
