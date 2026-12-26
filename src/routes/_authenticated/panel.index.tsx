@@ -16,7 +16,6 @@ import {
   CheckCircle2,
   CircleAlert,
   LogOut,
-  Plus,
   Settings,
   Smartphone,
   Store,
@@ -307,20 +306,14 @@ function PanelHome() {
               ))}
             </ul>
           )}
-          <Link to="/" className={cn(linkPrimary, "mt-4")}>
+          <Link to="/salons" className={cn(linkPrimary, "mt-4")}>
             <CalendarDays className="size-4" />
             رزرو نوبت تازه
           </Link>
         </section>
 
         <section>
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-extrabold">محیط‌های کاری</h2>
-            <Link to="/panel/register" className={linkOutline}>
-              <Plus className="size-4" />
-              ثبت سالن
-            </Link>
-          </div>
+          <h2 className="font-extrabold">محیط‌های کاری</h2>
           {workspaces.length === 0 ? (
             <div className="card-elevated mt-3 rounded-3xl p-5">
               <div className="flex items-center gap-3">
@@ -330,8 +323,8 @@ function PanelHome() {
                 <p className="font-bold">هنوز در سالنی کار نمی‌کنید</p>
               </div>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                صاحب سالن هستید؟ سالن خود را ثبت کنید؛ پس از بررسی مدیر پلتفرم برای رزرو عمومی منتشر
-                می‌شود. متخصص یا منشی هستید؟ سالن با همین شماره موبایل شما را دعوت می‌کند.
+                برای دسترسی به محیط کاری سالن، باید از سوی مالک یا مدیر همان سالن دعوت شوید. ثبت سالن
+                مسیر مستقلی در منوی اصلی سایت دارد.
               </p>
             </div>
           ) : (
