@@ -3,9 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronRight } from "lucide-react";
-import SalonCard from "@/components/site/SalonCard";
 import { getHomeSalons } from "@/lib/home-data";
-import { serviceNamesOf } from "@/lib/salon-helpers";
 import { toast } from "sonner";
 import { outlineButton } from "@/components/account/AccountParts";
 import { clock, jalaliLong, minutesText, toman } from "@/lib/format";
@@ -112,7 +110,33 @@ function SalonDirectory() {
       ) : (
         <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {salons.map((salon) => (
-            <SalonCard key={salon.slug} salon={salon} serviceNames={serviceNamesOf(salon, services)} />
+            <Link
+              key={salon.slug}
+              to="/salon/$slug"
+              params={{ slug: salon.slug }}
+              className="group overflow-hidden rounded-3xl border bg-card transition hover:border-primary"
+            >
+              {salon.image ? (
+                <img
+                  src={salon.image}
+                  alt={`فضای نمونه ${salon.name}`}
+                  loading="lazy"
+                  className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              ) : (
+                <div className="h-48 bg-secondary" />
+              )}
+              <div className="p-4">
+                <h2 className="font-extrabold">{salon.name}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{salon.city}</p>
+                {salon.tagline && (
+                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
+                    {salon.tagline}
+                  </p>
+                )}
+                <p className="mt-3 text-sm font-bold text-primary">مشاهده خدمات و رزرو نوبت</p>
+              </div>
+            </Link>
           ))}
         </div>
       )}
