@@ -368,11 +368,11 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 
 ## Customer navigation and salon registration (2026-12-27)
 
-- `/salons` is the dedicated customer directory. Customers choose a salon there and continue to
-  `/salon/:slug` for service, specialist and time selection. Account actions for a new booking link
-  to `/salons`, not to the homepage as a generic destination.
-- Salon owners enter registration through the public `/salon-register` menu route. Signed-out users
-  authenticate first; the validated `next=salon-register` intent returns them to `/panel/register`.
-  The customer account panel is not a salon-registration entry point.
+- The authenticated booking history route `/bookings?new=1` shows a salon chooser while
+  preserving the account shell. Customers select a salon there and continue to `/salon/:slug` for
+  service, specialist and time selection. New-booking actions must not send customers to the homepage.
+- Salon owners enter registration through the separate public menu action `/auth?next=salon-register`.
+  After authentication the validated intent returns them to `/panel/register`. The customer account
+  panel is not a salon-registration entry point.
 - Salon logos, salon photos, specialist photos and line/service portfolios remain a separate Phase 5
   deliverable. Demo imagery is not uploaded salon content.
