@@ -1,0 +1,69 @@
+name: Deploy SalonOS preview to Arvan VPS
+
+on:
+  push:
+    branches:
+      - preview/salonos-orchid-integration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salonos-arvan-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Deploy preview over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          SALONOS_ENV: ${{ secrets.SALONOS_ENV }}
+          DEPLOY_BRANCH: ${{ github.ref_name }}
+        with:
+          host: ${{ secrets.ARVAN_HOST }}
+          username: ${{ secrets.ARVAN_USER }}
+          key: ${{ secrets.ARVAN_SSH_KEY }}
+          passphrase: ${{ secrets.ARVAN_SSH_PASSPHRASE }}
+          envs: SALONOS_ENV,DEPLOY_BRANCH
+          command_timeout: 25m
+          script: |
+            set -eu
+            case "$DEPLOY_BRANCH" in
+              preview/salonos-orchid-integration) ;;
+              *) echo "Refusing unexpected deployment branch"; exit 1 ;;
+            esac
+            printf '%s' "$SALONOS_ENV" | grep -q 'hafrlbsrjbusxciaidjb' || {
+              echo "Refusing deployment: VPS environment is not configured for SalonOS Staging."
+              exit 1
+            }
+            cd /opt/salonos
+            test -d .git
+            printf '%s\\n' "$SALONOS_ENV" > .env.production
+            chmod 600 .env.production
+            git fetch origin "+refs/heads/$DEPLOY_BRANCH:refs/remotes/origin/$DEPLOY_BRANCH"
+            git reset --hard "origin/$DEPLOY_BRANCH"
+            docker compose --env-file .env.production up -d --build --remove-orphans
+            healthy=0
+            for attempt in $(seq 1 36); do
+              status="$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/ || true)"
+              if [ "$status" -ge 200 ] && [ "$status" -lt 400 ]; then
+                echo "APP_HTTP_STATUS=$status"
+                healthy=1
+                break
+              fi
+              sleep 5
+            done
+            docker compose --env-file .env.production ps
+            if [ "$healthy" -ne 1 ]; then
+              docker compose --env-file .env.production logs --tail=100 salonos
+              exit 1
+            fi
+            if systemctl is-active --quiet nginx; then
+              echo "NGINX_STATUS=active"
+            else
+              echo "NGINX_STATUS=inactive_or_missing"
+            fi

@@ -156,7 +156,12 @@ function PhoneForm({ onDone }: { onDone: () => void }) {
       const saved = await updateMyProfile({
         data: { fullName: fullName ?? "", phone: mobile },
       }).catch(() => null);
-      if (!saved?.ok) console.error("[auth] profile not saved after sign-up", saved);
+      if (!saved?.ok) {
+        console.error("[auth] profile not saved after sign-up", saved);
+        return setMessage(
+          "حساب ساخته شد، اما ذخیره نام و موبایل در پروفایل کامل نشد. به بخش «ورود» بروید و با همین شماره وارد شوید؛ سپس اطلاعات حساب را تکمیل کنید.",
+        );
+      }
       onDone();
     } catch (error) {
       setMessage(explainPhoneAuthError(error instanceof Error ? error.message : String(error)));

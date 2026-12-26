@@ -55,10 +55,39 @@ function check<T>(result: { data: T | null; error: { message: string } | null })
 }
 
 export async function listSalons() {
+  const db = publicClient();
   const rows = check(
-    await publicClient().from("salons").select("name, slug, tagline, city, address").order("name"),
+    await db.from("salons").select("id, name, slug, tagline, city, address").order("name"),
   );
-  return rows;
+  if (rows.length === 0) return [];
+
+  // Match the customer catalogue: only services belonging to active/public lines are discoverable.
+  const salonIds = rows.map((row) => row.id);
+  const [lineResult, serviceResult] = await Promise.all([
+    db.from("lines").select("id").in("salon_id", salonIds),
+    db.from("services").select("salon_id, line_id, zone").in("salon_id", salonIds),
+  ]);
+  const activeLineIds = new Set(check(lineResult).map((line) => line.id));
+  const categoryByZone: Record<string, string> = {
+    hair: "hair",
+    face: "skin",
+    hands: "nails",
+    feet: "nails",
+    body: "spa",
+  };
+  const bySalon = new Map<string, string[]>();
+  for (const service of check(serviceResult)) {
+    if (!activeLineIds.has(service.line_id)) continue;
+    const category = categoryByZone[service.zone];
+    if (!category) continue;
+    const values = bySalon.get(service.salon_id) ?? [];
+    values.push(category);
+    bySalon.set(service.salon_id, values);
+  }
+  return rows.map((row) => ({
+    ...row,
+    services: [...new Set(bySalon.get(row.id) ?? [])],
+  }));
 }
 
 export async function loadCatalog(slug: string) {

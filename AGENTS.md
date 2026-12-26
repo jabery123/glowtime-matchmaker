@@ -1,33 +1,13 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+# SalonOS — AI and repository instructions
 
-## What Lovable manages
+## Source of truth, ownership and approval
 
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
-
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
+- GitHub is the single source of truth for application code, configuration, database migrations and technical documentation. The project does not depend on Lovable for editing, schema changes, migrations, builds or deployment.
+- AI agents may inspect the repository and report findings. They must not create or edit branches, commits, files, pull requests, or database state unless the owner explicitly authorizes those write actions. Permission is task-scoped; never assume it continues for later tasks.
+- Never push directly to `main`, force-push, or rewrite published history. Use a dedicated task/integration branch.
+- Database migrations are versioned in `drizzle/migrations/` and tracked in the Drizzle journal. Review and test migrations before applying them. Staging and Production are separate: a staging approval is never permission to change Production.
+- Never place secrets in the repository. Keep deployment and database credentials in the VPS environment or GitHub Actions secrets.
+- Generated files should be changed only by their generating tool or command.
 
 ## Project rules
 
@@ -43,7 +23,7 @@ use the editor.
 
 ## AI collaboration workflow
 
-Before starting a task, read `docs/ai-work-log.md` in addition to this file, `docs/PROJECT_GUIDE.md` and `roadmap.md`.
+Before starting a task, read `docs/ai-work-log.md` in addition to this file, `docs/PROJECT_GUIDE.md` and `roadmap.md`. Before any repository or database write, verify that the owner explicitly authorized that exact scope.
 
 - Do not repeat a full project, architecture or security audit by default. Prior reviews and open findings are recorded in `docs/ai-work-log.md`; work on the assigned item only.
 - Use a dedicated branch for each task. Never push directly to `main` or rewrite published history.

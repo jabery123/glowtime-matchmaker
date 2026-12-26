@@ -328,3 +328,11 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
   bookings, set status) and invite_member_user (invite an account by id, for mobile-only accounts).
   The app calls it through `src/lib/db-0018.ts` until types.ts is regenerated.
 - Real browser E2E on staging: scripts/staging/e2e/phone-auth-roles.e2e.mjs.
+
+
+## 2026-12-26 — Hark + Base44 integration preview
+
+- Hark mobile/password authentication, role workspaces and account management are integrated with the existing SalonOS feature stack on a dedicated preview branch.
+- Base44 homepage components are adapted to the real SalonOS public salon/service queries. No fictitious price, specialist-count or image fields are read from the database; missing optional data stays empty.
+- The Lovable-specific migration-ownership block was removed. GitHub is the source of truth; repository/database writes require explicit owner approval.
+- The Arvan preview workflow is scoped to the preview branch and checks that the deployment environment points to Staging project `hafrlbsrjbusxciaidjb`.

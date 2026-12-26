@@ -200,3 +200,35 @@
       0 12px 32px -16px oklch(0.35 0.12 340 / 0.25);
   }
 }
+
+/* Base44 homepage palette — compatible with Orchid Glow account and role surfaces. */
+@theme {
+  --color-brand-cream: oklch(0.98 0.008 75);
+  --color-brand-sand: oklch(0.93 0.025 70);
+  --color-brand-ink: oklch(0.24 0.015 345);
+  --color-brand-gold: oklch(0.72 0.11 80);
+  --color-brand-gold-deep: oklch(0.62 0.11 80);
+  --color-brand-plum: oklch(0.22 0.04 345);
+  --color-brand-muted: oklch(0.48 0.02 65);
+  --color-brand-line: oklch(0.9 0.02 70);
+}
+@layer components {
+  .arch { border-radius: 999px 999px 18px 18px; }
+  .arch-soft { border-radius: 130px 130px 18px 18px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    font-size: 12px; font-weight: 500; line-height: 1;
+    color: var(--color-brand-gold-deep);
+  }
+  .eyebrow::before {
+    content: ""; display: block; width: 24px; height: 1px;
+    background: currentColor; opacity: 0.55;
+  }
+  .eyebrow-center::before { display: none; }
+  .rise { animation: rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
