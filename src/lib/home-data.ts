@@ -1,4 +1,5 @@
 import { getSalons } from "@/lib/booking.functions";
+import { salonCoverImage } from "@/lib/demo-media";
 
 const CATEGORIES = [
   { slug: "hair", name: "مو" },
@@ -15,7 +16,7 @@ export async function getHomeSalons() {
     city: row.city,
     area: row.address ?? "",
     tagline: row.tagline ?? "",
-    image: "",
+    image: salonCoverImage(row.slug),
     services: row.services ?? [],
     price_from: 0,
     specialists_count: 0,
