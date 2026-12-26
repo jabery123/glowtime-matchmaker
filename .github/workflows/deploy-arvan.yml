@@ -1,11 +1,6 @@
 name: Deploy SalonOS to Arvan VPS
 
 on:
-  push:
-    branches:
-      - deploy/arvan-vps
-    paths:
-      - '.github/workflows/deploy-arvan.yml'
   workflow_dispatch:
 
 permissions:
@@ -35,7 +30,7 @@ jobs:
             set -eu
             cd /opt/salonos
             test -d .git
-            printf '%s\\n' "$SALONOS_ENV" > .env.production
+            printf '%s\n' "$SALONOS_ENV" > .env.production
             chmod 600 .env.production
             git fetch origin +refs/heads/deploy/arvan-vps:refs/remotes/origin/deploy/arvan-vps
             git reset --hard origin/deploy/arvan-vps
@@ -61,4 +56,4 @@ jobs:
               echo "NGINX_STATUS=inactive_or_missing"
             fi
             echo "PUBLIC_LISTENERS:"
-            ss -lnt | grep -E ':(80|443|3000)\\b' || true
+            ss -lnt | grep -E ':(80|443|3000)\b' || true
