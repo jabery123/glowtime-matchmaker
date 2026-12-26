@@ -64,6 +64,8 @@ const invitationRow = z.object({
 export type Invitation = { id: string; role: MemberRole; salonName: string; city: string };
 export type Account = {
   profile: Profile | null;
+  /** How this account signs in: its Supabase Auth email and mobile (09xxxxxxxxx), when it has them. */
+  login: { email: string | null; phone: string | null };
   invitations: Invitation[];
   isAdmin: boolean;
   requireVerifiedPhone: boolean;
@@ -71,7 +73,7 @@ export type Account = {
 
 export async function loadAccount(
   base: SupabaseClient<Database>,
-  me: { id: string; email: string },
+  me: { id: string; email: string; phone?: string | null },
 ): Promise<Account> {
   const db = base;
   const claimed = await db.rpc("claim_my_memberships");
@@ -102,6 +104,7 @@ export async function loadAccount(
       phone: p.phone,
       phoneVerified: p.phone_verified_at !== null,
     },
+    login: { email: me.email || null, phone: me.phone ?? null },
     // A manager also sees the invitations they sent; keep only the ones addressed to me.
     invitations: z
       .array(invitationRow)

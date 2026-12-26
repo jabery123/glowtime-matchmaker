@@ -225,7 +225,15 @@ describe("my salons", () => {
       ],
     });
     expect(await listMySalons(db, ME.email, ME.id)).toEqual([
-      { name: "A", slug: "a", city: "", salonStatus: "draft", role: "manager", specialistId: null },
+      {
+        name: "A",
+        slug: "a",
+        city: "",
+        salonStatus: "draft",
+        role: "manager",
+        memberRole: "owner",
+        specialistId: null,
+      },
     ]);
   });
 });

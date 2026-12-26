@@ -5,10 +5,12 @@ import type { TimeOffInput, Window } from "./schedule-rules";
 import type { Permissions } from "./staff-rules";
 
 export type StaffResult =
-  { ok: true } | { ok: false; reason: "forbidden" | "invalid" | "taken" | "failed" };
+  { ok: true } | { ok: false; reason: "forbidden" | "invalid" | "taken" | "failed" | "no_account" };
 
 export type StaffChange =
   | { kind: "grant"; specialistId: string; email: string; permissions: Permissions }
+  /** The same invitation for an account that signs in with this mobile (0018). */
+  | { kind: "grantPhone"; specialistId: string; phone: string; permissions: Permissions }
   | { kind: "permissions"; memberId: string; permissions: Permissions }
   | { kind: "revoke"; memberId: string }
   | { kind: "addStation"; name: string; lineId: string | null }

@@ -355,3 +355,15 @@ PRs #1-#8. `types.ts` there matches schema 0017. Server code uses the typed clie
 `scripts/staging/e2e/` (see its README): Playwright drives the app (vite dev with staging env) against
 staging only. `booking.e2e.mjs` covers the guest booking path and its guards; `password-reset.e2e.mjs`
 covers recovery link → new password → sign-in. Email delivery needs custom SMTP on Supabase Auth.
+
+## 12. Mobile sign-in and role workspaces (Hark, 2026-12-26)
+
+- Auth: `src/lib/phone-auth.ts` (09xxxxxxxxx <-> +989..., Persian errors), `/auth` mobile first;
+  `src/lib/account.server.ts` (add sign-in mobile, admin temporary password) via
+  `account.functions.ts`; `account-lookup.server.ts` finds an account by its Auth sign-in number.
+- Workspaces: `src/lib/workspaces.ts`, `components/shell/WorkspaceBar.tsx` (on every signed-in page),
+  hub `/panel` (`?landing=1` after sign-in).
+- Supabase Auth settings needed in every environment: phone provider enabled, "Confirm phone" off
+  (test phase). Production (Lovable Cloud) still has to be switched by the owner.
+- Migration 0018 adds the receptionist front desk and invite_member_user; until applied, receptionists
+  see no bookings and invite-by-mobile is refused.

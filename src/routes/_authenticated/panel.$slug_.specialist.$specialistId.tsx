@@ -139,6 +139,7 @@ const RESULT_ERROR: Record<Exclude<StaffResult, { ok: true }>["reason"], string>
   invalid: "مقدارها درست نیست یا بیرون از ساعات کاری سالن است. دوباره بررسی کنید.",
   taken: "با ساعت یا مورد دیگری تداخل دارد.",
   failed: "ذخیره نشد. دوباره تلاش کنید.",
+  no_account: "حسابی با این شماره پیدا نشد.",
 };
 
 /** One mutation for every change on this page; it refreshes the workspace and the customer suggestions. */

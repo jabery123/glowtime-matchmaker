@@ -70,9 +70,15 @@ export const actionsFor = (status: SalonStatus): ReviewAction[] =>
 export const needsReason = (action: ReviewAction) =>
   action === "reject" || action === "request_completion" || action === "suspend";
 
-/** An Iranian mobile number as stored (09xxxxxxxxx), or null. Accepts Persian digits and +98. */
+/**
+ * An Iranian mobile number as stored (09xxxxxxxxx), or null. Accepts Persian/Arabic digits, spaces
+ * and dashes, and the +98 / 0098 / 98 prefixes or a missing leading zero (9xxxxxxxxx).
+ */
 export function cleanMobile(raw: string): string | null {
-  const phone = normalizePhone(raw.trim());
+  const phone = normalizePhone(raw.trim())
+    .replace(/^0098/, "0")
+    .replace(/^98(?=9\d{9}$)/, "0")
+    .replace(/^(?=9\d{9}$)/, "0");
   return /^09\d{9}$/.test(phone) ? phone : null;
 }
 

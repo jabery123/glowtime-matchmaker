@@ -63,6 +63,14 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-orchid: var(--orchid);
+  --color-champagne: var(--champagne);
+  --color-role-customer: var(--role-customer);
+  --color-role-owner: var(--role-owner);
+  --color-role-manager: var(--role-manager);
+  --color-role-receptionist: var(--role-receptionist);
+  --color-role-specialist: var(--role-specialist);
+  --color-role-admin: var(--role-admin);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -107,6 +115,15 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+  /* "Orchid Glow" (docs/design/role-panels.md): plum -> orchid -> champagne, one hue per role. */
+  --orchid: oklch(0.6 0.2 345);
+  --champagne: oklch(0.86 0.09 75);
+  --role-customer: oklch(0.6 0.12 195);
+  --role-owner: oklch(0.45 0.16 340);
+  --role-manager: oklch(0.52 0.17 305);
+  --role-receptionist: oklch(0.66 0.15 60);
+  --role-specialist: oklch(0.6 0.19 15);
+  --role-admin: oklch(0.45 0.15 270);
 }
 
 .dark {
@@ -154,5 +171,32 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+  }
+}
+
+/* Orchid Glow surfaces (account, hub and role panels). */
+@layer utilities {
+  .bg-orchid-glow {
+    background-image:
+      radial-gradient(120% 90% at 100% 0%, oklch(0.86 0.09 75 / 0.55) 0%, transparent 55%),
+      radial-gradient(90% 80% at 0% 100%, oklch(0.6 0.2 345 / 0.55) 0%, transparent 60%),
+      linear-gradient(
+        135deg,
+        oklch(0.32 0.11 330) 0%,
+        oklch(0.42 0.16 340) 55%,
+        oklch(0.5 0.17 15) 100%
+      );
+  }
+  .bg-orchid-soft {
+    background-image:
+      radial-gradient(100% 60% at 100% 0%, oklch(0.93 0.05 75 / 0.9) 0%, transparent 60%),
+      radial-gradient(80% 60% at 0% 30%, oklch(0.93 0.05 345 / 0.8) 0%, transparent 65%);
+  }
+  .card-elevated {
+    background-color: var(--color-card);
+    border: 1px solid oklch(0.9 0.02 340 / 0.7);
+    box-shadow:
+      0 1px 2px oklch(0.3 0.08 340 / 0.06),
+      0 12px 32px -16px oklch(0.35 0.12 340 / 0.25);
   }
 }

@@ -1,9 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { findAccountByMobile } from "./account-lookup.server";
 import { OFFER_LIMITS } from "./offer-rules";
 import { cleanName, NAME_MAX, ZONES } from "./catalog-rules";
 import { DAY_MINUTES, REASON_MAX, isValidDay } from "./schedule-rules";
+import { cleanMobile } from "./registration-rules";
 import { cleanEmail } from "./staff-rules";
 import {
   listMySalons,
@@ -14,6 +17,17 @@ import {
 } from "./staff.server";
 
 const slug = z.string().min(1).max(60);
+const mobile = z
+  .string()
+  .max(20)
+  .transform((raw, ctx) => {
+    const clean = cleanMobile(raw);
+    if (clean === null) {
+      ctx.addIssue({ code: "custom", message: "Not a mobile number" });
+      return z.NEVER;
+    }
+    return clean;
+  });
 const id = z.guid();
 const day = z.string().refine(isValidDay, "Invalid calendar date");
 const minute = z.number().int().min(0).max(DAY_MINUTES);
@@ -77,6 +91,7 @@ export const updateStaff = createServerFn({ method: "POST" })
         slug,
         change: z.discriminatedUnion("kind", [
           z.object({ kind: z.literal("grant"), specialistId: id, email, permissions }),
+          z.object({ kind: z.literal("grantPhone"), specialistId: id, phone: mobile, permissions }),
           z.object({ kind: z.literal("permissions"), memberId: id, permissions }),
           z.object({ kind: z.literal("revoke"), memberId: id }),
           z.object({ kind: z.literal("addStation"), name, lineId: id.nullable() }),
@@ -92,7 +107,9 @@ export const updateStaff = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) =>
-    saveStaffChange(context.supabase, data.slug, callerEmail(context.claims), data.change),
+    saveStaffChange(context.supabase, data.slug, callerEmail(context.claims), data.change, (m) =>
+      findAccountByMobile(supabaseAdmin, supabaseAdmin.auth.admin, m),
+    ),
   );
 
 /** One specialist's services, hours for a month and time off; null when the caller may not see them. */
