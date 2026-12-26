@@ -20,6 +20,9 @@ export default function SalonCard({ salon, serviceNames = [] }) {
           <MapPin className="h-3 w-3 text-brand-gold-deep" />
           {salon.city}
         </span>
+        <span className="absolute left-4 top-4 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur">
+          تصویر نمونه
+        </span>
       </div>
 
       <div className="px-0.5 pt-4">
