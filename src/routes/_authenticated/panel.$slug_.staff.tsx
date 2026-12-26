@@ -6,6 +6,7 @@ import { CalendarClock, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { cleanName } from "@/lib/catalog-rules";
+import { cleanMobile } from "@/lib/registration-rules";
 import type { StaffChange, StaffResult } from "@/lib/staff-changes";
 import { getStaff, updateStaff } from "@/lib/staff.functions";
 import {
@@ -50,8 +51,9 @@ const PERMISSION_LABEL: Record<Permission, { title: string; hint: string }> = {
 const RESULT_ERROR: Record<Exclude<StaffResult, { ok: true }>["reason"], string> = {
   forbidden: "اجازه این تغییر را ندارید",
   invalid: "مقدارها درست نیست.",
-  taken: "این ایمیل یا متخصص قبلاً ثبت شده است.",
+  taken: "این شخص یا متخصص قبلاً دعوت شده یا دسترسی دارد.",
   failed: "ذخیره نشد. دوباره تلاش کنید.",
+  no_account: "با این شماره هنوز حسابی ساخته نشده است. اول خودش با همین شماره ثبت‌نام کند.",
 };
 
 const input = "w-full min-w-0 rounded-xl border bg-background px-3 py-2 text-base";
@@ -215,26 +217,32 @@ function SpecialistCard({
           className="mt-4"
           onSubmit={(e) => {
             e.preventDefault();
-            const clean = cleanEmail(email);
-            if (!clean) {
-              toast.error("ایمیل را درست بنویسید.");
+            // A mobile reaches an account that signs in with that number; an email, the older way.
+            const phone = cleanMobile(email);
+            const clean = phone ? null : cleanEmail(email);
+            if (!phone && !clean) {
+              toast.error("شماره موبایل یا ایمیل را درست بنویسید.");
               return;
             }
             change.mutate(
-              { kind: "grant", specialistId: specialist.id, email: clean, permissions },
+              phone
+                ? { kind: "grantPhone", specialistId: specialist.id, phone, permissions }
+                : { kind: "grant", specialistId: specialist.id, email: clean ?? "", permissions },
               { onSuccess: (r) => r.ok && setEmail("") },
             );
           }}
         >
           <p className="text-sm text-muted-foreground">
-            ایمیل متخصص را بنویسید تا خودش وارد پنل شود و فقط برنامه و خدمات خودش را ببیند.
+            شماره موبایلی را که متخصص با آن در SalonOS ثبت‌نام کرده (یا ایمیلش را) بنویسید تا خودش
+            وارد پنل شود و فقط برنامه و خدمات خودش را ببیند.
           </p>
           <input
-            aria-label="ایمیل متخصص"
+            aria-label="موبایل یا ایمیل متخصص"
             dir="ltr"
-            type="email"
+            type="text"
+            inputMode="email"
             autoComplete="off"
-            placeholder="name@gmail.com"
+            placeholder="09123456789"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={cn(input, "mt-3")}

@@ -3,7 +3,7 @@
  * mirror its rules so the screen only offers what will be accepted, and give the Persian wording.
  */
 import { z } from "zod";
-import type { MemberRole } from "./registration-rules";
+import { cleanMobile, type MemberRole } from "./registration-rules";
 
 export const MEMBER_STATUSES = ["invited", "active", "declined", "removed", "cancelled"] as const;
 export type MemberStatus = (typeof MEMBER_STATUSES)[number];
@@ -110,6 +110,7 @@ export const historyRow = z.object({
 
 export type MemberChange =
   | { kind: "invite"; email: string; role: (typeof INVITABLE_HERE)[number] }
+  | { kind: "invitePhone"; phone: string; role: (typeof INVITABLE_HERE)[number] }
   | { kind: "cancel"; memberId: string }
   | { kind: "setRole"; memberId: string; role: (typeof ASSIGNABLE_ROLES)[number] }
   | { kind: "remove"; memberId: string; note: string };
@@ -120,21 +121,42 @@ export const memberChange = z.discriminatedUnion("kind", [
     email: z.string().trim().toLowerCase().email().max(120),
     role: z.enum(INVITABLE_HERE),
   }),
+  z.object({
+    kind: z.literal("invitePhone"),
+    phone: z
+      .string()
+      .max(20)
+      .transform((raw, ctx) => {
+        const clean = cleanMobile(raw);
+        if (clean === null) {
+          ctx.addIssue({ code: "custom", message: "Not a mobile number" });
+          return z.NEVER;
+        }
+        return clean;
+      }),
+    role: z.enum(INVITABLE_HERE),
+  }),
   z.object({ kind: z.literal("cancel"), memberId: z.guid() }),
   z.object({ kind: z.literal("setRole"), memberId: z.guid(), role: z.enum(ASSIGNABLE_ROLES) }),
   z.object({ kind: z.literal("remove"), memberId: z.guid(), note: z.string().max(300) }),
 ]);
 
 export type MemberResult =
-  { ok: true } | { ok: false; reason: "forbidden" | "invalid" | "taken" | "last_owner" | "failed" };
+  | { ok: true }
+  | {
+      ok: false;
+      reason: "forbidden" | "invalid" | "taken" | "last_owner" | "failed" | "no_account";
+    };
 
 /** Persian message for a refused change. */
 export const RESULT_TEXT: Record<Exclude<MemberResult, { ok: true }>["reason"], string> = {
   forbidden: "اجازه این کار را ندارید.",
   invalid: "این تغییر ممکن نیست. اطلاعات را بررسی کنید.",
-  taken: "این ایمیل یا این متخصص قبلاً دعوت شده یا عضو سالن است.",
+  taken: "این شخص یا این متخصص قبلاً دعوت شده یا عضو سالن است.",
   last_owner: "سالن باید دست‌کم یک مالک فعال داشته باشد. ابتدا عضو دیگری را مالک کنید.",
   failed: "انجام نشد. دوباره تلاش کنید.",
+  no_account:
+    "با این شماره هنوز حسابی ساخته نشده است. از او بخواهید با همین شماره در SalonOS ثبت‌نام کند، بعد دوباره دعوت کنید.",
 };
 
 /** Maps a database error from the 0011 functions to a result. */

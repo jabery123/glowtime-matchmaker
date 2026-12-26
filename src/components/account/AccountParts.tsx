@@ -46,11 +46,14 @@ export function ProfileForm({
   saving,
   onSave,
   submitLabel = "ذخیره",
+  phoneLocked = false,
 }: {
   initial: { fullName: string; phone: string | null };
   saving: boolean;
   onSave: (value: { fullName: string; phone: string }) => void;
   submitLabel?: string;
+  /** The account signs in with this mobile: shown, not editable (the server keeps it anyway). */
+  phoneLocked?: boolean;
 }) {
   const [fullName, setFullName] = useState(initial.fullName);
   const [phone, setPhone] = useState(initial.phone ?? "");
@@ -92,8 +95,15 @@ export function ProfileForm({
           autoComplete="tel"
           placeholder="09xxxxxxxxx"
           value={phone}
+          readOnly={phoneLocked}
+          aria-readonly={phoneLocked}
           onChange={(e) => setPhone(e.target.value)}
         />
+        {phoneLocked && (
+          <span className="text-xs font-normal text-muted-foreground">
+            شماره ورود شماست و از اینجا تغییر نمی‌کند.
+          </span>
+        )}
       </label>
       {problem && (
         <p role="alert" className="text-sm text-destructive">

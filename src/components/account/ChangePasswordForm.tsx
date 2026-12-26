@@ -3,10 +3,18 @@ import { Link } from "@tanstack/react-router";
 import { inputClass, primaryButton } from "@/components/account/AccountParts";
 import { supabase } from "@/integrations/supabase/client";
 import { changePassword } from "@/lib/password-actions";
+import { toAuthPhone } from "@/lib/phone-auth";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
 
 /** Account settings: change the password of a signed-in user (current password required). */
-export function ChangePasswordForm({ email }: { email: string }) {
+export function ChangePasswordForm({
+  email,
+  phone,
+}: {
+  email: string | null;
+  /** The sign-in mobile (09xxxxxxxxx); preferred over the email when the account has both. */
+  phone: string | null;
+}) {
   // Google / Lovable accounts may have no password yet; they set one through the email link.
   const [hasPassword, setHasPassword] = useState<boolean | null>(null);
   const [current, setCurrent] = useState("");
@@ -24,7 +32,11 @@ export function ChangePasswordForm({ email }: { email: string }) {
         const providers = (data.user?.app_metadata?.providers as string[] | undefined) ?? [];
         const identities = data.user?.identities?.map((i) => i.provider) ?? [];
         setHasPassword(
-          providers.includes("email") || identities.includes("email") || providers.length === 0,
+          providers.includes("email") ||
+            providers.includes("phone") ||
+            identities.includes("email") ||
+            identities.includes("phone") ||
+            providers.length === 0,
         );
       })
       .catch(() => active && setHasPassword(true));
@@ -37,7 +49,9 @@ export function ChangePasswordForm({ email }: { email: string }) {
     setBusy(true);
     setMessage(null);
     try {
-      const result = await changePassword(supabase.auth, email, current, password, confirm);
+      const login = phone ? { phone: toAuthPhone(phone) } : email ? { email } : null;
+      if (!login) return;
+      const result = await changePassword(supabase.auth, login, current, password, confirm);
       setMessage({ error: !result.ok, text: result.message });
       if (result.ok) {
         setCurrent("");

@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { WorkspaceBar } from "@/components/shell/WorkspaceBar";
 import { supabase } from "@/integrations/supabase/client";
 
 // Everything under _authenticated/ needs a signed-in user. The session lives in the
@@ -10,5 +11,10 @@ export const Route = createFileRoute("/_authenticated")({
     if (!data.user) throw redirect({ to: "/auth" });
     return { user: { id: data.user.id, email: data.user.email ?? "" } };
   },
-  component: () => <Outlet />,
+  component: () => (
+    <>
+      <WorkspaceBar />
+      <Outlet />
+    </>
+  ),
 });

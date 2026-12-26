@@ -42,6 +42,28 @@ async function managedSalon(db: Db, slug: string) {
   return allowed ? salon : null;
 }
 
+/**
+ * The salon behind a slug when the caller works its front desk: owner, manager or receptionist
+ * (my_salon_role, 0013). Reads still go through RLS: receptionists see bookings once 0018 is applied.
+ */
+async function frontDeskSalon(db: Db, slug: string) {
+  const { data: salon, error } = await db
+    .from("salons")
+    .select("id, name, slug")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) fail(error);
+  if (!salon) return null;
+  const [role, admin] = await Promise.all([
+    db.rpc("my_salon_role", { _salon: salon.id }),
+    db.rpc("is_platform_admin"),
+  ]);
+  if (role.error) fail(role.error);
+  if (admin.error) fail(admin.error);
+  const deskRole = role.data === "owner" || role.data === "manager" || role.data === "receptionist";
+  return deskRole || admin.data === true ? salon : null;
+}
+
 export async function loadSalonSettings(db: Db, slug: string) {
   const salon = await managedSalon(db, slug);
   if (!salon) return null;
@@ -127,7 +149,7 @@ export async function saveSettingsChange(
 
 /** A salon's visits on one day with their services, or null when the caller does not manage it. */
 export async function loadDayBookings(db: Db, slug: string, day: string) {
-  const salon = await managedSalon(db, slug);
+  const salon = await frontDeskSalon(db, slug);
   if (!salon) return null;
   const { data, error } = await db
     .from("bookings")
@@ -171,7 +193,7 @@ export async function changeBookingStatus(
   bookingId: string,
   status: BookingStatus,
 ): Promise<SaveResult> {
-  const salon = await managedSalon(db, slug);
+  const salon = await frontDeskSalon(db, slug);
   if (!salon) return { ok: false, reason: "forbidden" };
   const { data: current, error } = await db
     .from("bookings")

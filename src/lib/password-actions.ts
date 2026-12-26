@@ -13,7 +13,9 @@ export interface PasswordAuth {
     options: { redirectTo: string },
   ): Promise<{ error: AuthError }>;
   updateUser(attrs: { password: string }): Promise<{ error: AuthError }>;
-  signInWithPassword(creds: { email: string; password: string }): Promise<{ error: AuthError }>;
+  signInWithPassword(
+    creds: { email: string; password: string } | { phone: string; password: string },
+  ): Promise<{ error: AuthError }>;
   signOut(options: { scope: "global" | "local" | "others" }): Promise<{ error: AuthError }>;
 }
 
@@ -88,7 +90,8 @@ export async function completePasswordRecovery(
  */
 export async function changePassword(
   auth: PasswordAuth,
-  email: string,
+  /** How the account signs in: its email, or its mobile in Supabase Auth form (+989...). */
+  login: { email: string } | { phone: string },
   current: string,
   password: string,
   confirm: string,
@@ -99,7 +102,7 @@ export async function changePassword(
   if (password === current)
     return { ok: false, message: "رمز جدید باید با رمز فعلی فرق داشته باشد." };
   try {
-    const check = await auth.signInWithPassword({ email, password: current });
+    const check = await auth.signInWithPassword({ ...login, password: current });
     if (check.error) {
       if (/invalid login credentials/i.test(check.error.message))
         return { ok: false, message: "رمز فعلی درست نیست." };

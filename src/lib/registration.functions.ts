@@ -26,6 +26,7 @@ import {
   saveProfile,
   submitOnboarding,
 } from "./registration.server";
+import { fromAuthPhone } from "./phone-auth";
 import { cleanEmail } from "./staff-rules";
 
 const slug = z.string().min(1).max(60);
@@ -75,9 +76,10 @@ const values = z.record(
   z.object({ value: z.string().max(2000), files: z.array(z.string().max(300)).max(10) }),
 );
 
-const me = (context: { userId: string; claims: { email?: unknown } }) => ({
+const me = (context: { userId: string; claims: { email?: unknown; phone?: unknown } }) => ({
   id: context.userId,
   email: typeof context.claims.email === "string" ? context.claims.email : "",
+  phone: fromAuthPhone(typeof context.claims.phone === "string" ? context.claims.phone : null),
 });
 
 /** Profile, invitations addressed to me, and whether I am a platform admin. */
@@ -88,7 +90,13 @@ export const getMyAccount = createServerFn({ method: "GET" })
 export const updateMyProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ fullName: personName, phone: mobile }).parse(d))
-  .handler(async ({ data, context }) => saveProfile(context.supabase, context.userId, data));
+  // The mobile an account signs in with is its identity: the profile always keeps that number.
+  .handler(async ({ data, context }) =>
+    saveProfile(context.supabase, context.userId, {
+      fullName: data.fullName,
+      phone: me(context).phone ?? data.phone,
+    }),
+  );
 
 export const answerInvitation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
