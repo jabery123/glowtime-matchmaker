@@ -58,6 +58,15 @@ jobs:
               sb_publishable_*|eyJ*) ;;
               *) echo "Refusing deployment: unsupported Staging publishable key format."; exit 1 ;;
             esac
+            # Ask Supabase Auth to validate the exact key that will be baked into the browser bundle.
+            # Never print the key or response body; a status-only preflight catches truncated secrets.
+            auth_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 12 \
+              -H "apikey: $publishable_key" \
+              "$SUPABASE_URL/auth/v1/settings" || true)"
+            if [ "$auth_status" != "200" ]; then
+              echo "Refusing deployment: Supabase rejected the Staging publishable key (HTTP $auth_status). Update the SALONOS_ENV GitHub secret."
+              exit 1
+            fi
             unset publishable_key
             git fetch origin "+refs/heads/$DEPLOY_BRANCH:refs/remotes/origin/$DEPLOY_BRANCH"
             git reset --hard "origin/$DEPLOY_BRANCH"
