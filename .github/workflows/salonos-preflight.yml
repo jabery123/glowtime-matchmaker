@@ -70,35 +70,52 @@ jobs:
           key: ${{ secrets.ARVAN_SSH_KEY }}
           passphrase: ${{ secrets.ARVAN_SSH_PASSPHRASE }}
           envs: SALONOS_ENV
-          script_stop: true
           script: |
-            set -u
+            set +e
             actual_user="$(id -un)"
-            case "$actual_user" in
-              salonos) echo "SSH_ACCOUNT=salonos" ;;
-              root) echo "SSH_ACCOUNT=root" ;;
-              *) echo "SSH_ACCOUNT=other" ;;
-            esac
+            if [ "$actual_user" = "salonos" ]; then
+              echo "SSH_ACCOUNT=salonos"
+            elif [ "$actual_user" = "root" ]; then
+              echo "SSH_ACCOUNT=root"
+            else
+              echo "SSH_ACCOUNT=other"
+            fi
             if [ -d /opt/salonos ] && [ -w /opt/salonos ]; then
               echo "PROJECT_DIR_WRITABLE=yes"
             else
               echo "PROJECT_DIR_WRITABLE=no"
             fi
             if [ -e /opt/salonos/.env.production ]; then
-              if [ -w /opt/salonos/.env.production ]; then echo "ENV_FILE_WRITABLE=yes"; else echo "ENV_FILE_WRITABLE=no"; fi
+              if [ -w /opt/salonos/.env.production ]; then
+                echo "ENV_FILE_WRITABLE=yes"
+              else
+                echo "ENV_FILE_WRITABLE=no"
+              fi
             else
-              if [ -w /opt/salonos ]; then echo "ENV_FILE_CREATABLE=yes"; else echo "ENV_FILE_CREATABLE=no"; fi
+              if [ -w /opt/salonos ]; then
+                echo "ENV_FILE_CREATABLE=yes"
+              else
+                echo "ENV_FILE_CREATABLE=no"
+              fi
             fi
-            if docker info >/dev/null 2>&1; then echo "DOCKER_ACCESS=yes"; else echo "DOCKER_ACCESS=no"; fi
-            if docker compose version >/dev/null 2>&1; then echo "COMPOSE_ACCESS=yes"; else echo "COMPOSE_ACCESS=no"; fi
+            if docker info >/dev/null 2>&1; then
+              echo "DOCKER_ACCESS=yes"
+            else
+              echo "DOCKER_ACCESS=no"
+            fi
+            if docker compose version >/dev/null 2>&1; then
+              echo "COMPOSE_ACCESS=yes"
+            else
+              echo "COMPOSE_ACCESS=no"
+            fi
             echo "DISK:"
             df -h /opt/salonos
             echo "MEMORY:"
             free -h
             echo "ENV_VARIABLE_NAMES:"
-            printf '%s\n' "$SALONOS_ENV" | sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' | sort -u
+            printf '%s\\n' "$SALONOS_ENV" | sed -n 's/^\\([A-Za-z_][A-Za-z0-9_]*\\)=.*/\\1/p' | sort -u
             for name in SUPABASE_URL SUPABASE_PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY; do
-              if printf '%s\n' "$SALONOS_ENV" | grep -F -q "$name="; then
+              if printf '%s\\n' "$SALONOS_ENV" | grep -F -q "$name="; then
                 echo "$name=present"
               else
                 echo "$name=missing"
