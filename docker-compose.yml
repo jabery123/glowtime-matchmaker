@@ -3,8 +3,10 @@ services:
     build:
       context: .
       args:
-        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
-        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
+        # Always build the browser client from the same Staging credentials used by the server.
+        # Do not use legacy VITE_* values that may be stale or truncated in deployment secrets.
+        VITE_SUPABASE_URL: ${SUPABASE_URL}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
     image: salonos:arvan-vps
     container_name: salonos
     restart: unless-stopped
