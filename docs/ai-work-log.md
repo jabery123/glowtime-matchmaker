@@ -340,12 +340,10 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 
 ## 2026-12-27 — Customer navigation and salon registration entry
 
-- Corrected the customer account's new-booking destination: it opens `/salons`, a dedicated
-  directory with city/service filters and direct links to each salon's booking flow. Booking history
-  uses the same destination for repeat booking.
-- Removed salon registration from the customer workspace. Public navigation and salon CTAs use
-  `/salon-register`; signed-out visitors authenticate and return to `/panel/register` through a
-  validated `next=salon-register` intent.
+- Corrected the customer account's new-booking destination: `/bookings?new=1` shows a salon
+  chooser inside the authenticated account shell, then links directly to the chosen salon booking flow.
+- Removed salon registration from the customer workspace. Public navigation and salon CTAs use the
+  separate `/auth?next=salon-register` menu intent; after authentication users return to `/panel/register`.
 - No database schema, migration, Auth provider setting, Production resource or booking engine changed.
 - Salon/logo/specialist/line/service photo and portfolio storage remains the next Phase 5 task; it must
   be a real upload/storage/gallery feature, not demo images.
