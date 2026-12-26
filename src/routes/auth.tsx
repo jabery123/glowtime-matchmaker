@@ -314,7 +314,11 @@ function EmailForm({ onDone }: { onDone: () => void }) {
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { next } = Route.useSearch();
+  const next =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("next") === "salon-register"
+      ? "salon-register"
+      : undefined;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<{ text: string; detail: string } | null>(null);
   const done = () =>
