@@ -23,7 +23,7 @@ export const PORTFOLIO_BY_ZONE: Record<string, string[]> = {
 };
 
 export function salonCoverImage(slug: string): string {
-  const suffix = Number(slug.match(/-(\\d{2})$/)?.[1] ?? 1);
+  const suffix = Number(slug.match(/-(\d{2})$/)?.[1] ?? 1);
   return SALON_COVERS[(Math.max(1, suffix) - 1) % SALON_COVERS.length]!;
 }
 
