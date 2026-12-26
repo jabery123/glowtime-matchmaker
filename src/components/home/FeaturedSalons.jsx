@@ -3,7 +3,7 @@ import SalonCard from "@/components/site/SalonCard";
 import { featuredSalons, serviceNamesOf } from "@/lib/salon-helpers";
 
 export default function FeaturedSalons({ salons = [], services = [] }) {
-  const list = featuredSalons(salons, 3);
+  const list = featuredSalons(salons, salons.length);
 
   return (
     <section id="salons" className="py-16 md:py-24">
