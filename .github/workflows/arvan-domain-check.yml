@@ -1,0 +1,61 @@
+name: Check Arvan test domain connectivity
+
+on:
+  push:
+    branches:
+      - deploy/arvan-vps
+    paths:
+      - .github/workflows/arvan-domain-check.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check public DNS and HTTP from GitHub runner
+        env:
+          DOMAIN: server-a9401436-fa2e-4274-98b0-3e0876880a51.ir-thr-ba1.arvancompute.ir
+        run: |
+          echo "=== PUBLIC DNS ==="
+          getent ahostsv4 "$DOMAIN" || true
+          echo "=== PUBLIC HTTP ==="
+          curl -sS -I --max-time 15 "http://$DOMAIN/" || true
+          echo "=== PUBLIC HTTPS ==="
+          curl -sS -I --max-time 15 "https://$DOMAIN/" || true
+          echo "=== TLS CERTIFICATE ==="
+          timeout 12 openssl s_client -connect "$DOMAIN:443" -servername "$DOMAIN" </dev/null 2>&1 | tail -n 18 || true
+
+      - name: Inspect VPS listeners and reverse proxy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DOMAIN: server-a9401436-fa2e-4274-98b0-3e0876880a51.ir-thr-ba1.arvancompute.ir
+        with:
+          host: ${{ secrets.ARVAN_HOST }}
+          username: ${{ secrets.ARVAN_USER }}
+          key: ${{ secrets.ARVAN_SSH_KEY }}
+          passphrase: ${{ secrets.ARVAN_SSH_PASSPHRASE }}
+          envs: DOMAIN
+          command_timeout: 2m
+          script: |
+            set +e
+            echo "=== VPS DNS ==="
+            getent ahostsv4 "$DOMAIN"
+            echo "=== LISTENERS ==="
+            ss -lntp | grep -E ':(80|443|3000)\\b' || true
+            echo "=== SERVICES ==="
+            for service in nginx caddy apache2; do
+              printf '%s=' "$service"
+              systemctl is-active "$service" 2>/dev/null || true
+            done
+            echo "=== DOCKER PORTS ==="
+            docker ps --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'
+            echo "=== APP LOCAL HEALTH ==="
+            curl -sS -o /dev/null -w 'HTTP %{http_code}\\n' --max-time 10 http://127.0.0.1:3000/
+            echo "=== FIREWALL ==="
+            if command -v ufw >/dev/null 2>&1; then ufw status; else echo "ufw not installed"; fi
+            echo "=== DOMAIN FROM VPS ==="
+            curl -sS -I --max-time 12 "http://$DOMAIN/" || true
+            curl -sS -I --max-time 12 "https://$DOMAIN/" || true
