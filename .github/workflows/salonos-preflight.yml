@@ -93,7 +93,7 @@ jobs:
             echo "ENV_VARIABLE_NAMES:"
             printf '%s\n' "$SALONOS_ENV" | sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' | sort -u
             for name in SUPABASE_URL SUPABASE_PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY; do
-              if printf '%s\\n' "$SALONOS_ENV" | grep -F -q "$name="; then
+              if printf '%s\n' "$SALONOS_ENV" | grep -F -q "$name="; then
                 echo "$name=present"
               else
                 echo "$name=missing"
