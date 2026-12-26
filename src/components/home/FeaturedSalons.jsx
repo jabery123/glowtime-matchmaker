@@ -17,6 +17,7 @@ export default function FeaturedSalons({ salons = [], services = [] }) {
           </div>
           <Link
             to="/"
+            hash="salons"
             className="border-b border-brand-ink/25 pb-1 text-[12.5px] text-brand-ink transition-colors hover:border-brand-gold"
           >
             همه سالن‌ها
