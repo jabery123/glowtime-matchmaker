@@ -363,4 +363,4 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 - Both business verification switches remain false in Staging for this phase. Do not infer verification from Supabase Auth's phone-confirmed state.
 - Existing email/Google accounts remain supported; their account identity and existing salon memberships must not be duplicated or merged.
 - The preview deployment uses the Arvan test hostname. The permanent domain `tekodak.ir` is not part of this preview.
-- Migration 0018 is the Hark proposal for receptionist booking access and invitations by account ID. It must be applied only to Staging after the SQL and current migration state are checked; Production is out of scope.
+- Migration 0018 (`0018_front_desk_and_account_invites`) is applied on Staging. The two front-desk policies and the `is_salon_front_desk`, `invite_member_user`, `salon_member_list` and `set_booking_status` functions are present there; Production remains out of scope.
