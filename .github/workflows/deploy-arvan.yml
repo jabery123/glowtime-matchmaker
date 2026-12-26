@@ -49,8 +49,8 @@ jobs:
               echo "Refusing deployment: Staging SUPABASE_URL is missing or incorrect."
               exit 1
             }
-            supabase_url="$(sed -n 's/^SUPABASE_URL=//p' .env.production | tail -n 1 | tr -d '\"\\r')"
-            publishable_key="$(sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' .env.production | tail -n 1 | tr -d '\"\\r')"
+            supabase_url="$(sed -n 's/^SUPABASE_URL=//p' .env.production | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\\r$//')"
+            publishable_key="$(sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' .env.production | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\\r$//')"
             if [ "${#publishable_key}" -lt 40 ]; then
               echo "Refusing deployment: SUPABASE_PUBLISHABLE_KEY is missing or truncated."
               exit 1
