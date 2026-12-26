@@ -1,15 +1,13 @@
-import type { ComponentType } from "react";
-
 declare module "@/components/site/SiteHeader" {
-  const SiteHeader: ComponentType;
+  const SiteHeader: import("react").ComponentType;
   export default SiteHeader;
 }
 declare module "@/components/site/SiteFooter" {
-  const SiteFooter: ComponentType;
+  const SiteFooter: import("react").ComponentType;
   export default SiteFooter;
 }
 declare module "@/components/home/Hero" {
-  const Hero: ComponentType<{
+  const Hero: import("react").ComponentType<{
     cities: string[];
     services: { slug: string; name: string }[];
     onSearch: (next: { city: string; service: string }) => void;
@@ -17,11 +15,11 @@ declare module "@/components/home/Hero" {
   export default Hero;
 }
 declare module "@/components/home/ValueStrip" {
-  const ValueStrip: ComponentType;
+  const ValueStrip: import("react").ComponentType;
   export default ValueStrip;
 }
 declare module "@/components/home/FeaturedSalons" {
-  const FeaturedSalons: ComponentType<{
+  const FeaturedSalons: import("react").ComponentType<{
     salons: Array<{
       slug: string;
       name: string;
@@ -39,14 +37,14 @@ declare module "@/components/home/FeaturedSalons" {
   export default FeaturedSalons;
 }
 declare module "@/components/home/Advantages" {
-  const Advantages: ComponentType;
+  const Advantages: import("react").ComponentType;
   export default Advantages;
 }
 declare module "@/components/home/ForSalons" {
-  const ForSalons: ComponentType;
+  const ForSalons: import("react").ComponentType;
   export default ForSalons;
 }
 declare module "@/components/home/FinalCta" {
-  const FinalCta: ComponentType;
+  const FinalCta: import("react").ComponentType;
   export default FinalCta;
 }
