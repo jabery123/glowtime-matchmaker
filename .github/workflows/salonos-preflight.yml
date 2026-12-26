@@ -2,6 +2,8 @@ name: SalonOS Preflight (Build + SSH)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -72,6 +74,14 @@ jobs:
           envs: SALONOS_ENV
           script: |
             set +e
+            echo "IDENTITY:"
+            id
+            echo "PATH_OWNERSHIP:"
+            stat -c "%A %U:%G %n" /opt /opt/salonos 2>&1
+            echo "DOCKER_SOCKET:"
+            stat -c "%A %U:%G %n" /var/run/docker.sock 2>&1
+            echo "SUDO_NONINTERACTIVE:"
+            if sudo -n -l >/tmp/salonos-sudo-check 2>&1; then cat /tmp/salonos-sudo-check; else echo "NO_NONINTERACTIVE_SUDO"; fi
             actual_user="$(id -un)"
             if [ "$actual_user" = "salonos" ]; then
               echo "SSH_ACCOUNT=salonos"
