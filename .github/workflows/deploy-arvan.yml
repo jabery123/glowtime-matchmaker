@@ -46,7 +46,8 @@ jobs:
             chmod 600 .env.production
             git fetch origin "+refs/heads/$DEPLOY_BRANCH:refs/remotes/origin/$DEPLOY_BRANCH"
             git reset --hard "origin/$DEPLOY_BRANCH"
-            docker compose --env-file .env.production up -d --build --remove-orphans
+            docker compose --env-file .env.production build --no-cache
+            docker compose --env-file .env.production up -d --remove-orphans
             healthy=0
             for attempt in $(seq 1 36); do
               status="$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/ || true)"
