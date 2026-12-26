@@ -277,7 +277,7 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Do not regenerate a general project analysis or repeat the two prior audits.
 - Work only on the assigned task and its directly related files.
 - Start from the current target branch, create a separate branch, and never push directly to `main`.
-- Preserve the existing architecture and database rules. Do not edit Lovable-managed migrations or generated files manually.
+- Preserve the existing architecture and generated-file conventions. Database migrations are owned by this repository and may be added or changed on a dedicated branch only with explicit owner approval; never apply them to Staging or Production without separate approval.
 - Add focused tests and run the relevant test, build, and lint commands when an execution environment is available.
 - If direct repository editing is unavailable, return a complete patch/diff; do not claim changes were committed.
 - Report changed files, behavior before/after, tests actually run and their results, and remaining work.
