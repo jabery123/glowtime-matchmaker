@@ -1,6 +1,11 @@
 name: Deploy SalonOS to Arvan VPS
 
 on:
+  push:
+    branches:
+      - deploy/arvan-vps
+    paths:
+      - '.github/workflows/deploy-arvan.yml'
   workflow_dispatch:
 
 permissions:
@@ -13,6 +18,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1.2.0
@@ -22,14 +28,37 @@ jobs:
           host: ${{ secrets.ARVAN_HOST }}
           username: ${{ secrets.ARVAN_USER }}
           key: ${{ secrets.ARVAN_SSH_KEY }}
+          passphrase: ${{ secrets.ARVAN_SSH_PASSPHRASE }}
           envs: SALONOS_ENV
-          script_stop: true
+          command_timeout: 25m
           script: |
+            set -eu
             cd /opt/salonos
-            printf '%s\n' "$SALONOS_ENV" > .env.production
+            test -d .git
+            printf '%s\\n' "$SALONOS_ENV" > .env.production
             chmod 600 .env.production
-            git fetch origin deploy/arvan-vps
-            git checkout deploy/arvan-vps
+            git fetch origin +refs/heads/deploy/arvan-vps:refs/remotes/origin/deploy/arvan-vps
             git reset --hard origin/deploy/arvan-vps
-            docker compose --env-file .env.production up -d --build
-            docker image prune -f
+            docker compose --env-file .env.production up -d --build --remove-orphans
+            healthy=0
+            for attempt in $(seq 1 36); do
+              status="$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/ || true)"
+              if [ "$status" -ge 200 ] && [ "$status" -lt 400 ]; then
+                echo "APP_HTTP_STATUS=$status"
+                healthy=1
+                break
+              fi
+              sleep 5
+            done
+            docker compose --env-file .env.production ps
+            if [ "$healthy" -ne 1 ]; then
+              docker compose --env-file .env.production logs --tail=100 salonos
+              exit 1
+            fi
+            if systemctl is-active --quiet nginx; then
+              echo "NGINX_STATUS=active"
+            else
+              echo "NGINX_STATUS=inactive_or_missing"
+            fi
+            echo "PUBLIC_LISTENERS:"
+            ss -lnt | grep -E ':(80|443|3000)\\b' || true
