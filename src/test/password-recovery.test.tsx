@@ -17,6 +17,8 @@ const auth = vi.hoisted(() => ({
   signOut: vi.fn(),
 }));
 const oauth = vi.hoisted(() => vi.fn());
+const saveProfile = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/registration.functions", () => ({ updateMyProfile: saveProfile }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -333,7 +335,7 @@ describe("changing the password from the account", () => {
     const a = fakeAuth();
     const r = await changePassword(
       a,
-      "s@example.com",
+      { email: "s@example.com" },
       "oldpassword",
       "newpassword1",
       "newpassword1",
@@ -350,7 +352,13 @@ describe("changing the password from the account", () => {
   it("a wrong current password changes nothing", async () => {
     const a = fakeAuth();
     a.signInWithPassword.mockResolvedValue({ error: { message: "Invalid login credentials" } });
-    const r = await changePassword(a, "s@example.com", "wrong", "newpassword1", "newpassword1");
+    const r = await changePassword(
+      a,
+      { email: "s@example.com" },
+      "wrong",
+      "newpassword1",
+      "newpassword1",
+    );
     expect(r).toEqual({ ok: false, message: "رمز فعلی درست نیست." });
     expect(a.updateUser).not.toHaveBeenCalled();
     expect(a.signOut).not.toHaveBeenCalled();
@@ -359,13 +367,15 @@ describe("changing the password from the account", () => {
   it("refuses a missing current password, a mismatch and the same password", async () => {
     const a = fakeAuth();
     expect(
-      (await changePassword(a, "e@x.io", "", "newpassword1", "newpassword1")).message,
+      (await changePassword(a, { email: "e@x.io" }, "", "newpassword1", "newpassword1")).message,
     ).toContain("رمز فعلی");
     expect(
-      (await changePassword(a, "e@x.io", "oldpassword", "newpassword1", "other")).message,
+      (await changePassword(a, { email: "e@x.io" }, "oldpassword", "newpassword1", "other"))
+        .message,
     ).toContain("یکسان نیستند");
     expect(
-      (await changePassword(a, "e@x.io", "samepassword", "samepassword", "samepassword")).message,
+      (await changePassword(a, { email: "e@x.io" }, "samepassword", "samepassword", "samepassword"))
+        .message,
     ).toContain("فرق");
     expect(a.signInWithPassword).not.toHaveBeenCalled();
   });
@@ -373,8 +383,30 @@ describe("changing the password from the account", () => {
   it("an expired session is explained in Persian", async () => {
     const a = fakeAuth();
     a.updateUser.mockResolvedValue({ error: { message: "Auth session missing!" } });
-    const r = await changePassword(a, "e@x.io", "oldpassword", "newpassword1", "newpassword1");
+    const r = await changePassword(
+      a,
+      { email: "e@x.io" },
+      "oldpassword",
+      "newpassword1",
+      "newpassword1",
+    );
     expect(r.message).toContain("دوباره وارد شوید");
+  });
+
+  it("checks the current password of a mobile account with its mobile", async () => {
+    const a = fakeAuth();
+    const r = await changePassword(
+      a,
+      { phone: "+989121234567" },
+      "oldpassword",
+      "newpassword1",
+      "newpassword1",
+    );
+    expect(r.ok).toBe(true);
+    expect(a.signInWithPassword).toHaveBeenCalledWith({
+      phone: "+989121234567",
+      password: "oldpassword",
+    });
   });
 
   it("reports when signing out other devices fails after the password changed", async () => {
@@ -382,7 +414,7 @@ describe("changing the password from the account", () => {
     a.signOut.mockResolvedValue({ error: { message: "network failure" } });
     const r = await changePassword(
       a,
-      "s@example.com",
+      { email: "s@example.com" },
       "oldpassword",
       "newpassword1",
       "newpassword1",
@@ -392,7 +424,7 @@ describe("changing the password from the account", () => {
   });
 
   it("the account form changes the password", async () => {
-    render(<ChangePasswordForm email="sara@example.com" />);
+    render(<ChangePasswordForm email="sara@example.com" phone={null} />);
     fireEvent.change(await screen.findByLabelText("رمز فعلی"), {
       target: { value: "oldpassword" },
     });
@@ -411,7 +443,7 @@ describe("changing the password from the account", () => {
         user: { app_metadata: { providers: ["google"] }, identities: [{ provider: "google" }] },
       },
     });
-    render(<ChangePasswordForm email="sara@example.com" />);
+    render(<ChangePasswordForm email="sara@example.com" phone={null} />);
     expect(await screen.findByText(/با گوگل یا Lovable وارد می‌شوید/)).toBeTruthy();
     expect(screen.queryByLabelText("رمز فعلی")).toBeNull();
   });
@@ -427,38 +459,103 @@ describe("existing sign-in and sign-up still work", () => {
     expect(router.matchRoutes("/auth/reset").at(-1)?.routeId).toBe("/auth_/reset");
   });
 
-  it("sign-in shows the forgot link and still signs in with email and password", async () => {
+  it("signs in with mobile and password (any digit form), then opens the panel", async () => {
+    auth.signInWithPassword.mockResolvedValue({ error: null });
     render(<AuthPage />);
     expect(screen.getByText("رمز عبور را فراموش کرده‌اید؟").closest("a")).toHaveAttribute(
       "href",
       "/auth/forgot",
     );
-    fireEvent.change(screen.getByPlaceholderText("ایمیل"), { target: { value: "s@example.com" } });
-    fireEvent.change(screen.getByPlaceholderText(/رمز عبور/), { target: { value: "password12" } });
+    fireEvent.change(screen.getByLabelText("شماره موبایل"), { target: { value: "۰۹۱۲ ۱۲۳ ۴۵۶۷" } });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "password12" } });
     fireEvent.click(screen.getAllByText("ورود").at(-1)!);
+    await waitFor(() =>
+      expect(auth.signInWithPassword).toHaveBeenCalledWith({
+        phone: "+989121234567",
+        password: "password12",
+      }),
+    );
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({
+        to: "/panel",
+        search: { landing: 1 },
+        replace: true,
+      }),
+    );
+  });
+
+  it("explains a wrong password and an invalid number in Persian", async () => {
+    auth.signInWithPassword.mockResolvedValue({ error: { message: "Invalid login credentials" } });
+    render(<AuthPage />);
+    fireEvent.change(screen.getByLabelText("شماره موبایل"), { target: { value: "12345" } });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "password12" } });
+    fireEvent.click(screen.getAllByText("ورود").at(-1)!);
+    expect(await screen.findByRole("alert")).toHaveTextContent("شماره موبایل باید");
+    expect(auth.signInWithPassword).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("شماره موبایل"), { target: { value: "09121234567" } });
+    fireEvent.click(screen.getAllByText("ورود").at(-1)!);
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("شماره موبایل یا رمز عبور درست نیست"),
+    );
+  });
+
+  it("signs up with only mobile and password; role details are collected later", async () => {
+    auth.signUp.mockResolvedValue({ data: { session: { access_token: "t" } }, error: null });
+    render(<AuthPage />);
+    fireEvent.click(screen.getAllByText("ساخت حساب")[0]!);
+    expect(screen.queryByLabelText("نام و نام خانوادگی")).toBeNull();
+    expect(screen.queryByText("رمز عبور را فراموش کرده‌اید؟")).toBeNull();
+    fireEvent.change(screen.getByLabelText("شماره موبایل"), {
+      target: { value: "+98 912 765 4321" },
+    });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "password12" } });
+    fireEvent.click(screen.getByText("ساخت حساب و ورود"));
+    await waitFor(() =>
+      expect(auth.signUp).toHaveBeenCalledWith({
+        phone: "+989127654321",
+        password: "password12",
+        options: { data: {} },
+      }),
+    );
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({
+        to: "/panel",
+        search: { landing: 1 },
+        replace: true,
+      }),
+    );
+    expect(saveProfile).not.toHaveBeenCalled();
+  });
+
+  it("a number that already has an account is told to sign in", async () => {
+    saveProfile.mockReset();
+    auth.signUp.mockResolvedValue({
+      data: { session: null },
+      error: { message: "User already registered" },
+    });
+    render(<AuthPage />);
+    fireEvent.click(screen.getAllByText("ساخت حساب")[0]!);
+    fireEvent.change(screen.getByLabelText("شماره موبایل"), { target: { value: "09127654321" } });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "password12" } });
+    fireEvent.click(screen.getByText("ساخت حساب و ورود"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("قبلاً حساب ساخته شده");
+    expect(saveProfile).not.toHaveBeenCalled();
+  });
+
+  it("older accounts still sign in with email, Google and Lovable", async () => {
+    auth.signInWithPassword.mockResolvedValue({ error: null });
+    render(<AuthPage />);
+    fireEvent.change(screen.getByPlaceholderText("ایمیل"), { target: { value: "s@example.com" } });
+    fireEvent.change(document.getElementById("email-password")!, {
+      target: { value: "password12" },
+    });
+    fireEvent.click(screen.getByText("ورود با ایمیل"));
     await waitFor(() =>
       expect(auth.signInWithPassword).toHaveBeenCalledWith({
         email: "s@example.com",
         password: "password12",
       }),
     );
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: "/panel", replace: true }));
-  });
-
-  it("sign-up and Google / Lovable buttons are unchanged", async () => {
-    auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
-    render(<AuthPage />);
-    fireEvent.click(screen.getAllByText("ساخت حساب")[0]!);
-    expect(screen.queryByText("رمز عبور را فراموش کرده‌اید؟")).toBeNull();
-    fireEvent.change(screen.getByPlaceholderText("ایمیل"), { target: { value: "n@example.com" } });
-    fireEvent.change(screen.getByPlaceholderText(/رمز عبور/), { target: { value: "password12" } });
-    fireEvent.click(screen.getAllByText("ساخت حساب").at(-1)!);
-    expect(await screen.findByRole("status")).toHaveTextContent("لینک تأیید");
-    expect(auth.signUp).toHaveBeenCalledWith({
-      email: "n@example.com",
-      password: "password12",
-      options: { emailRedirectTo: `${window.location.origin}/auth` },
-    });
     fireEvent.click(screen.getByText("ادامه با گوگل"));
     await waitFor(() =>
       expect(oauth).toHaveBeenCalledWith("google", {

@@ -5,6 +5,7 @@ on:
     branches:
       - integration/feature-stack-staging-0017
       - mvp/launch-readiness
+      - preview/salonos-orchid-integration
   workflow_dispatch:
 
 permissions:

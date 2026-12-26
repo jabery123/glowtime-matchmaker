@@ -41,6 +41,13 @@ export function ForgotPasswordPage() {
       <p className="mt-2 text-sm leading-7 text-muted-foreground">
         ایمیل حساب خود را وارد کنید تا لینک تعیین رمز جدید برایتان فرستاده شود.
       </p>
+      <div className="mt-4 rounded-2xl bg-secondary p-4 text-sm leading-7">
+        <p className="font-bold">با موبایل ثبت‌نام کرده‌اید؟</p>
+        <p className="mt-1 text-muted-foreground">
+          بازیابی رمز با پیامک هنوز فعال نیست. از پشتیبانی SalonOS بخواهید برای شماره شما رمز موقت
+          بسازد؛ پس از ورود، آن را در «حساب من» به رمز دلخواه تغییر دهید.
+        </p>
+      </div>
       <form
         className="mt-8 grid gap-3"
         onSubmit={(e) => {

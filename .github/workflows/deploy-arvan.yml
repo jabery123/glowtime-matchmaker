@@ -1,0 +1,102 @@
+name: Deploy SalonOS preview to Arvan VPS
+
+on:
+  push:
+    branches:
+      - preview/salonos-orchid-integration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salonos-arvan-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Validate Staging Supabase Auth key
+        env:
+          SALONOS_ENV: ${{ secrets.SALONOS_ENV }}
+        run: |
+          set -eu
+          supabase_url="$(printf '%s\n' "$SALONOS_ENV" | sed -n 's/^SUPABASE_URL=//p' | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\r$//')"
+          publishable_key="$(printf '%s\n' "$SALONOS_ENV" | sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\r$//')"
+          printf '%s' "$supabase_url" | grep -q '^https://hafrlbsrjbusxciaidjb\.supabase\.co$'
+          test "${#publishable_key}" -ge 40
+          auth_status="$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 8 --max-time 20 \
+            -H "apikey: $publishable_key" "$supabase_url/auth/v1/settings")"
+          if [ "$auth_status" != "200" ]; then
+            echo "Staging Supabase Auth key preflight failed (HTTP $auth_status)."
+            exit 1
+          fi
+          echo "SUPABASE_AUTH_KEY_STATUS=valid"
+          unset supabase_url publishable_key auth_status
+
+      - name: Deploy preview over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          SALONOS_ENV: ${{ secrets.SALONOS_ENV }}
+          DEPLOY_BRANCH: ${{ github.ref_name }}
+        with:
+          host: ${{ secrets.ARVAN_HOST }}
+          username: ${{ secrets.ARVAN_USER }}
+          key: ${{ secrets.ARVAN_SSH_KEY }}
+          passphrase: ${{ secrets.ARVAN_SSH_PASSPHRASE }}
+          envs: SALONOS_ENV,DEPLOY_BRANCH
+          command_timeout: 25m
+          script: |
+            set -eu
+            case "$DEPLOY_BRANCH" in
+              preview/salonos-orchid-integration) ;;
+              *) echo "Refusing unexpected deployment branch"; exit 1 ;;
+            esac
+            printf '%s' "$SALONOS_ENV" | grep -q 'hafrlbsrjbusxciaidjb' || {
+              echo "Refusing deployment: VPS environment is not configured for SalonOS Staging."
+              exit 1
+            }
+            cd /opt/salonos
+            test -d .git
+            printf '%s\n' "$SALONOS_ENV" > .env.production
+            chmod 600 .env.production
+            grep -q '^SUPABASE_URL=https://hafrlbsrjbusxciaidjb\.supabase\.co' .env.production || {
+              echo "Refusing deployment: Staging SUPABASE_URL is missing or incorrect."
+              exit 1
+            }
+            publishable_key="$(sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' .env.production | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\r$//')"
+            if [ "${#publishable_key}" -lt 40 ]; then
+              echo "Refusing deployment: SUPABASE_PUBLISHABLE_KEY is missing or truncated."
+              exit 1
+            fi
+            case "$publishable_key" in
+              sb_publishable_*|eyJ*) ;;
+              *) echo "Refusing deployment: unsupported Staging publishable key format."; exit 1 ;;
+            esac
+            unset publishable_key
+            git fetch origin "+refs/heads/$DEPLOY_BRANCH:refs/remotes/origin/$DEPLOY_BRANCH"
+            git reset --hard "origin/$DEPLOY_BRANCH"
+            docker compose --env-file .env.production build --no-cache
+            docker compose --env-file .env.production up -d --remove-orphans
+            healthy=0
+            for attempt in $(seq 1 36); do
+              status="$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/ || true)"
+              if [ "$status" -ge 200 ] && [ "$status" -lt 400 ]; then
+                echo "APP_HTTP_STATUS=$status"
+                healthy=1
+                break
+              fi
+              sleep 5
+            done
+            docker compose --env-file .env.production ps
+            if [ "$healthy" -ne 1 ]; then
+              docker compose --env-file .env.production logs --tail=100 salonos
+              exit 1
+            fi
+            if systemctl is-active --quiet nginx; then
+              echo "NGINX_STATUS=active"
+            else
+              echo "NGINX_STATUS=inactive_or_missing"
+            fi

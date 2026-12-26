@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronRight } from "lucide-react";
+import { getHomeSalons } from "@/lib/home-data";
 import { toast } from "sonner";
 import { outlineButton } from "@/components/account/AccountParts";
 import { clock, jalaliLong, minutesText, toman } from "@/lib/format";
@@ -10,13 +11,24 @@ import { cancelBooking, getMyBookings } from "@/lib/registration.functions";
 import type { MyBooking } from "@/lib/registration.server";
 import { BOOKING_STATUS_LABEL, splitBookings } from "@/lib/customer-bookings";
 
+const salonDirectoryQuery = queryOptions({
+  queryKey: ["salon-directory"],
+  queryFn: () => getHomeSalons(),
+});
+
 const myBookingsQuery = queryOptions({
   queryKey: ["account", "bookings"],
   queryFn: () => getMyBookings(),
 });
 
 export const Route = createFileRoute("/_authenticated/bookings")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(myBookingsQuery),
+  validateSearch: (search: Record<string, unknown>): { new?: 1 } =>
+    search["new"] === 1 || search["new"] === "1" ? { new: 1 } : {},
+  loaderDeps: ({ search }) => ({ newBooking: search.new === 1 }),
+  loader: async ({ context, deps }) => {
+    await context.queryClient.ensureQueryData(myBookingsQuery);
+    if (deps.newBooking) await context.queryClient.ensureQueryData(salonDirectoryQuery);
+  },
   head: () => ({
     meta: [
       { title: "نوبت‌های من | SalonOS" },
@@ -36,7 +48,9 @@ const CANCEL_MESSAGE = {
 } as const;
 
 function MyBookingsPage() {
+  const { new: newBooking } = Route.useSearch();
   const { data } = useSuspenseQuery(myBookingsQuery);
+  if (newBooking === 1) return <SalonDirectory />;
   const { upcoming, past } = splitBookings(data);
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-5 py-10">
@@ -49,7 +63,7 @@ function MyBookingsPage() {
       {upcoming.length === 0 ? (
         <p className="mt-3 rounded-2xl bg-secondary p-5 text-sm leading-7">
           نوبت آینده‌ای ندارید.{" "}
-          <Link to="/" className="font-bold text-primary">
+          <Link to="/bookings" search={{ new: 1 }} className="font-bold text-primary">
             رزرو نوبت
           </Link>
         </p>
@@ -69,6 +83,62 @@ function MyBookingsPage() {
             ))}
           </ul>
         </>
+      )}
+    </main>
+  );
+}
+
+function SalonDirectory() {
+  const { salons, services } = useSuspenseQuery(salonDirectoryQuery).data;
+  return (
+    <main className="mx-auto min-h-screen max-w-6xl px-5 py-8">
+      <Link to="/panel" className="inline-flex items-center gap-1 text-sm font-bold text-primary">
+        <ChevronRight className="size-4" />
+        حساب من
+      </Link>
+      <header className="mt-5 max-w-2xl">
+        <p className="text-sm font-bold text-primary">رزرو تازه</p>
+        <h1 className="mt-2 text-2xl font-extrabold">ابتدا سالن را انتخاب کنید</h1>
+        <p className="mt-2 text-sm leading-7 text-muted-foreground">
+          با انتخاب هر سالن، وارد صفحه همان مجموعه می‌شوید و می‌توانید خدمت، متخصص و زمان مراجعه را مشخص کنید.
+        </p>
+      </header>
+      {salons.length === 0 ? (
+        <p className="mt-8 rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+          در حال حاضر سالنی برای رزرو عمومی فعال نیست.
+        </p>
+      ) : (
+        <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {salons.map((salon) => (
+            <Link
+              key={salon.slug}
+              to="/salon/$slug"
+              params={{ slug: salon.slug }}
+              className="group overflow-hidden rounded-3xl border bg-card transition hover:border-primary"
+            >
+              {salon.image ? (
+                <img
+                  src={salon.image}
+                  alt={`فضای نمونه ${salon.name}`}
+                  loading="lazy"
+                  className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              ) : (
+                <div className="h-48 bg-secondary" />
+              )}
+              <div className="p-4">
+                <h2 className="font-extrabold">{salon.name}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{salon.city}</p>
+                {salon.tagline && (
+                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
+                    {salon.tagline}
+                  </p>
+                )}
+                <p className="mt-3 text-sm font-bold text-primary">مشاهده خدمات و رزرو نوبت</p>
+              </div>
+            </Link>
+          ))}
+        </div>
       )}
     </main>
   );

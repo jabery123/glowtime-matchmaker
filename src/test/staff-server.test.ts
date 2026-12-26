@@ -200,6 +200,7 @@ describe("a specialist finds their own login", () => {
         city: "T",
         salonStatus: "approved",
         role: "specialist",
+        memberRole: "specialist",
         specialistId: SP,
       },
     ]);

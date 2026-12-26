@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { ChevronRight } from "lucide-react";
 import { StatusBadge, inputClass } from "@/components/account/AccountParts";
 import { faNumber, jalaliLong, tehranDayOf } from "@/lib/format";
-import { SALON_STATUSES, STATUS_LABEL, type SalonStatus } from "@/lib/registration-rules";
+import { setTemporaryPassword } from "@/lib/account.functions";
+import {
+  cleanMobile,
+  SALON_STATUSES,
+  STATUS_LABEL,
+  type SalonStatus,
+} from "@/lib/registration-rules";
 import { getAdminOverview } from "@/lib/registration.functions";
 import { cn } from "@/lib/utils";
 
@@ -106,7 +113,85 @@ function AdminHome() {
           ))}
         </ul>
       )}
+      <TemporaryPassword />
     </main>
+  );
+}
+
+/** No SMS recovery yet: an admin gives a mobile account a one-time temporary password. */
+function TemporaryPassword() {
+  const setPassword = useServerFn(setTemporaryPassword);
+  const [mobile, setMobile] = useState("");
+  const [result, setResult] = useState<{ error: boolean; text: string } | null>(null);
+  const run = useMutation({
+    mutationFn: (phone: string) => setPassword({ data: { phone } }),
+    onSuccess: (r) =>
+      setResult(
+        r.ok
+          ? { error: false, text: r.password }
+          : {
+              error: true,
+              text:
+                r.reason === "not_found"
+                  ? "حسابی که با این موبایل وارد شود پیدا نشد."
+                  : r.reason === "forbidden"
+                    ? "فقط مدیر پلتفرم این کار را می‌کند."
+                    : "انجام نشد. دوباره تلاش کنید.",
+            },
+      ),
+  });
+  return (
+    <section className="mt-10 rounded-2xl border bg-card p-5">
+      <h2 className="font-bold">رمز موقت برای حساب موبایلی</h2>
+      <p className="mt-1 text-sm leading-7 text-muted-foreground">
+        تا وقتی بازیابی با پیامک فعال نیست، برای کسی که رمزش را فراموش کرده رمز موقت بسازید و فقط به
+        خود او بدهید. این کار در گزارش مدیریت ثبت می‌شود.
+      </p>
+      <form
+        className="mt-3 flex flex-wrap gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const clean = cleanMobile(mobile);
+          if (!clean) return setResult({ error: true, text: "شماره موبایل درست نیست." });
+          setResult(null);
+          run.mutate(clean);
+        }}
+      >
+        <input
+          aria-label="موبایل حساب"
+          dir="ltr"
+          inputMode="tel"
+          placeholder="09123456789"
+          value={mobile}
+          onChange={(e) => setMobile(e.target.value)}
+          className={cn(inputClass, "max-w-xs")}
+        />
+        <button
+          type="submit"
+          disabled={run.isPending}
+          className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-40"
+        >
+          ساخت رمز موقت
+        </button>
+      </form>
+      {result && (
+        <p
+          role={result.error ? "alert" : "status"}
+          className={cn("mt-3 text-sm", result.error ? "text-destructive" : "font-bold")}
+        >
+          {result.error ? (
+            result.text
+          ) : (
+            <>
+              رمز موقت:{" "}
+              <span dir="ltr" className="font-mono">
+                {result.text}
+              </span>
+            </>
+          )}
+        </p>
+      )}
+    </section>
   );
 }
 

@@ -9,6 +9,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, MapPin } from "lucide-react";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { getCatalog } from "@/lib/booking.functions";
+import { salonCoverImage, specialistPortfolio } from "@/lib/demo-media";
 
 const catalogQuery = (slug: string) =>
   queryOptions({
@@ -90,6 +91,11 @@ function SalonError({ reset }: ErrorComponentProps) {
 function SalonPage() {
   const { slug } = Route.useParams();
   const { data: catalog } = useSuspenseQuery(catalogQuery(slug));
+  const showcase = catalog.specialists.map((specialist, index) => {
+    const offer = catalog.offers.find((item) => item.specialistId === specialist.id);
+    const zone = catalog.services.find((service) => service.id === offer?.serviceId)?.zone;
+    return { ...specialist, images: specialistPortfolio(zone, index) };
+  });
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-4 pt-6 pb-24">
       <nav className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
@@ -102,6 +108,17 @@ function SalonPage() {
         </Link>
         <span className="text-sm font-bold text-primary">SalonOS</span>
       </nav>
+      <div className="relative mt-4 overflow-hidden rounded-3xl">
+        <img
+          src={salonCoverImage(slug)}
+          alt={`فضای نمونه ${catalog.salon.name}`}
+          className="h-52 w-full object-cover sm:h-64"
+          loading="eager"
+        />
+        <span className="absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1 text-xs font-bold text-white backdrop-blur">
+          تصویر نمونه
+        </span>
+      </div>
       <header className="mt-4 rounded-3xl bg-primary p-6 text-primary-foreground">
         <h1 className="text-2xl font-extrabold">{catalog.salon.name}</h1>
         <p className="mt-2 text-sm opacity-90">{catalog.salon.tagline}</p>
@@ -110,6 +127,39 @@ function SalonPage() {
           {catalog.salon.city}، {catalog.salon.address}
         </p>
       </header>
+      {showcase.length > 0 && (
+        <section className="mt-7">
+          <div className="mb-3">
+            <h2 className="text-lg font-extrabold">متخصصان و نمونه‌کارها</h2>
+            <p className="mt-1 text-xs leading-6 text-muted-foreground">
+              تصاویر نمایشی برای بررسی چیدمان گالری؛ نمونه‌کار واقعی متخصصان پس از ثبت در پنل
+              جایگزین می‌شود.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {showcase.map((specialist) => (
+              <article
+                key={specialist.id}
+                className="overflow-hidden rounded-2xl border bg-card p-3"
+              >
+                <div className="grid grid-cols-3 gap-1.5 overflow-hidden rounded-xl">
+                  {specialist.images.map((src, index) => (
+                    <img
+                      key={src + index}
+                      src={src}
+                      alt={`نمونه‌کار نمایشی ${specialist.title}`}
+                      loading="lazy"
+                      className="h-24 w-full object-cover"
+                    />
+                  ))}
+                </div>
+                <h3 className="mt-3 font-bold">{specialist.name}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{specialist.title}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       <BookingFlow catalog={catalog} />
     </main>
   );

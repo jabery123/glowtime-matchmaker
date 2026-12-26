@@ -12,6 +12,7 @@ import {
   type Permissions,
 } from "./staff-rules";
 type StaffDb = SupabaseClient<Database>;
+import { with0018 } from "./db-0018";
 import type { OfferInput, StaffChange, StaffResult, WorkspaceChange } from "./staff-changes";
 
 /*
@@ -99,7 +100,10 @@ export async function listMySalons(
     slug: string;
     city: string;
     salonStatus: string;
-    role: "manager" | "specialist";
+    /** What the salon screens offer: management, the front desk, or one specialist's own pages. */
+    role: "manager" | "receptionist" | "specialist";
+    /** The membership's own role, for the workspace switcher (owner and manager both manage). */
+    memberRole: "owner" | "manager" | "receptionist" | "specialist";
     specialistId: string | null;
   };
   const mine = email.toLowerCase();
@@ -109,16 +113,34 @@ export async function listMySalons(
     if (!row.salons || (row.status ?? "active") !== "active") return [];
     const linked = (row as { user_id?: string | null }).user_id ?? null;
     if (linked ? linked !== userId : row.email !== mine) return [];
-    if (row.role === "receptionist") return [];
     const salon = {
       name: row.salons.name,
       slug: row.salons.slug,
       city: row.salons.city,
       salonStatus: row.salons.status ?? "approved",
     };
-    return row.role === "specialist" && row.specialist_id
-      ? [{ ...salon, role: "specialist" as const, specialistId: row.specialist_id }]
-      : [{ ...salon, role: "manager" as const, specialistId: null }];
+    if (row.role === "specialist")
+      return row.specialist_id
+        ? [
+            {
+              ...salon,
+              role: "specialist" as const,
+              memberRole: "specialist" as const,
+              specialistId: row.specialist_id,
+            },
+          ]
+        : [];
+    if (row.role === "receptionist")
+      return [
+        {
+          ...salon,
+          role: "receptionist" as const,
+          memberRole: "receptionist" as const,
+          specialistId: null,
+        },
+      ];
+    if (row.role !== "owner" && row.role !== "manager") return [];
+    return [{ ...salon, role: "manager" as const, memberRole: row.role, specialistId: null }];
   });
 }
 
@@ -224,6 +246,8 @@ export async function saveStaffChange(
   slug: string,
   email: string,
   change: StaffChange,
+  /** Finds the account that signs in with a mobile (server, service role); needed for grantPhone. */
+  findAccount?: (mobile: string) => Promise<string | null>,
 ): Promise<StaffResult> {
   const db = base;
   const found = await salonAccess(db, slug, email);
@@ -242,6 +266,20 @@ export async function saveStaffChange(
           _permissions: permissionJson(change.permissions),
         }),
       );
+    case "grantPhone": {
+      if (!findAccount) return { ok: false, reason: "failed" };
+      const userId = await findAccount(change.phone);
+      if (!userId) return { ok: false, reason: "no_account" };
+      return done(
+        await with0018(db).rpc("invite_member_user", {
+          _salon: salon_id,
+          _user: userId,
+          _role: "specialist",
+          _specialist: change.specialistId,
+          _permissions: permissionJson(change.permissions),
+        }),
+      );
+    }
     case "permissions":
       return done(
         await db.rpc("set_member_permissions", {

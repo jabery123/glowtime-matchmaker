@@ -17,7 +17,7 @@ import {
   type MemberRow,
 } from "@/lib/membership-rules";
 import { changeSalonMember, getSalonMembers } from "@/lib/membership.functions";
-import { ROLE_LABEL } from "@/lib/registration-rules";
+import { cleanMobile, ROLE_LABEL } from "@/lib/registration-rules";
 import { cleanEmail } from "@/lib/staff-rules";
 
 const membersQuery = (slug: string) =>
@@ -126,29 +126,35 @@ function InviteForm({ slug, data }: { slug: string; data: Data }) {
       className="mt-4 grid gap-3 rounded-2xl border bg-card p-5"
       onSubmit={(e) => {
         e.preventDefault();
-        const address = cleanEmail(email);
-        if (!address) {
-          setError("ایمیل درست نیست.");
+        // A mobile invites the account that signs in with it; an email, the older way.
+        const phone = cleanMobile(email);
+        const address = phone ? null : cleanEmail(email);
+        if (!phone && !address) {
+          setError("شماره موبایل یا ایمیل درست نیست.");
           return;
         }
         setError(null);
         change.mutate(
-          { kind: "invite", email: address, role },
+          phone
+            ? { kind: "invitePhone", phone, role }
+            : { kind: "invite", email: address ?? "", role },
           { onSuccess: (r) => r.ok && setEmail("") },
         );
       }}
     >
       <h2 className="font-bold">دعوت عضو تازه</h2>
       <p className="text-sm leading-7 text-muted-foreground">
-        دعوت در حساب همان ایمیل نمایش داده می‌شود و فقط صاحب آن حساب می‌تواند آن را بپذیرد. متخصص را
-        از صفحه «متخصصان و دسترسی‌ها» دعوت کنید.
+        دعوت در حسابی نمایش داده می‌شود که با این شماره موبایل (یا ایمیل) وارد می‌شود و فقط صاحب
+        همان حساب می‌تواند آن را بپذیرد. متخصص را از صفحه «متخصصان و دسترسی‌ها» دعوت کنید.
       </p>
       <label htmlFor="invite-email" className="text-sm font-bold">
-        ایمیل
+        موبایل یا ایمیل
       </label>
       <input
         id="invite-email"
-        type="email"
+        type="text"
+        inputMode="email"
+        placeholder="09123456789"
         dir="ltr"
         value={email}
         onChange={(e) => setEmail(e.target.value)}

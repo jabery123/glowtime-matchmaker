@@ -31,10 +31,10 @@ A smart appointment platform for beauty salons in Iran.
 | Data fetching | TanStack Query (`ensureQueryData` in loaders, `useSuspenseQuery` in components) |
 | Styling | Tailwind CSS v4 with semantic tokens in `src/styles.css`; shadcn/ui components in `src/components/ui`; Vazirmatn font |
 | Validation | zod 4 (in every server function's `inputValidator`) |
-| Database | PostgreSQL on Lovable Cloud (Supabase-compatible), row-level security on every table |
-| Sign-in | Email/password, Google and "Sign in with Lovable"; email users can request a reset link and change their password in account settings |
+| Database | Supabase PostgreSQL; Staging and Production are separate projects, row-level security on every exposed table |
+| Sign-in | Primary: mobile + password (no SMS code during the test phase; phone remains unverified); legacy email/Google/Lovable accounts remain supported for existing users |
 | Tests | Vitest (`bunx vitest run`) |
-| Hosting | Lovable (Cloudflare Workers runtime: no Node-only APIs in server code) |
+| Hosting | Self-hosted Node.js through TanStack Start + Nitro on the Arvan VPS (Docker Compose behind Nginx) |
 | Package manager | bun |
 
 Commands: `bun install`, `bun run dev`, `bunx vitest run`, `bun run lint`.
@@ -45,7 +45,7 @@ Commands: `bun install`, `bun run dev`, `bunx vitest run`, `bun run lint`.
 AGENTS.md                      binding project rules (read first)
 roadmap.md                     open and finished tasks
 docs/PROJECT_GUIDE.md          this file
-drizzle/migrations/            database migrations, in order (managed by Lovable; do not edit by hand)
+drizzle/migrations/            versioned PostgreSQL migrations, in order; review and test before applying
 src/
   routes/                      one file per page (file-based routing)
     __root.tsx                 app shell: <html lang="fa" dir="rtl">, fonts, 404 and error pages
@@ -107,8 +107,7 @@ All tables are in schema `public`, with row-level security enabled.
 | `booking_items` | one service inside a visit: specialist, start, end, busy end, price |
 | `salon_members` | who manages a salon, matched on the signed-in user's verified email |
 
-In `drizzle/migrations/0006_specialist_self_service.sql` (moved from docs/schema-proposals; not applied yet; the owner applies it
-through Lovable after review; `docs/schema-proposals/check-0006.mjs` replays 0000-0006 on an in-memory
+In `drizzle/migrations/0006_specialist_self_service.sql` (moved from docs/schema-proposals; not applied yet; it is versioned in GitHub and applied to Staging after review and explicit approval; `docs/schema-proposals/check-0006.mjs` replays 0000-0006 on an in-memory
 PostgreSQL and checks the access rules):
 
 | Table / column | Purpose |
@@ -355,3 +354,25 @@ PRs #1-#8. `types.ts` there matches schema 0017. Server code uses the typed clie
 `scripts/staging/e2e/` (see its README): Playwright drives the app (vite dev with staging env) against
 staging only. `booking.e2e.mjs` covers the guest booking path and its guards; `password-reset.e2e.mjs`
 covers recovery link → new password → sign-in. Email delivery needs custom SMTP on Supabase Auth.
+
+
+## Current test environment (2026-12-26)
+
+- Staging Supabase project: `hafrlbsrjbusxciaidjb` (Frankfurt). Production is separate and must not be changed during preview work.
+- Staging Auth: phone provider enabled and phone confirmation disabled for the test phase. New accounts use mobile + password without an SMS code; `profiles.phone_verified_at` remains empty until real verification is introduced.
+- Both business verification switches remain false in Staging for this phase. Do not infer verification from Supabase Auth's phone-confirmed state.
+- Existing email/Google accounts remain supported; their account identity and existing salon memberships must not be duplicated or merged.
+- The preview deployment uses the Arvan test hostname. The permanent domain `tekodak.ir` is not part of this preview.
+- Migration 0018 (`0018_front_desk_and_account_invites`) is applied on Staging. The two front-desk policies and the `is_salon_front_desk`, `invite_member_user`, `salon_member_list` and `set_booking_status` functions are present there; Production remains out of scope.
+
+
+## Customer navigation and salon registration (2026-12-27)
+
+- The authenticated booking history route `/bookings?new=1` shows a salon chooser while
+  preserving the account shell. Customers select a salon there and continue to `/salon/:slug` for
+  service, specialist and time selection. New-booking actions must not send customers to the homepage.
+- Salon owners enter registration through the separate public menu action `/auth?next=salon-register`.
+  After authentication the validated intent returns them to `/panel/register`. The customer account
+  panel is not a salon-registration entry point.
+- Salon logos, salon photos, specialist photos and line/service portfolios remain a separate Phase 5
+  deliverable. Demo imagery is not uploaded salon content.

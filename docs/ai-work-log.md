@@ -277,7 +277,7 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Do not regenerate a general project analysis or repeat the two prior audits.
 - Work only on the assigned task and its directly related files.
 - Start from the current target branch, create a separate branch, and never push directly to `main`.
-- Preserve the existing architecture and database rules. Do not edit Lovable-managed migrations or generated files manually.
+- Preserve the existing architecture and generated-file conventions. Database migrations are owned by this repository and may be added or changed on a dedicated branch only with explicit owner approval; never apply them to Staging or Production without separate approval.
 - Add focused tests and run the relevant test, build, and lint commands when an execution environment is available.
 - If direct repository editing is unavailable, return a complete patch/diff; do not claim changes were committed.
 - Report changed files, behavior before/after, tests actually run and their results, and remaining work.
@@ -312,3 +312,39 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
   delivery BLOCKED (no custom SMTP; built-in mailer refuses non-team addresses, 2 mails/hour).
 - Staging Auth: redirect allow list set to `http://127.0.0.1:8080/**` (staging only).
 - CI: branch-ci also runs on mvp/launch-readiness; generated-file exclusion fixed to `src/routeTree.gen.ts`.
+
+## 2026-12-26 Hark: mobile sign-in and role workspaces (branch hark/phone-auth-role-panels, from mvp/launch-readiness)
+- Sign-up / sign-in with mobile + password on Supabase Auth's own phone identity (no code sent in the
+  test phase: staging Auth phone provider on, "Confirm phone" off). Profile keeps name + mobile,
+  `phone_verified_at` stays empty. Existing switches `platform_settings.booking_requires_verified_phone`
+  and `salon_owner_requires_verified_phone` (both false) remain the policy for later.
+- Older email / Google / Lovable accounts keep signing in; they can add a sign-in mobile (server, Auth
+  admin API; one account per number, never merged). Profile mobile of a mobile account = its sign-in.
+- Password: change works for mobile accounts (checks current password with the mobile); no SMS
+  recovery yet, so a platform admin can issue a temporary password (audited in admin_audit_log).
+- Roles: workspaces (owner, manager, receptionist, specialist, customer, admin), top-bar switcher,
+  hub redesign ("Orchid Glow", docs/design/role-panels.md), sign-in lands in the only work place.
+- Migration 0018 (written, PGlite-checked, NOT applied anywhere): receptionist front desk (read
+  bookings, set status) and invite_member_user (invite an account by id, for mobile-only accounts).
+  The app calls it through `src/lib/db-0018.ts` until types.ts is regenerated.
+- Real browser E2E on staging: scripts/staging/e2e/phone-auth-roles.e2e.mjs.
+
+
+## 2026-12-26 — Hark + Base44 integration preview
+
+- Hark mobile/password authentication, role workspaces and account management are integrated with the existing SalonOS feature stack on a dedicated preview branch.
+- Base44 homepage components are adapted to the real SalonOS public salon/service queries. No fictitious price, specialist-count or image fields are read from the database; missing optional data stays empty.
+- The Lovable-specific migration-ownership block was removed. GitHub is the source of truth; repository/database writes require explicit owner approval.
+- The Arvan preview workflow is scoped to the preview branch and checks that the deployment environment points to Staging project `hafrlbsrjbusxciaidjb`.
+
+
+## 2026-12-27 — Customer navigation and salon registration entry
+
+- Corrected the customer account's new-booking destination: `/bookings?new=1` shows a salon
+  chooser inside the authenticated account shell, then links directly to the chosen salon booking flow.
+- Removed salon registration from the customer workspace. Public navigation and salon CTAs use the
+  separate `/auth?next=salon-register` menu intent; after authentication users return to `/panel/register`.
+- No database schema, migration, Auth provider setting, Production resource or booking engine changed.
+- Salon/logo/specialist/line/service photo and portfolio storage remains the next Phase 5 task; it must
+  be a real upload/storage/gallery feature, not demo images.
+- Validation pending CI/build and owner browser retest on Staging.
