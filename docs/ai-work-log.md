@@ -336,3 +336,17 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Base44 homepage components are adapted to the real SalonOS public salon/service queries. No fictitious price, specialist-count or image fields are read from the database; missing optional data stays empty.
 - The Lovable-specific migration-ownership block was removed. GitHub is the source of truth; repository/database writes require explicit owner approval.
 - The Arvan preview workflow is scoped to the preview branch and checks that the deployment environment points to Staging project `hafrlbsrjbusxciaidjb`.
+
+
+## 2026-12-27 — Customer navigation and salon registration entry
+
+- Corrected the customer account's new-booking destination: it opens `/salons`, a dedicated
+  directory with city/service filters and direct links to each salon's booking flow. Booking history
+  uses the same destination for repeat booking.
+- Removed salon registration from the customer workspace. Public navigation and salon CTAs use
+  `/salon-register`; signed-out visitors authenticate and return to `/panel/register` through a
+  validated `next=salon-register` intent.
+- No database schema, migration, Auth provider setting, Production resource or booking engine changed.
+- Salon/logo/specialist/line/service photo and portfolio storage remains the next Phase 5 task; it must
+  be a real upload/storage/gallery feature, not demo images.
+- Validation pending CI/build and owner browser retest on Staging.
