@@ -1,7 +1,7 @@
 name: Deploy SalonOS to Arvan VPS
 
 on:
-  workflow_dispatch:
+  workflow_dispatch:\n  push:\n    branches: [deploy/arvan-vps]\n    paths: [.github/workflows/deploy-arvan.yml]
 
 permissions:
   contents: read
