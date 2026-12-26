@@ -28,7 +28,7 @@ export function salonCoverImage(slug: string): string {
 }
 
 export function specialistPortfolio(zone: string | undefined, index: number): string[] {
-  const images = PORTFOLIO_BY_ZONE[zone ?? "hair"] ?? PORTFOLIO_BY_ZONE.hair!;
+  const images = PORTFOLIO_BY_ZONE[zone ?? "hair"] ?? PORTFOLIO_BY_ZONE["hair"]!;
   const offset = index % images.length;
   return [...images.slice(offset), ...images.slice(0, offset)].slice(0, 3);
 }
