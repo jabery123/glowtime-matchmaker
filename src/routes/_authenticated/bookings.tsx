@@ -49,7 +49,7 @@ function MyBookingsPage() {
       {upcoming.length === 0 ? (
         <p className="mt-3 rounded-2xl bg-secondary p-5 text-sm leading-7">
           نوبت آینده‌ای ندارید.{" "}
-          <Link to="/" className="font-bold text-primary">
+          <Link to="/salons" className="font-bold text-primary">
             رزرو نوبت
           </Link>
         </p>
