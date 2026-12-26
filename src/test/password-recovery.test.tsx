@@ -499,15 +499,12 @@ describe("existing sign-in and sign-up still work", () => {
     );
   });
 
-  it("signs up with mobile, name and password at once and saves the profile", async () => {
+  it("signs up with only mobile and password; role details are collected later", async () => {
     auth.signUp.mockResolvedValue({ data: { session: { access_token: "t" } }, error: null });
-    saveProfile.mockResolvedValue({ ok: true });
     render(<AuthPage />);
     fireEvent.click(screen.getAllByText("ساخت حساب")[0]!);
+    expect(screen.queryByLabelText("نام و نام خانوادگی")).toBeNull();
     expect(screen.queryByText("رمز عبور را فراموش کرده‌اید؟")).toBeNull();
-    fireEvent.change(screen.getByLabelText("نام و نام خانوادگی"), {
-      target: { value: "سارا رضایی" },
-    });
     fireEvent.change(screen.getByLabelText("شماره موبایل"), {
       target: { value: "+98 912 765 4321" },
     });
@@ -517,12 +514,7 @@ describe("existing sign-in and sign-up still work", () => {
       expect(auth.signUp).toHaveBeenCalledWith({
         phone: "+989127654321",
         password: "password12",
-        options: { data: { full_name: "سارا رضایی" } },
-      }),
-    );
-    await waitFor(() =>
-      expect(saveProfile).toHaveBeenCalledWith({
-        data: { fullName: "سارا رضایی", phone: "09127654321" },
+        options: { data: {} },
       }),
     );
     await waitFor(() =>
@@ -532,6 +524,7 @@ describe("existing sign-in and sign-up still work", () => {
         replace: true,
       }),
     );
+    expect(saveProfile).not.toHaveBeenCalled();
   });
 
   it("a number that already has an account is told to sign in", async () => {
@@ -542,9 +535,6 @@ describe("existing sign-in and sign-up still work", () => {
     });
     render(<AuthPage />);
     fireEvent.click(screen.getAllByText("ساخت حساب")[0]!);
-    fireEvent.change(screen.getByLabelText("نام و نام خانوادگی"), {
-      target: { value: "سارا رضایی" },
-    });
     fireEvent.change(screen.getByLabelText("شماره موبایل"), { target: { value: "09127654321" } });
     fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "password12" } });
     fireEvent.click(screen.getByText("ساخت حساب و ورود"));
