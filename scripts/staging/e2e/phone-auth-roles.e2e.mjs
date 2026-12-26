@@ -68,8 +68,8 @@ async function go(p, path) {
 async function phoneAuth(p, mode, u) {
   await go(p, "/auth");
   if (mode === "signUp") {
+    // Registration is intentionally mobile + password only. Name is collected in the panel.
     await p.getByRole("tab", { name: "ساخت حساب" }).click();
-    await p.getByLabel("نام و نام خانوادگی").fill(u.name);
   }
   await p.getByLabel("شماره موبایل").fill(u.phone);
   await p.getByLabel("رمز عبور", { exact: true }).fill(u.pw);
@@ -98,7 +98,7 @@ try {
   await p.waitForSelector("text=نوبت‌های من", { timeout: 30000 });
   const cu = await authUser(C.phone);
   if (cu) users.push(cu.id);
-  const prof =
+  let prof =
     cu &&
     (
       await q(`select full_name, phone, phone_verified_at from profiles where user_id=$1`, [cu.id])
@@ -108,11 +108,30 @@ try {
     !!cu && new URL(p.url()).pathname === "/panel",
   );
   ok(
-    "1b profile keeps name + mobile, mobile unverified",
+    "1b sign-up does not require a name or create role details prematurely",
+    !!cu &&
+      (!prof ||
+        (prof.full_name === "" && prof.phone === null && prof.phone_verified_at === null)),
+    JSON.stringify(prof ?? {}),
+  );
+  ok(
+    "1c panel asks for profile completion and shows the sign-in mobile as unverified",
+    (await text(p)).includes("پروفایل را کامل کنید") &&
+      (await text(p)).includes("موبایل تأییدنشده") &&
+      (await p.getByLabel("شماره موبایل خودتان").inputValue()) === C.phone,
+  );
+  await p.getByLabel("نام و نام خانوادگی").fill(C.name);
+  await p.getByRole("button", { name: "ذخیره و ادامه" }).click();
+  await p.waitForSelector("text=پروفایل ذخیره شد", { timeout: 20000 });
+  prof = (await q(
+    `select full_name, phone, phone_verified_at from profiles where user_id=$1`,
+    [cu.id],
+  ))[0];
+  ok(
+    "1d profile completion saves name and mobile without marking it verified",
     prof?.full_name === C.name && prof?.phone === C.phone && prof?.phone_verified_at === null,
     JSON.stringify(prof ?? {}),
   );
-  ok("1c hub shows the number as unverified", (await text(p)).includes("موبایل تأییدنشده"));
   await shot(p, "02-hub-customer");
 
   // 2. sign in again with mobile + password (Persian digits)
