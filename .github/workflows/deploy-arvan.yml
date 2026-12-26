@@ -23,11 +23,11 @@ jobs:
           SALONOS_ENV: ${{ secrets.SALONOS_ENV }}
         run: |
           set -eu
-          supabase_url="$(printf '%s\\n' "$SALONOS_ENV" | sed -n 's/^SUPABASE_URL=//p' | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\\r$//')"
-          publishable_key="$(printf '%s\\n' "$SALONOS_ENV" | sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\\r$//')"
-          printf '%s' "$supabase_url" | grep -q '^https://hafrlbsrjbusxciaidjb\\.supabase\\.co$'
+          supabase_url="$(printf '%s\n' "$SALONOS_ENV" | sed -n 's/^SUPABASE_URL=//p' | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\r$//')"
+          publishable_key="$(printf '%s\n' "$SALONOS_ENV" | sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\r$//')"
+          printf '%s' "$supabase_url" | grep -q '^https://hafrlbsrjbusxciaidjb\.supabase\.co$'
           test "${#publishable_key}" -ge 40
-          auth_status="$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 8 --max-time 20 \\
+          auth_status="$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 8 --max-time 20 \
             -H "apikey: $publishable_key" "$supabase_url/auth/v1/settings")"
           if [ "$auth_status" != "200" ]; then
             echo "Staging Supabase Auth key preflight failed (HTTP $auth_status)."
@@ -60,13 +60,13 @@ jobs:
             }
             cd /opt/salonos
             test -d .git
-            printf '%s\\n' "$SALONOS_ENV" > .env.production
+            printf '%s\n' "$SALONOS_ENV" > .env.production
             chmod 600 .env.production
-            grep -q '^SUPABASE_URL=https://hafrlbsrjbusxciaidjb\\.supabase\\.co' .env.production || {
+            grep -q '^SUPABASE_URL=https://hafrlbsrjbusxciaidjb\.supabase\.co' .env.production || {
               echo "Refusing deployment: Staging SUPABASE_URL is missing or incorrect."
               exit 1
             }
-            publishable_key="$(sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' .env.production | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\\r$//')"
+            publishable_key="$(sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' .env.production | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e 's/\r$//')"
             if [ "${#publishable_key}" -lt 40 ]; then
               echo "Refusing deployment: SUPABASE_PUBLISHABLE_KEY is missing or truncated."
               exit 1
