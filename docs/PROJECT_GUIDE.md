@@ -364,3 +364,15 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 - Existing email/Google accounts remain supported; their account identity and existing salon memberships must not be duplicated or merged.
 - The preview deployment uses the Arvan test hostname. The permanent domain `tekodak.ir` is not part of this preview.
 - Migration 0018 (`0018_front_desk_and_account_invites`) is applied on Staging. The two front-desk policies and the `is_salon_front_desk`, `invite_member_user`, `salon_member_list` and `set_booking_status` functions are present there; Production remains out of scope.
+
+
+## Customer navigation and salon registration (2026-12-27)
+
+- `/salons` is the dedicated customer directory. Customers choose a salon there and continue to
+  `/salon/:slug` for service, specialist and time selection. Account actions for a new booking link
+  to `/salons`, not to the homepage as a generic destination.
+- Salon owners enter registration through the public `/salon-register` menu route. Signed-out users
+  authenticate first; the validated `next=salon-register` intent returns them to `/panel/register`.
+  The customer account panel is not a salon-registration entry point.
+- Salon logos, salon photos, specialist photos and line/service portfolios remain a separate Phase 5
+  deliverable. Demo imagery is not uploaded salon content.
