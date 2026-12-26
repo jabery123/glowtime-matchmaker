@@ -49,6 +49,7 @@ jobs:
               echo "Refusing deployment: Staging SUPABASE_URL is missing or incorrect."
               exit 1
             }
+            supabase_url="$(sed -n 's/^SUPABASE_URL=//p' .env.production | tail -n 1 | tr -d '\"\\r')"
             publishable_key="$(sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' .env.production | tail -n 1 | tr -d '\"\\r')"
             if [ "${#publishable_key}" -lt 40 ]; then
               echo "Refusing deployment: SUPABASE_PUBLISHABLE_KEY is missing or truncated."
@@ -62,7 +63,7 @@ jobs:
             # Never print the key or response body; a status-only preflight catches truncated secrets.
             auth_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 12 \
               -H "apikey: $publishable_key" \
-              "$SUPABASE_URL/auth/v1/settings" || true)"
+              "$supabase_url/auth/v1/settings" || true)"
             if [ "$auth_status" != "200" ]; then
               echo "Refusing deployment: Supabase rejected the Staging publishable key (HTTP $auth_status). Update the SALONOS_ENV GitHub secret."
               exit 1
