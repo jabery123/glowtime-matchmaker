@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { explainPasswordError } from "@/lib/auth-messages";
 import { explainPhoneAuthError, toAuthPhone } from "@/lib/phone-auth";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
-import { cleanMobile, cleanPersonName } from "@/lib/registration-rules";
+import { cleanMobile } from "@/lib/registration-rules";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/auth")({
@@ -111,7 +111,7 @@ function PasswordInput({
 
 /**
  * Mobile + password: the main way in. Sign-up creates the account at once (no code is sent during
- * the test phase), saves the name and number to the profile as unverified, and opens the panel.
+ * the test phase), and opens the panel. Role-specific profile details are collected later.
  */
 function PhoneForm({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
