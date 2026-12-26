@@ -12,6 +12,8 @@ import { cleanMobile } from "@/lib/registration-rules";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { next?: "salon-register" } =>
+    search["next"] === "salon-register" ? { next: "salon-register" } : {},
   head: () => ({
     meta: [
       { title: "ورود و ثبت‌نام | SalonOS" },
@@ -312,23 +314,29 @@ function EmailForm({ onDone }: { onDone: () => void }) {
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<{ text: string; detail: string } | null>(null);
-  const done = () => void navigate({ to: "/panel", search: { landing: 1 }, replace: true });
+  const done = () =>
+    void navigate(
+      next === "salon-register"
+        ? { to: "/panel/register", replace: true }
+        : { to: "/panel", search: { landing: 1 }, replace: true },
+    );
 
   // Already signed in (or just back from the provider): go straight to the panel.
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/panel", search: { landing: 1 }, replace: true });
+      if (data.session) done();
     });
-  }, [navigate]);
+  }, [navigate, next]);
 
   async function signIn(provider: "google" | "lovable") {
     setBusy(true);
     setProblem(null);
     try {
       const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: `${window.location.origin}/auth`,
+        redirect_uri: `${window.location.origin}/auth${next === "salon-register" ? "?next=salon-register" : ""}`,
       });
       if (result.redirected) return;
       if (result.error) {
