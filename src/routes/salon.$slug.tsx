@@ -132,12 +132,16 @@ function SalonPage() {
           <div className="mb-3">
             <h2 className="text-lg font-extrabold">متخصصان و نمونه‌کارها</h2>
             <p className="mt-1 text-xs leading-6 text-muted-foreground">
-              تصاویر نمایشی برای بررسی چیدمان گالری؛ نمونه‌کار واقعی متخصصان پس از ثبت در پنل جایگزین می‌شود.
+              تصاویر نمایشی برای بررسی چیدمان گالری؛ نمونه‌کار واقعی متخصصان پس از ثبت در پنل
+              جایگزین می‌شود.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {showcase.map((specialist) => (
-              <article key={specialist.id} className="overflow-hidden rounded-2xl border bg-card p-3">
+              <article
+                key={specialist.id}
+                className="overflow-hidden rounded-2xl border bg-card p-3"
+              >
                 <div className="grid grid-cols-3 gap-1.5 overflow-hidden rounded-xl">
                   {specialist.images.map((src, index) => (
                     <img
