@@ -8,6 +8,11 @@ ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_PUBLISHABLE_KEY
 ENV VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
 ENV VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
+# Fail the image build instead of shipping a browser bundle with a missing/truncated API key.
+RUN test -n "$VITE_SUPABASE_URL" \
+  && test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" \
+  && test "${#VITE_SUPABASE_PUBLISHABLE_KEY}" -ge 40 \
+  && case "$VITE_SUPABASE_PUBLISHABLE_KEY" in sb_publishable_*|eyJ*) ;; *) exit 1 ;; esac
 RUN bun run build
 
 # Run Nitro's standalone Node server; no Bun or source code is needed at runtime.
