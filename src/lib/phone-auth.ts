@@ -27,7 +27,9 @@ export function explainPhoneAuthError(message: string): string {
   )
     return "ثبت‌نام با موبایل در این محیط هنوز فعال نشده است.";
   if (/phone not confirmed/i.test(message))
-    return "این شماره هنوز تأیید نشده است و ورود با آن ممکن نیست.";
+    return "تنظیم تأیید اجباری موبایل در محیط آزمایش درست نیست؛ شماره نباید در این مرحله کد تأیید بخواهد.";
+  if (/invalid api key|unauthorized_invalid_api_key/i.test(message))
+    return "اتصال نسخه مرورگر به Supabase با کلید نامعتبر انجام شد. پیکربندی نسخه آزمایشی باید اصلاح شود.";
   if (/weak|password/i.test(message)) return "رمز عبور باید دست‌کم ۸ نویسه باشد.";
   if (/rate limit|too many/i.test(message)) return "تعداد تلاش زیاد بود. کمی بعد دوباره تلاش کنید.";
   if (/fetch|network/i.test(message))
