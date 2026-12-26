@@ -17,14 +17,14 @@ export default function FinalCta() {
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
-            to="/salons"
+            to="/" hash="salons"
             className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-ink px-7 text-[13px] font-medium text-brand-cream transition-colors hover:bg-brand-plum sm:w-auto"
           >
             دیدن سالن‌ها
             <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
           </Link>
           <Link
-            to="/salon-register"
+            to="/auth" search={{ next: "salon-register" }}
             className="inline-flex h-12 w-full items-center justify-center rounded-full border border-brand-ink/20 px-7 text-[13px] font-medium text-brand-ink transition-colors hover:border-brand-ink/40 sm:w-auto"
           >
             ثبت سالن
