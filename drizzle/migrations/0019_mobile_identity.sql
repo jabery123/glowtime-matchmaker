@@ -328,6 +328,7 @@ SELECT u.id, 'existing_mobile', u.phone_confirmed_at
   FROM auth.users u
  WHERE u.phone_confirmed_at IS NOT NULL
    AND EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id = u.id AND i.provider = 'phone')
+   AND NOT EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id = u.id AND i.provider <> 'phone')
 ON CONFLICT (user_id) DO NOTHING;
 
 CREATE TABLE public.legacy_accounts (
