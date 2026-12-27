@@ -8,6 +8,7 @@ import {
   sendSignUpCode,
   verifyCode,
   verifyLinkCode,
+  sessionIdOf,
   type AuthApi,
   type OtpGuard,
 } from "@/lib/account.server";
@@ -163,7 +164,7 @@ const SECRET = "test-secret-0123456789abcdef0123456789";
 const K = guardKey(SECRET, "otp", "09121234567");
 // An access token whose payload carries session_id, as Supabase Auth issues it.
 const SESSION = {
-  access_token: `h.${Buffer.from(JSON.stringify({ session_id: "s-new" })).toString("base64url")}.sig`,
+  access_token: `h.${Buffer.from(JSON.stringify({ session_id: "11111111-1111-4111-8111-111111111111" })).toString("base64url")}.sig`,
   refresh_token: "r",
 };
 
@@ -239,6 +240,28 @@ describe("sign-up with a mobile code", () => {
       body: { type: "sms", phone: "+989121234567", token: "123456" },
     });
     expect(failures.get(K)).toBe(0);
+  });
+
+  it("runs a server provenance callback only after a successful OTP", async () => {
+    const callback = vi.fn(async () => {});
+    const result = await verifyCode(
+      fakeAuth({ status: 200, body: SESSION }).auth,
+      fakeGuard().guard,
+      K,
+      { phone: "09121234567", code: "123456" },
+      callback,
+    );
+    expect(result.ok).toBe(true);
+    expect(callback).toHaveBeenCalledWith(SESSION);
+    const failed = vi.fn(async () => {});
+    await verifyCode(
+      fakeAuth({ status: 403, body: { error_code: "otp_expired" } }).auth,
+      fakeGuard().guard,
+      K,
+      { phone: "09121234567", code: "000000" },
+      failed,
+    );
+    expect(failed).not.toHaveBeenCalled();
   });
 
   it("a wrong or expired code counts down, the fifth locks the number", async () => {
@@ -336,13 +359,13 @@ describe("older accounts move to a verified mobile", () => {
     expect(r).toEqual({ ok: false, reason: "taken" });
   });
 
-  it("an account that already has a verified mobile cannot swap it here", async () => {
+  it("a non-legacy account cannot use the legacy mobile-link flow", async () => {
     const { auth, calls } = fakeAuth();
     const r = await sendLinkCode(
       auth,
       fakeGuard().guard,
       K,
-      { ...me, hasMobile: true },
+      { ...me, hasMobile: true, legacy: false },
       "09121234567",
       async () => null,
       vi.fn(),
@@ -369,7 +392,7 @@ describe("older accounts move to a verified mobile", () => {
   it("the code is checked as a phone change, email / OAuth sign-in retired, the move audited", async () => {
     const { auth, calls } = fakeAuth({ status: 200, body: SESSION });
     const audit = vi.fn();
-    const retire = vi.fn();
+    const retire = vi.fn(async () => true);
     const r = await verifyLinkCode(
       auth,
       fakeGuard().guard,
@@ -381,8 +404,53 @@ describe("older accounts move to a verified mobile", () => {
     );
     expect(r).toEqual({ ok: true, session: SESSION });
     expect(calls[0]!.body).toMatchObject({ type: "phone_change", token: "654321" });
-    expect(retire).toHaveBeenCalledWith("legacy", "s-new");
+    expect(retire).toHaveBeenCalledWith("legacy", "11111111-1111-4111-8111-111111111111");
     expect(audit).toHaveBeenCalledWith("mobile_linked", { user: "legacy", mobile: "0912***67" });
+  });
+
+  it("does not report a move complete when database retirement returns false", async () => {
+    const { auth, calls } = fakeAuth({ status: 200, body: SESSION });
+    await expect(
+      verifyLinkCode(
+        auth,
+        fakeGuard().guard,
+        K,
+        { id: "legacy" },
+        { phone: "09121234567", code: "654321" },
+        vi.fn(),
+        vi.fn(async () => false),
+      ),
+    ).rejects.toThrow(/retirement was not completed/i);
+    expect(calls[1]).toMatchObject({ path: "/logout?scope=local", token: SESSION.access_token });
+  });
+
+  it("refuses a success response with a missing or malformed session id", async () => {
+    for (const payload of [{ sub: "legacy" }, { session_id: "not-a-uuid" }]) {
+      const { auth, calls } = fakeAuth({
+        status: 200,
+        body: {
+          access_token: `h.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.sig`,
+          refresh_token: "r",
+        },
+      });
+      await expect(
+        verifyLinkCode(
+          auth,
+          fakeGuard().guard,
+          K,
+          { id: "legacy" },
+          { phone: "09121234567", code: "654321" },
+          vi.fn(),
+          vi.fn(async () => true),
+        ),
+      ).rejects.toThrow(/preserve the new Supabase session/i);
+      expect(calls[1]).toMatchObject({ path: "/logout?scope=local" });
+    }
+  });
+
+  it("sessionIdOf accepts only a UUID claim", () => {
+    expect(sessionIdOf(SESSION.access_token)).toBe("11111111-1111-4111-8111-111111111111");
+    expect(() => sessionIdOf("not-a-jwt")).toThrow(/preserve the new Supabase session/i);
   });
 
   it("a wrong code retires nothing", async () => {
