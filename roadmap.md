@@ -1,113 +1,93 @@
-# Roadmap
+# SalonOS — نقشه راه اجرایی واحد
 
-Phased and ordered by dependency: each phase only needs the phases above it, so nothing has to be
-rebuilt later. Work top to bottom; inside a phase, top to bottom. Tick an item only when it has
-been exercised in the running app. Background: `docs/PROJECT_GUIDE.md`.
+> **این تنها نقشه راه اجرایی معتبر SalonOS است.** مرجع تصمیمات و فازها در `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` قرار دارد و جزئیات Phase 1 فقط در `docs/phases/phase-01-foundation.md` است. هیچ roadmap موجود در شاخه، PR یا گزارش قدیمی دیگر، مرجع موازی یا جایگزین این نقشه راه نیست.
+>
+> شاخه مرجع فعلی: `preview/salonos-orchid-integration`
+>
+> وضعیت هر قابلیت باید با شواهد واقعی کد، تست و محیط اجرا در `docs/PROJECT_GUIDE.md` و `docs/ai-work-log.md` ثبت شود. وجود کد یا موفقیت build به‌تنهایی معیار تکمیل نیست.
 
-## Foundations that every later phase reuses (already in place, do not replace)
+## مرحله 0 — تثبیت زیرساخت و هویت
 
-- One pure scheduling engine (`src/lib/scheduling/engine.ts`) used by customer booking, and later by
-  manual booking, reschedule and the waiting list.
-- Every salon-owned row carries `salon_id`; access is decided in the database by one function
-  (`is_salon_manager`) reading `salon_members.role`. New roles are new values of `role`, not new tables.
-- A booking stores its own price and times, so later price or duration edits never alter history.
-- Panel pattern for every new management screen: route in `src/routes/_authenticated/` ->
-  `panel.functions.ts` (zod) -> `panel.server.ts` (`managedSalon` check, caller's own database client)
-  -> row-level security. Limits live in a small tested rule file (like `offer-rules.ts`).
-- Things are switched off (`is_active = false`), never deleted, once a booking may refer to them.
+- [ ] تطبیق دقیق Migrationهای 0000 تا 0018 با Journal و hashهای Staging؛ فقط خواندنی تا دریافت مجوز جداگانه.
+- [ ] تثبیت Typeهای واقعی پایگاه داده و حذف لایه‌های موقت فقط پس از تطبیق.
+- [ ] تعیین مسیر قطعی احراز هویت موبایلی و تأیید شماره؛ بدون ثبت‌نام/ورود ایمیلی یا Google.
+- [ ] طراحی مهاجرت امن حساب‌های قدیمی به شماره موبایل، بدون حساب تکراری یا از دست رفتن عضویت‌ها.
+- [ ] ورود مستقل مدیر مرکزی با کنترل مجوز سمت سرور و بدون ثبت‌نام عمومی.
+- [ ] تأیید شاخه مرجع، CI و وضعیت Staging؛ Production خارج از محدوده.
 
-## Staging (2026-12-19)
-- Real Supabase staging project with production data restored; migrations 0009-0017 applied there and checked
-  with real Auth, PostgREST and Storage requests. Next: custom SMTP (password email), preview build on staging. Browser checks for booking and password reset exist (scripts/staging/e2e, 2026-12-20).
+## Phase 1 — آمادگی عملیاتی اولین سالن واقعی
 
-## Phase 0: Core booking (done)
+شرح کامل و معیار پذیرش: `docs/phases/phase-01-foundation.md`
 
-- [x] Smart booking engine with the simultaneous-services rule, tested
-- [x] Customer booking page (services, specialist choice, day, suggestions, booking)
-- [x] Salon manager sign-in (Google, Lovable) and settings screen
-- [x] Per-salon choices: simultaneous services per salon / service / specialist; durations shown or hidden
-- [x] Panel: daily list of visits with status changes; cancelling frees the time
-- [x] Panel: each specialist's duration, cleanup and price per service
+- [ ] ثبت‌نام و ورود موبایلی، تأیید مالکیت شماره و بازیابی حساب با موبایل.
+- [ ] ثبت سالن، بررسی و تأیید مدیر مرکزی.
+- [ ] داشبورد راه‌اندازی با نقشه تصویری مراحل، وابستگی‌ها و درصد پیشرفت واقعی.
+- [ ] تنظیمات سالن، ساعات و تعطیلات.
+- [ ] لاین‌ها، خدمات، متخصصان و اتصال متخصص به خدمات.
+- [ ] قیمت، مدت، آماده‌سازی و پاک‌سازی هر خدمت برای هر متخصص.
+- [ ] منابع فیزیکی و ظرفیت قابل کنترل.
+- [ ] ساعات هفتگی و استثنایی متخصص، تقویم شمسی و مرخصی.
+- [ ] اعضا، نقش‌ها و دعوت موبایلی؛ حساب مرکزی و عضویت مستقل در چند سالن.
+- [ ] قواعد رزرو، افق و گام زمانی قابل تنظیم.
+- [ ] رزرو آنلاین چندخدمتی/چندمتخصصی و تأیید نهایی پیش از ثبت.
+- [ ] ثبت دستی توسط پذیرش، جابه‌جایی، لغو و تقویم یکپارچه.
+- [ ] جلوگیری اتمیک از تداخل متخصص و منابع؛ حذف محدودیت غیرضروری پنج خدمت و اصلاح گام ۱۵ دقیقه.
+- [ ] مدیریت پایه مشتری و یادداشت خصوصی محدود.
+- [ ] واردسازی کنترل‌شده Excel/CSV و نوبت‌های آینده سیستم قبلی.
+- [ ] آزمون امنیت نقش‌ها، جداسازی سالن‌ها، هم‌زمانی رزرو، موبایل و RTL.
+- [ ] اجرای پایلوت یک سالن واقعی و تأیید معیارهای خروج.
 
-## Phase 1: A salon can set itself up without us
+## Phase 2 — ارتباطات و امور مالی
 
-- [ ] Panel: lines and services (add, rename, zone, order, switch off) — built, awaiting the owner's check in the app
-- [ ] Panel: specialists (add, rename, title, switch off) and which services each one offers — built, awaiting the owner's check in the app
-- [ ] Panel: weekly working hours per specialist, plus hours per date in a Jalali monthly calendar — built (branch feature/specialist-self-service-v2), needs schema proposal 0006 and the owner's check
-- [ ] Panel: time off per specialist — built with the item above; closures of the whole salon (holidays) still open
-- [ ] Panel: salon profile (name, city, address, phone, time grid step)
+- [ ] پیامک‌های اطلاع‌رسانی، یادآوری و تغییر وضعیت.
+- [ ] ارتباط مشتری و سالن، تیکت پشتیبانی.
+- [ ] بیعانه، پرداخت، استرداد و تطبیق تراکنش.
+- [ ] دفتر مالی، سهم و تسویه متخصص.
+- [ ] مدل درآمدی و اشتراک/کارمزد SalonOS.
 
-## Phase 2: Front desk
+## Phase 3 — CRM و اعتماد مشتری
 
-- [ ] Manual booking by the salon (phone and walk-in customers), using the same engine
-- [ ] Move a visit to another time or specialist (reschedule)
-- [ ] Day calendar per specialist (columns), next to the list
-- [ ] Customer file per salon: visit history, private note, no-show count
-- [ ] Salon opening hours and salon-wide holidays — built (0010, branch hark/salon-operating-schedule)
-- [ ] Customer account: book from the account, own bookings page, cancel under the salon's rule — built (0009, branch hark/customer-booking); rescheduling by the customer still open
+- [ ] پرونده کامل و سوابق مشتری، یادداشت تخصصی و فرم مشاوره.
+- [ ] باشگاه مشتریان و لیست انتظار.
+- [ ] نظرات و امتیازهای مبتنی بر مراجعه واقعی.
+- [ ] گالری سالن و متخصص.
+- [ ] دایرکتوری عمومی سالن‌ها و جست‌وجو.
+- [ ] مهاجرت پیشرفته داده.
 
-## Phase 3: Access levels and platform management
+## Phase 4 — خدمات VIP و رزرو پیچیده
 
-- [ ] Roles inside a salon: owner, manager, receptionist, specialist (specialist sees only own calendar) — specialist role with four permissions built (0006); role rules, role changes by the owner and receptionist membership built (0011, branch hark/membership-lifecycle); receptionist front-desk screens and own visits list for specialists still open
-- [ ] Salon owner invites and removes staff by email — invitations with acceptance built (0007); cancel, removal, leaving, last-owner guard and the people screen `/panel/$slug/members` built (0011, branch hark/membership-lifecycle)
-- [ ] Platform admin panel: create, approve, suspend salons; see all salons and totals — review panel built (0007): list, filters, details, documents, approve / reject / ask completion / suspend / reinstate, counts
-- [ ] Audit log of sensitive actions (status changes, price edits, role changes) — admin actions and salon status history built (0007); membership, role and permission changes logged in `salon_member_events` (0011); price edits not yet logged
-- [ ] Self-service sign-up (email + password) for customers, salon owners and specialists; salon registration with configurable required fields — built (0007), needs the migration applied and Supabase email confirmation on
-- [ ] Mobile verification by SMS / identity provider fills the profile automatically — structure ready (profiles.phone_verified_at, platform switch); provider not connected
-- [ ] Security review of every table's access rules, plus the automated security scan
+- [ ] رزرو چندمنبعی و هم‌زمان پیشرفته.
+- [ ] پکیج عروس چندروزه با رزرو والد و جلسات وابسته.
+- [ ] تخصیص اتمیک منابع و متخصصان در تمام مراحل.
 
-## Phase 4: Customer account
+## Phase 5 — مدیریت پیشرفته کسب‌وکار
 
-- [ ] Customer sees own visits by tracking code + phone (before SMS exists)
-- [ ] Cancel and reschedule own visit, under each salon's cancellation rule (hours before, limit)
-- [ ] Customer sign-in and "my visits" (moves to phone + SMS code in Phase 8)
-- [x] Mobile + password sign-up / sign-in (no code in the test phase), role workspaces and switcher, receptionist front desk (needs 0018), invite by mobile (needs 0018) — branch `hark/phone-auth-role-panels`
-- [ ] SMS verification of mobile numbers and SMS password recovery (provider needed)
-- [x] Password: forgot, reset from email link, change from account (Supabase Auth; branch `hark/account-password-recovery`, Dashboard redirect URL needed)
+- [ ] انبار و مواد مصرفی.
+- [ ] مدیریت منابع انسانی و قراردادها.
+- [ ] چندشعبه‌ای کامل.
+- [ ] گزارش‌های مدیریتی، مالی و بهره‌وری پیشرفته.
 
-## Phase 5: Showcase and trust
+## Phase 6 — هوشمندسازی
 
-- [ ] Salon photos and logo; specialist photo and portfolio (work samples)
-- [ ] Ratings and reviews for salon and specialist, only after a completed visit; salon may reply;
-      platform admin may hide abusive ones
-- [ ] Salon list: search and filter by city, service, rating
+- [ ] پیش‌بینی ظرفیت و تقاضا.
+- [ ] تحلیل مشتری و عملکرد.
+- [ ] پیشنهاد شیفت و تخصیص منابع.
+- [ ] اتوماسیون کنترل‌شده با تأیید انسانی برای اقدامات حساس.
 
-## Phase 6: Smarter scheduling
+## Phase 7 — بازار مستقل متخصصان
 
-- [ ] Service order rules (e.g. color before cut) and processing gaps (specialist free while color sets)
-- [ ] Chair / room capacity — stations can be defined and linked to a specialist's service (0006); the engine does not yet stop two visits using one station at the same time
-- [ ] Waiting list: offer a freed time to waiting customers
+- [ ] پروفایل حرفه‌ای مستقل متخصص.
+- [ ] مهارت‌ها، سوابق، نمونه‌کار، محدوده و شرایط همکاری.
+- [ ] جست‌وجوی متخصص توسط سالن‌ها.
+- [ ] جست‌وجوی سالن و ارسال درخواست همکاری توسط متخصص.
+- [ ] پذیرش، رد و پیگیری درخواست همکاری.
 
-## Phase 7: Money and reports
+**قانون:** بازار متخصصان و درخواست همکاری مستقل، پیش‌نیاز ثبت‌نام سالن، تکمیل Setup Wizard یا فعال‌شدن رزرو نیست.
 
-- [ ] Reports: income per day / line / specialist, occupancy, no-show rate
-- [ ] Specialist share (commission) per service
-- [ ] Discounts and discount codes; service packages
+## قواعد کنترل تغییر
 
-## Phase 8: Communication
-
-- [ ] In-app notifications for the salon (new, cancelled, changed visit)
-- [ ] Support tickets between a salon and the platform
-- [ ] Messages between customer and salon about a visit
-
-## Phase 9: Launch (deferred on purpose)
-
-- [ ] SMS: sign-in code, confirmation, reminder, cancellation
-- [ ] Online payment / deposit; refund under the cancellation rule
-- [ ] Salon subscription plans and billing for the platform
-- [ ] Legal pages, search-engine setup, installable app, error monitoring, backup check
-
-
-## Current isolated-draft integration checkpoint — 2026-12-17
-
-- [x] Read Hark PR #2 and its exact head; preserve original implementation and existing migration 0006.
-- [x] Query draft and production: specialist proposal absent in both; apply adapted 0007/0008 to draft only.
-- [x] Regenerate actual types through migration tool; remove temporary wrapper dependency; preserve server-side public suggestion privacy.
-- [x] Typecheck and 65 focused/existing Vitest tests passed.
-- [x] `bun run build` passed; recorded the actual result in the guide.
-- [ ] Exercise staff, specialist (all tabs), catalog and prices in the browser with invented manager/specialist accounts.
-- [ ] Exercise real draft RLS/permissions across two salons; compare old booking prices/times before and after edits.
-- [ ] Adapt the archived SQL checker to the recorded migrations before running it (avoid duplicate proposal execution).
-- [ ] Finish future identity/owner-creation/publication-state assessment if further decisions are required; no registration product screens in this mission.
-
-Remaining validation waits for available credits. Do not accept or merge PR #2 based on this partial checkpoint. Draft data never transfers to the app.
+1. این نقشه راه تنها برنامه اجرایی واحد است؛ شاخه‌های قدیمی و PRهای دیگر مرجع اولویت‌بندی نیستند.
+2. تغییر فاز یا اولویت فقط با تأیید مالک محصول و ثبت تاریخچه در سند تصمیمات مجاز است.
+3. هیچ AI مجاز نیست به‌خاطر مشاهده roadmap قدیمی در شاخه دیگر، مسیر پروژه را عوض کند.
+4. تیک هر مورد فقط پس از تست واقعی و ثبت شواهد در Work Log زده می‌شود.
+5. این سند به‌تنهایی مجوز تغییر کد، Migration، Merge یا Deploy نیست.
