@@ -372,7 +372,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM auth.users u
      WHERE u.id = _user AND u.phone IS NOT NULL AND u.phone_confirmed_at IS NULL
-       AND EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id = u.id AND i.provider = 'phone')
+       AND u.raw_app_meta_data ->> 'provider' = 'phone'
   ) THEN RETURN false; END IF;
   INSERT INTO public.mobile_signup_intents (user_id) VALUES (_user)
   ON CONFLICT (user_id) DO NOTHING;
@@ -409,7 +409,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM auth.users u
      WHERE u.id = _user AND u.phone_confirmed_at IS NOT NULL
-       AND EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id = u.id AND i.provider = 'phone')
+       AND u.raw_app_meta_data ->> 'provider' = 'phone'
   ) THEN RETURN false; END IF;
   INSERT INTO public.mobile_identity_accounts (user_id, source)
   VALUES (_user, 'mobile_signup')
