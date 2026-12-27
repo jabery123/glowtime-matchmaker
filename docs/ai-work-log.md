@@ -377,3 +377,10 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Clarified the technical guide: mobile OTP ownership verification is a Phase 1 requirement, while operational SMS notifications/reminders and online payments remain Phase 2.
 - No authentication behavior, database schema, migration, Staging, Production, deployment or merge was changed.
 - Validation: source-level text changes only; full CI is not triggered on this isolated task branch and no local test environment was used.
+
+
+## 2026-12-28 — Read-only verification of Staging migration 0018
+
+- Supabase project `salonos-staging` (`hafrlbsrjbusxciaidjb`) reported `ACTIVE_HEALTHY`.
+- Read-only migration listing returned `20261226185909 / 0018_front_desk_and_account_invites`; read-only catalog checks confirmed `invite_member_user`, `is_salon_front_desk`, `salon_member_list`, `set_booking_status` and `salon_member_events` exist.
+- This supersedes the earlier historical note that 0018 had not yet been applied: it is present on Staging. No SQL writes, migration execution, Auth configuration changes, Production access or deployment were performed during this verification.
