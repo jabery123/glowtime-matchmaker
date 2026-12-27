@@ -75,6 +75,7 @@ export async function sendSignUpCode(
   input: { phone: string; password: string; fullName: string },
   /** The account already verified with this number (0019 account_for_mobile), if any. */
   accountFor: (mobile: string) => Promise<string | null> = async () => null,
+  beginSignup?: (userId: string) => Promise<void>,
 ): Promise<CodeSent> {
   // A verified number never gets a second account (and no code is spent on it).
   if (await accountFor(input.phone)) return { ok: false, reason: "taken" };
@@ -90,6 +91,9 @@ export async function sendSignUpCode(
     // a number that already has a verified account must never get a second one.
     const user = (r.body["user"] ?? r.body) as Record<string, unknown>;
     if (user["phone_confirmed_at"]) return { ok: false, reason: "taken" };
+    const userId = typeof user["id"] === "string" ? user["id"] : null;
+    if (!userId) return { ok: false, reason: "failed" };
+    await beginSignup?.(userId);
     return { ok: true };
   }
   if (taken(r.body)) return { ok: false, reason: "taken" };
@@ -124,14 +128,24 @@ export async function verifyCode(
   guard: OtpGuard,
   key: string,
   input: { phone: string; code: string },
+  onVerified?: (session: SessionTokens) => Promise<void>,
 ): Promise<CodeChecked> {
-  return checked(guard, key, () =>
+  const result = await checked(guard, key, () =>
     auth.call("POST", "/verify", {
       type: "sms",
       phone: toAuthPhone(input.phone),
       token: input.code,
     }),
   );
+  if (result.ok && onVerified) {
+    try {
+      await onVerified(result.session);
+    } catch (error) {
+      await auth.call("POST", "/logout?scope=local", {}, result.session.access_token).catch(() => undefined);
+      throw error;
+    }
+  }
+  return result;
 }
 
 /**
@@ -150,7 +164,7 @@ export async function sendLinkCode(
   accountFor: (mobile: string) => Promise<string | null>,
   audit: (action: string, detail: Record<string, unknown>) => Promise<void>,
 ): Promise<CodeSent> {
-  if (me.hasMobile) return { ok: false, reason: "has_mobile" };
+  if (me.hasMobile && !me.legacy) return { ok: false, reason: "has_mobile" };
   if (!me.legacy) return { ok: false, reason: "not_legacy" };
   const owner = await accountFor(phone);
   if (owner && owner !== me.id) {
@@ -180,7 +194,7 @@ export async function verifyLinkCode(
   me: { id: string },
   input: { phone: string; code: string },
   audit: (action: string, detail: Record<string, unknown>) => Promise<void>,
-  retire: (userId: string, keepSession: string | null) => Promise<void>,
+  retire: (userId: string, keepSession: string) => Promise<boolean>,
 ): Promise<CodeChecked> {
   const result = await checked(guard, key, () =>
     auth.call("POST", "/verify", {
@@ -190,8 +204,15 @@ export async function verifyLinkCode(
     }),
   );
   if (result.ok) {
-    await retire(me.id, sessionIdOf(result.session.access_token));
-    await audit("mobile_linked", { user: me.id, mobile: maskMobile(input.phone) });
+    try {
+      const keepSession = sessionIdOf(result.session.access_token);
+      const retired = await retire(me.id, keepSession);
+      if (retired !== true) throw new Error("Legacy identity retirement was not completed");
+      await audit("mobile_linked", { user: me.id, mobile: maskMobile(input.phone) });
+    } catch (error) {
+      await auth.call("POST", "/logout?scope=local", {}, result.session.access_token).catch(() => undefined);
+      throw error;
+    }
   }
   return result;
 }
@@ -217,15 +238,19 @@ async function checked(
 }
 
 /** The session id inside an access token Supabase Auth just issued (no signature check needed). */
-export function sessionIdOf(accessToken: string): string | null {
+export function sessionIdOf(accessToken: string): string {
   try {
     const part = accessToken.split(".")[1] ?? "";
     const json = JSON.parse(Buffer.from(part, "base64url").toString("utf8")) as {
       session_id?: unknown;
     };
-    return typeof json.session_id === "string" ? json.session_id : null;
+    if (
+      typeof json.session_id !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(json.session_id)
+    ) throw new Error("Missing or invalid Supabase session_id");
+    return json.session_id;
   } catch {
-    return null;
+    throw new Error("Cannot safely preserve the new Supabase session");
   }
 }
 
