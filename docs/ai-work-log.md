@@ -348,3 +348,24 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Salon/logo/specialist/line/service photo and portfolio storage remains the next Phase 5 task; it must
   be a real upload/storage/gallery feature, not demo images.
 - Validation pending CI/build and owner browser retest on Staging.
+
+## 2026-12-28 — Owner-approved canonical roadmap and product decisions
+
+### Owner decisions
+- Approved the consolidated seven-phase roadmap and the Phase 1 first-real-salon operational scope.
+- Confirmed mobile-only identity: verified mobile number is the central account identifier. Email/Google registration, sign-in, recovery and email-based invitations are not part of the target product.
+- Confirmed a visual, dependency-aware Setup progress map at the top of the salon management dashboard. Completed steps are green; incomplete steps red; in-progress/blocked states must be distinguishable. Progress is derived from real persisted configuration, not manual checkboxes.
+- Confirmed the independent specialist marketplace belongs in Phase 7 and must never block salon onboarding.
+
+### Documentation changes
+- Replaced the competing legacy root roadmap with one ordered execution checklist.
+- Added the detailed Phase 1 specification at `docs/phases/phase-01-foundation.md`.
+- Updated product decisions, repository instructions and technical handover to point to one canonical roadmap.
+- Preserved historical implementation notes; legacy email paths are explicitly identified as existing code that must be migrated/retired in a separate implementation task.
+
+### Scope and validation
+- Documentation-only change on `preview/salonos-orchid-integration`.
+- No application code, SQL migration, database, Staging, Production, PR merge or deployment was changed.
+- No tests or browser acceptance were run because application code was not changed.
+- Follow-up implementation work must separately plan mobile OTP, safe legacy-account migration, admin login, Setup dashboard and the Phase 1 operations.
+
