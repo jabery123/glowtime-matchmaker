@@ -4,8 +4,9 @@
 -- 1. auth.users -> profiles: when Supabase Auth confirms a number (OTP sign-up, OTP number change of an
 --    older email / Google account) the profile gets that number and phone_verified_at. Nothing a user
 --    sends (profile edits, user_metadata) can set or move a verified number.
--- 2. Invitations by mobile, also before the person has an account: salon_members.phone. When an account
---    confirms that number the invitation is linked to it (user id); only that account can answer it.
+-- 2. Invitations by mobile, also before the person has an account: salon_members.phone. Once a
+--    server-approved mobile identity completes sign-up or legacy migration, the invitation is linked
+--    to that account id; only that account can answer it.
 --    invite_member (email) and invite_member_user (0018) are no longer callable by users.
 -- 3. Email stops being an identity: member_is_me matches the user id only. Email-only memberships that
 --    belong to an existing account are linked to it first (no membership is lost); email columns stay
