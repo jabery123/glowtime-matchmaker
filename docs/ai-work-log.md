@@ -369,3 +369,11 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - No tests or browser acceptance were run because application code was not changed.
 - Follow-up implementation work must separately plan mobile OTP, safe legacy-account migration, admin login, Setup dashboard and the Phase 1 operations.
 
+
+
+## 2026-12-28 — Small Phase 1 clarity fixes
+
+- Updated the salon-settings access-denied message so it no longer assumes that authorization is based on the user's email; it now refers to the account's actual access.
+- Clarified the technical guide: mobile OTP ownership verification is a Phase 1 requirement, while operational SMS notifications/reminders and online payments remain Phase 2.
+- No authentication behavior, database schema, migration, Staging, Production, deployment or merge was changed.
+- Validation: source-level text changes only; full CI is not triggered on this isolated task branch and no local test environment was used.
