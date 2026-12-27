@@ -18,7 +18,7 @@ A smart appointment platform for beauty salons in Iran.
   (e.g. nail repair during a haircut). Each salon decides whether and where this is allowed.
 - Owner: Atila Jabery (non-technical, Persian speaker). The UI is Persian, right-to-left,
   Jalali (Shamsi) dates, prices in Toman.
-- Deferred until just before market launch, on purpose: SMS and online payment.
+- Phase 1 requires mobile-number ownership verification (OTP) for account identity. Operational SMS notifications/reminders and online payments are deferred to Phase 2.
 - Origin: the owner's Python prototype "SalonOS 4.0". It was reviewed and rebuilt from scratch here;
   none of its code is in this repository.
 
