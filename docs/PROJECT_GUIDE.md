@@ -32,7 +32,7 @@ A smart appointment platform for beauty salons in Iran.
 | Styling | Tailwind CSS v4 with semantic tokens in `src/styles.css`; shadcn/ui components in `src/components/ui`; Vazirmatn font |
 | Validation | zod 4 (in every server function's `inputValidator`) |
 | Database | Supabase PostgreSQL; Staging and Production are separate projects, row-level security on every exposed table |
-| Sign-in | Primary: mobile + password (no SMS code during the test phase; phone remains unverified); legacy email/Google/Lovable accounts remain supported for existing users |
+| Sign-in | Target product: verified mobile-only identity. Current code still contains legacy email/Google paths pending a separately authorized migration; do not extend them. |
 | Tests | Vitest (`bunx vitest run`) |
 | Hosting | Self-hosted Node.js through TanStack Start + Nitro on the Arvan VPS (Docker Compose behind Nginx) |
 | Package manager | bun |
@@ -376,3 +376,30 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
   panel is not a salon-registration entry point.
 - Salon logos, salon photos, specialist photos and line/service portfolios remain a separate Phase 5
   deliverable. Demo imagery is not uploaded salon content.
+
+## Binding product decisions — 2026-12-28
+
+این بخش تصمیمات محصولی جدید را از وضعیت فعلی کد جدا می‌کند. در صورت تعارض توضیحات قدیمی‌تر این راهنما با این بخش، سیاست محصول این بخش ملاک توسعه آینده است؛ اما وضعیت واقعی پیاده‌سازی باید صادقانه گزارش شود.
+
+### Identity policy — mobile only
+
+- شماره موبایل تأییدشده، شناسه اصلی حساب مرکزی است.
+- محصول نهایی مسیر ثبت‌نام/ورود با ایمیل یا Google/Gmail، بازیابی ایمیلی و دعوت ایمیلی ندارد.
+- OTP/تأیید مالکیت موبایل برای هویت پایه Phase 1 است؛ پیامک یادآوری و اطلاع‌رسانی در Phase 2 است.
+- حساب‌های قدیمی ایمیلی/Google باید با مهاجرت امن به شماره موبایل منتقل شوند؛ حساب تکراری یا از دست‌رفتن عضویت سالن قابل قبول نیست.
+- **وضعیت کد:** مسیرهای قدیمی ایمیل/Google و بازیابی ایمیلی هنوز در کد/مستندات تاریخی دیده می‌شوند و با این تغییر مستنداتی حذف نشده‌اند. تا زمان مأموریت جداگانه پیاده‌سازی و تست مهاجرت، آن‌ها را قابلیت نهایی محصول معرفی نکنید و توسعه جدیدی بر مبنای آن‌ها انجام ندهید.
+
+### Setup dashboard
+
+صفحه اصلی پنل سالن باید داشبورد تصویری پیشرفت راه‌اندازی داشته باشد: سبز برای تکمیل، قرمز برای ناقص، و وضعیت مجزا برای در حال انجام/مسدود. درصد پیشرفت از داده واقعی سمت سرور محاسبه می‌شود؛ مرحله‌ها قابل ورود هستند و پیش‌نیازهای انتشار از گزینه‌های اختیاری جدا می‌شوند. جزئیات در `docs/phases/phase-01-foundation.md` است.
+
+### Single roadmap authority
+
+- `docs/PRODUCT_DECISIONS_AND_ROADMAP.md`: مرجع تصمیمات محصول و ساختار فازها.
+- `roadmap.md`: تنها نقشه راه اجرایی و چک‌لیست واحد.
+- `docs/phases/phase-01-foundation.md`: جزئیات Phase 1.
+- `docs/PROJECT_GUIDE.md`: واقعیت فنی کد و وضعیت قابلیت‌ها.
+- `docs/ai-work-log.md`: شواهد و تاریخچه کارهای واقعاً انجام‌شده.
+
+شاخه‌های قدیمی، PRها و نسخه‌های قبلی roadmap نباید به‌عنوان برنامه جایگزین انتخاب شوند. شاخه مرجع فعلی: `preview/salonos-orchid-integration`.
+
