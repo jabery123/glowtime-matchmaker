@@ -5,13 +5,17 @@
  * failed-code lockout (public.auth_otp_guard, 0019, service role only), and the refusal to move a
  * number that already belongs to another account. No code, password or token is ever logged.
  */
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { toAuthPhone } from "./phone-auth";
 
 /** What the browser gets after a verified code: a Supabase session it stores with setSession. */
 export type SessionTokens = { access_token: string; refresh_token: string };
 
 export type CodeSent = { ok: true } | { ok: false; reason: "wait"; seconds: number } | Refused;
+export type AdminSignIn =
+  | { ok: true; session: SessionTokens }
+  | { ok: false; reason: "invalid" | "not_admin" | "failed" }
+  | { ok: false; reason: "locked"; seconds: number };
 export type CodeChecked =
   | { ok: true; session: SessionTokens }
   | { ok: false; reason: "wrong_code"; left: number }
@@ -19,7 +23,7 @@ export type CodeChecked =
   | Refused;
 type Refused = {
   ok: false;
-  reason: "taken" | "has_mobile" | "weak_password" | "not_allowed" | "failed";
+  reason: "taken" | "has_mobile" | "not_legacy" | "weak_password" | "not_allowed" | "failed";
 };
 
 /** Supabase Auth's REST answers, as far as this module reads them. */
@@ -32,16 +36,28 @@ export interface AuthApi {
 
 /** The 0019 guard functions, called with the service role. */
 export interface OtpGuard {
+  /** Seconds to wait before a code may be sent (0 = send, counted). */
   send(key: string): Promise<number>;
-  locked(key: string): Promise<number>;
-  result(key: string, ok: boolean): Promise<number>;
+  /** Takes one attempt atomically before a check: locked seconds, else this attempt's number. */
+  begin(key: string): Promise<{ lockedSeconds: number; attempt: number }>;
+  success(key: string): Promise<void>;
 }
 
 export const MAX_CODE_FAILURES = 5;
 
-/** The guard key: a hash of what the code is for and the number, so the table holds no numbers. */
-export const guardKey = (purpose: "signup" | "recovery" | "link", mobile: string) =>
-  createHash("sha256").update(`${purpose}:${mobile}`).digest("hex");
+/**
+ * The guard key: an HMAC of the number under a server-only secret (OTP_GUARD_SECRET), one key per
+ * number for sign-up, recovery and mobile move together, and a separate one for admin passwords.
+ * Without the secret nothing is sent or checked (fail closed): there is no plain-hash fallback.
+ */
+export function guardKey(
+  secret: string | undefined,
+  kind: "otp" | "admin",
+  mobile: string,
+): string {
+  if (!secret || secret.length < 32) throw new Error("OTP_GUARD_SECRET is not configured");
+  return createHmac("sha256", secret).update(`${kind}:${mobile}`).digest("hex");
+}
 
 const code = (b: Record<string, unknown>) =>
   String(b["error_code"] ?? b["code"] ?? "") + " " + String(b["msg"] ?? b["message"] ?? "");
@@ -55,13 +71,14 @@ const taken = (b: Record<string, unknown>) =>
 export async function sendSignUpCode(
   auth: AuthApi,
   guard: OtpGuard,
+  key: string,
   input: { phone: string; password: string; fullName: string },
   /** The account already verified with this number (0019 account_for_mobile), if any. */
   accountFor: (mobile: string) => Promise<string | null> = async () => null,
 ): Promise<CodeSent> {
   // A verified number never gets a second account (and no code is spent on it).
   if (await accountFor(input.phone)) return { ok: false, reason: "taken" };
-  const wait = await guard.send(guardKey("signup", input.phone));
+  const wait = await guard.send(key);
   if (wait > 0) return { ok: false, reason: "wait", seconds: wait };
   const r = await auth.call("POST", "/signup", {
     phone: toAuthPhone(input.phone),
@@ -88,9 +105,10 @@ export async function sendSignUpCode(
 export async function sendRecoveryCode(
   auth: AuthApi,
   guard: OtpGuard,
+  key: string,
   phone: string,
 ): Promise<CodeSent> {
-  const wait = await guard.send(guardKey("recovery", phone));
+  const wait = await guard.send(key);
   if (wait > 0) return { ok: false, reason: "wait", seconds: wait };
   const r = await auth.call("POST", "/otp", { phone: toAuthPhone(phone), create_user: false });
   if (r.status === 429) return { ok: false, reason: "wait", seconds: 60 };
@@ -104,9 +122,10 @@ export async function sendRecoveryCode(
 export async function verifyCode(
   auth: AuthApi,
   guard: OtpGuard,
-  input: { phone: string; code: string; purpose: "signup" | "recovery" },
+  key: string,
+  input: { phone: string; code: string },
 ): Promise<CodeChecked> {
-  return checked(guard, guardKey(input.purpose, input.phone), () =>
+  return checked(guard, key, () =>
     auth.call("POST", "/verify", {
       type: "sms",
       phone: toAuthPhone(input.phone),
@@ -118,24 +137,27 @@ export async function verifyCode(
 /**
  * Older email / Google / Lovable account, step 1: ask Supabase Auth to put this number on the same
  * account (same user id, so every membership, booking and history stays); Auth sends a code to it.
- * A number that is already verified on another account is refused and the attempt is recorded; two
- * accounts are never merged.
+ * Only accounts recorded as older ones (0019 legacy_accounts, not yet moved) may do this. A number that
+ * is already verified on another account is refused and the attempt is recorded; two accounts are
+ * never merged.
  */
 export async function sendLinkCode(
   auth: AuthApi,
   guard: OtpGuard,
-  me: { id: string; token: string; hasMobile: boolean },
+  key: string,
+  me: { id: string; token: string; hasMobile: boolean; legacy: boolean },
   phone: string,
   accountFor: (mobile: string) => Promise<string | null>,
   audit: (action: string, detail: Record<string, unknown>) => Promise<void>,
 ): Promise<CodeSent> {
   if (me.hasMobile) return { ok: false, reason: "has_mobile" };
+  if (!me.legacy) return { ok: false, reason: "not_legacy" };
   const owner = await accountFor(phone);
   if (owner && owner !== me.id) {
     await audit("mobile_link_conflict", { user: me.id, mobile: maskMobile(phone), owner });
     return { ok: false, reason: "taken" };
   }
-  const wait = await guard.send(guardKey("link", phone));
+  const wait = await guard.send(key);
   if (wait > 0) return { ok: false, reason: "wait", seconds: wait };
   const r = await auth.call("PUT", "/user", { phone: toAuthPhone(phone) }, me.token);
   if (r.status < 300) return { ok: true };
@@ -147,22 +169,30 @@ export async function sendLinkCode(
   return { ok: false, reason: "failed" };
 }
 
-/** Older account, step 2: the code proves the number; Auth confirms it on the same user id. */
+/**
+ * Older account, step 2: the code proves the number; Auth confirms it on the same user id. Then the
+ * account's email / OAuth sign-in is retired (0019 retire_legacy_login): only the new session stays.
+ */
 export async function verifyLinkCode(
   auth: AuthApi,
   guard: OtpGuard,
+  key: string,
   me: { id: string },
   input: { phone: string; code: string },
   audit: (action: string, detail: Record<string, unknown>) => Promise<void>,
+  retire: (userId: string, keepSession: string | null) => Promise<void>,
 ): Promise<CodeChecked> {
-  const result = await checked(guard, guardKey("link", input.phone), () =>
+  const result = await checked(guard, key, () =>
     auth.call("POST", "/verify", {
       type: "phone_change",
       phone: toAuthPhone(input.phone),
       token: input.code,
     }),
   );
-  if (result.ok) await audit("mobile_linked", { user: me.id, mobile: maskMobile(input.phone) });
+  if (result.ok) {
+    await retire(me.id, sessionIdOf(result.session.access_token));
+    await audit("mobile_linked", { user: me.id, mobile: maskMobile(input.phone) });
+  }
   return result;
 }
 
@@ -171,19 +201,89 @@ async function checked(
   key: string,
   verify: () => Promise<AuthAnswer>,
 ): Promise<CodeChecked> {
-  const locked = await guard.locked(key);
-  if (locked > 0) return { ok: false, reason: "locked", seconds: locked };
+  // The attempt is counted before Auth sees the code, so parallel guesses share the five tries.
+  const { lockedSeconds, attempt } = await guard.begin(key);
+  if (lockedSeconds > 0) return { ok: false, reason: "locked", seconds: lockedSeconds };
   const r = await verify();
   const access = r.body["access_token"];
   const refresh = r.body["refresh_token"];
   if (r.status < 300 && typeof access === "string" && typeof refresh === "string") {
-    await guard.result(key, true);
+    await guard.success(key);
     return { ok: true, session: { access_token: access, refresh_token: refresh } };
   }
   if (r.status >= 500) return { ok: false, reason: "failed" };
-  const failures = await guard.result(key, false);
-  if (failures >= MAX_CODE_FAILURES) return { ok: false, reason: "locked", seconds: 15 * 60 };
-  return { ok: false, reason: "wrong_code", left: MAX_CODE_FAILURES - failures };
+  if (attempt >= MAX_CODE_FAILURES) return { ok: false, reason: "locked", seconds: 15 * 60 };
+  return { ok: false, reason: "wrong_code", left: MAX_CODE_FAILURES - attempt };
+}
+
+/** The session id inside an access token Supabase Auth just issued (no signature check needed). */
+export function sessionIdOf(accessToken: string): string | null {
+  try {
+    const part = accessToken.split(".")[1] ?? "";
+    const json = JSON.parse(Buffer.from(part, "base64url").toString("utf8")) as {
+      session_id?: unknown;
+    };
+    return typeof json.session_id === "string" ? json.session_id : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Central admin sign-in on the server: mobile + password checked by Supabase Auth, then
+ * platform_admins (through the database, with the new token). Every outcome is audited without the
+ * number, password or token: admin_sign_in, admin_sign_in_refused (no admin right; the session is
+ * ended at once), admin_sign_in_failed (wrong password / unconfirmed number / Auth error, with the
+ * account when the number has one), admin_sign_in_locked. Five failures lock the number 15 minutes.
+ */
+export async function adminSignIn(
+  auth: AuthApi,
+  guard: OtpGuard,
+  key: string,
+  input: { phone: string; password: string },
+  deps: {
+    isAdmin: (accessToken: string) => Promise<boolean>;
+    accountFor: (mobile: string) => Promise<string | null>;
+    audit: (actor: string | null, action: string, detail: Record<string, unknown>) => Promise<void>;
+  },
+): Promise<AdminSignIn> {
+  const masked = maskMobile(input.phone);
+  const { lockedSeconds, attempt } = await guard.begin(key);
+  if (lockedSeconds > 0) {
+    await deps.audit(await deps.accountFor(input.phone), "admin_sign_in_locked", {
+      mobile: masked,
+    });
+    return { ok: false, reason: "locked", seconds: lockedSeconds };
+  }
+  const r = await auth.call("POST", "/token?grant_type=password", {
+    phone: toAuthPhone(input.phone),
+    password: input.password,
+  });
+  const access = r.body["access_token"];
+  const refresh = r.body["refresh_token"];
+  if (r.status >= 300 || typeof access !== "string" || typeof refresh !== "string") {
+    const reason = /invalid_credentials|invalid login/i.test(code(r.body))
+      ? "invalid_credentials"
+      : /phone_not_confirmed|not confirmed/i.test(code(r.body))
+        ? "phone_not_confirmed"
+        : "auth_error";
+    await deps.audit(await deps.accountFor(input.phone), "admin_sign_in_failed", {
+      mobile: masked,
+      reason,
+      attempt,
+    });
+    return { ok: false, reason: reason === "auth_error" ? "failed" : "invalid" };
+  }
+  const userId = await deps.accountFor(input.phone);
+  if (!(await deps.isAdmin(access))) {
+    await auth.call("POST", "/logout?scope=local", {}, access);
+    await guard.success(key); // the password was right; the refusal is about the right, not a guess
+    await deps.audit(userId, "admin_sign_in_refused", { mobile: masked });
+    return { ok: false, reason: "not_admin" };
+  }
+  await guard.success(key);
+  await deps.audit(userId, "admin_sign_in", { mobile: masked });
+  return { ok: true, session: { access_token: access, refresh_token: refresh } };
 }
 
 /** 0912***67: enough to tell numbers apart in the audit log without storing them. */

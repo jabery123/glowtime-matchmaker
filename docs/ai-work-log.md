@@ -397,3 +397,11 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
   browser E2E on a local Supabase stand-in (GoTrue v2.200.0 + PostgREST v18 + Postgres 17.12;
   OTP via Send SMS hook to a local gateway; no SMS, staging and production untouched).
 - Removed the staging script phone-auth-roles.e2e.mjs (relied on email sign-in and "Confirm phone" off).
+
+## 2026-12-28 Hark: review fixes on task/mobile-identity-otp-migration (ChatGPT review)
+- Moved accounts lose email / OAuth sign-in (retire_legacy_login), only 0019-recorded older accounts
+  may move (legacy_accounts + checkLegacySignIn), Before User Created hook (phone only, not enabled
+  anywhere), confirmed-email-only membership linking, HMAC guard key with fail-closed secret and one
+  quota per number, attempt taken before the check (parallel-safe), profiles_guard by role (no
+  session setting), admin sign-in on the server with a full audit policy.
+- 0019 still unapplied; nothing on staging / production; no merge / deploy.

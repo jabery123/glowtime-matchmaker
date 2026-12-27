@@ -11,6 +11,10 @@
 --    belong to an existing account are linked to it first (no membership is lost); email columns stay
 --    for history but are not used for access any more.
 -- 4. OTP guard: per-number send throttle and failed-code lockout, written only by the server (service role).
+-- 5. Older accounts: the ones that exist now are recorded in legacy_accounts. Only they may move to a
+--    mobile; once moved, retire_legacy_login keeps the email as history and removes email / OAuth
+--    sign-in from the account (same user id). hook_before_user_created lets Supabase Auth create
+--    phone accounts only (it must be enabled in the Auth settings; nothing here enables it).
 
 -- 1. Verified mobile follows Supabase Auth ---------------------------------------------------------
 -- 09xxxxxxxxx for an account whose Supabase Auth number is confirmed, else null.
@@ -37,13 +41,15 @@ CREATE OR REPLACE FUNCTION public.profiles_guard() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
   NEW.updated_at := now();
-  IF coalesce(current_setting('salonos.identity_sync', true), '') = 'on' THEN
-    RETURN NEW; -- sync_account_mobile below, from Supabase Auth
+  -- Only the definer functions below (owned by the migration role) may write the verified number:
+  -- inside them current_user is that owner. A user's request runs as authenticated / anon, the
+  -- server's as service_role; none of them can become the owner, and no session setting counts.
+  IF current_user NOT IN ('authenticated', 'anon', 'service_role') THEN
+    RETURN NEW;
   END IF;
-  -- Everyone else: the verified number and its date only ever come from Supabase Auth.
   NEW.phone_verified_at := CASE WHEN TG_OP = 'UPDATE' THEN OLD.phone_verified_at END;
   IF TG_OP = 'UPDATE' AND OLD.phone_verified_at IS NOT NULL THEN
-    NEW.phone := OLD.phone;
+    NEW.phone := OLD.phone; -- the verified number follows Supabase Auth only
   END IF;
   RETURN NEW;
 END $$;
@@ -54,7 +60,6 @@ DECLARE
   mobile text := CASE WHEN NEW.phone ~ '^\+?989[0-9]{9}$' AND NEW.phone_confirmed_at IS NOT NULL
                       THEN '0' || right(NEW.phone, 10) END;
 BEGIN
-  PERFORM set_config('salonos.identity_sync', 'on', true);
   IF mobile IS NULL THEN
     UPDATE public.profiles SET phone_verified_at = NULL WHERE user_id = NEW.id AND phone_verified_at IS NOT NULL;
   ELSE
@@ -70,7 +75,6 @@ BEGIN
        AND NOT EXISTS (SELECT 1 FROM public.salon_members o WHERE o.salon_id = m.salon_id AND o.user_id = NEW.id
                          AND o.status IN ('invited', 'active'));
   END IF;
-  PERFORM set_config('salonos.identity_sync', '', true);
   RETURN NULL;
 END $$;
 REVOKE EXECUTE ON FUNCTION public.sync_account_mobile() FROM PUBLIC, anon, authenticated;
@@ -148,10 +152,13 @@ REVOKE EXECUTE ON FUNCTION public.invite_member(uuid, text, text, uuid, jsonb) F
 REVOKE EXECUTE ON FUNCTION public.invite_member_user(uuid, uuid, text, uuid, jsonb) FROM authenticated;
 
 -- 3. Email is no longer an identity ------------------------------------------------------------------
--- Keep every membership: email-only rows of an existing account are linked to that account by id.
+-- Keep every membership: an email-only row is linked to the account whose email is CONFIRMED in
+-- Supabase Auth (ownership proven). Rows whose email is unconfirmed or has no account stay as they
+-- are (nothing deleted); retire_legacy_login links them later if that email gets proven.
 UPDATE public.salon_members m SET user_id = u.id
   FROM auth.users u
  WHERE m.user_id IS NULL AND m.email IS NOT NULL AND lower(u.email) = m.email
+   AND u.email_confirmed_at IS NOT NULL
    AND NOT EXISTS (SELECT 1 FROM public.salon_members o WHERE o.salon_id = m.salon_id AND o.user_id = u.id
                      AND o.status IN ('invited', 'active'));
 
@@ -228,7 +235,9 @@ BEGIN
 END $$;
 
 -- 4. OTP guard (server only) -------------------------------------------------------------------------
--- One row per (purpose, number hash). The server hashes the number; no code is ever stored.
+-- One row per number for every purpose (sign-up, recovery, mobile move share one quota) and one per
+-- number for admin password attempts. The key is an HMAC made by the server with a secret that never
+-- reaches the database or the browser; no number, code or password is stored.
 CREATE TABLE public.auth_otp_guard (
   key text PRIMARY KEY CHECK (char_length(key) BETWEEN 16 AND 128),
   window_start timestamptz NOT NULL DEFAULT now(),
@@ -264,31 +273,112 @@ BEGIN
   RETURN 0;
 END $$;
 
--- Before checking a code: seconds the number is still locked (0 = go ahead).
-CREATE FUNCTION public.otp_guard_locked(_key text) RETURNS integer
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  select coalesce((select greatest(0, ceil(extract(epoch from locked_until - now())))::int
-                     from public.auth_otp_guard where key = _key and locked_until > now()), 0)
-$$;
-
--- After checking a code: a success clears the failures; the 5th failure locks the number for 15 minutes.
-CREATE FUNCTION public.otp_guard_result(_key text, _ok boolean) RETURNS integer
+-- Before checking a code (or an admin password): one attempt is taken atomically BEFORE the check,
+-- under a row lock, so parallel requests cannot all slip past the limit. locked_seconds > 0 means
+-- refused; otherwise attempt is this attempt's number (the 5th sets a 15-minute lock for the next).
+CREATE FUNCTION public.otp_guard_begin(_key text)
+RETURNS TABLE (locked_seconds integer, attempt integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE f integer;
+DECLARE r public.auth_otp_guard;
 BEGIN
   INSERT INTO public.auth_otp_guard (key) VALUES (_key) ON CONFLICT (key) DO NOTHING;
-  IF _ok THEN
-    UPDATE public.auth_otp_guard SET failures = 0, locked_until = NULL WHERE key = _key;
-    RETURN 0;
+  SELECT * INTO r FROM public.auth_otp_guard g WHERE g.key = _key FOR UPDATE;
+  IF r.locked_until > now() THEN
+    RETURN QUERY SELECT ceil(extract(epoch FROM r.locked_until - now()))::int, r.failures;
+    RETURN;
   END IF;
-  UPDATE public.auth_otp_guard SET failures = failures + 1,
-         locked_until = CASE WHEN failures + 1 >= 5 THEN now() + interval '15 minutes' ELSE locked_until END
-   WHERE key = _key RETURNING failures INTO f;
-  RETURN f;
+  IF r.locked_until IS NOT NULL THEN r.failures := 0; END IF; -- an expired lock starts afresh
+  UPDATE public.auth_otp_guard g SET failures = r.failures + 1,
+         locked_until = CASE WHEN r.failures + 1 >= 5 THEN now() + interval '15 minutes' END
+   WHERE g.key = _key;
+  RETURN QUERY SELECT 0, r.failures + 1;
 END $$;
-REVOKE EXECUTE ON FUNCTION public.otp_guard_send(text), public.otp_guard_locked(text),
-  public.otp_guard_result(text, boolean) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.otp_guard_send(text), public.otp_guard_locked(text),
-  public.otp_guard_result(text, boolean) TO service_role;
+
+-- A correct code / password: the attempts start again from zero.
+CREATE FUNCTION public.otp_guard_success(_key text) RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  update public.auth_otp_guard set failures = 0, locked_until = null where key = _key
+$$;
+REVOKE EXECUTE ON FUNCTION public.otp_guard_send(text), public.otp_guard_begin(text),
+  public.otp_guard_success(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.otp_guard_send(text), public.otp_guard_begin(text),
+  public.otp_guard_success(text) TO service_role;
+
+-- 5. Older accounts -------------------------------------------------------------------------------
+-- Every account that exists now without a verified mobile. Only these may move to a mobile; an
+-- account created later by email or OAuth (if the hook below is not enabled) is never operational.
+CREATE TABLE public.legacy_accounts (
+  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  email text,
+  email_confirmed boolean NOT NULL DEFAULT false,
+  providers text[] NOT NULL DEFAULT '{}',
+  recorded_at timestamptz NOT NULL DEFAULT now(),
+  retired_at timestamptz
+);
+ALTER TABLE public.legacy_accounts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.legacy_accounts FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.legacy_accounts TO service_role;
+INSERT INTO public.legacy_accounts (user_id, email, email_confirmed, providers)
+SELECT u.id, lower(u.email), u.email_confirmed_at IS NOT NULL,
+       coalesce((SELECT array_agg(DISTINCT i.provider) FROM auth.identities i WHERE i.user_id = u.id), '{}')
+  FROM auth.users u
+ WHERE NOT (u.phone ~ '^\+?989[0-9]{9}$' AND u.phone_confirmed_at IS NOT NULL)
+ON CONFLICT DO NOTHING;
+
+-- After an older account verified its mobile: keep its email as history here, link its email-only
+-- memberships when the email was confirmed, then take email and OAuth sign-in off the account (its
+-- email / OAuth identities, its email) and end every session except the one that just verified the
+-- number. Same user id; memberships, bookings and history untouched.
+CREATE FUNCTION public.retire_legacy_login(_user uuid, _keep_session uuid) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE l public.legacy_accounts;
+BEGIN
+  SELECT * INTO l FROM public.legacy_accounts WHERE user_id = _user FOR UPDATE;
+  IF NOT FOUND OR l.retired_at IS NOT NULL THEN RETURN false; END IF;
+  IF public.account_mobile(_user) IS NULL THEN
+    RAISE EXCEPTION 'verify the mobile first' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  UPDATE public.legacy_accounts SET
+    email = coalesce(l.email, (SELECT lower(u.email) FROM auth.users u WHERE u.id = _user)),
+    email_confirmed = l.email_confirmed
+      OR coalesce((SELECT u.email_confirmed_at IS NOT NULL FROM auth.users u WHERE u.id = _user), false),
+    providers = coalesce((SELECT array_agg(DISTINCT i.provider) FROM auth.identities i WHERE i.user_id = _user), '{}'),
+    retired_at = now()
+   WHERE user_id = _user RETURNING * INTO l;
+  IF l.email_confirmed AND l.email IS NOT NULL THEN
+    UPDATE public.salon_members m SET user_id = _user
+     WHERE m.user_id IS NULL AND m.email = l.email AND m.status IN ('invited', 'active')
+       AND NOT EXISTS (SELECT 1 FROM public.salon_members o WHERE o.salon_id = m.salon_id AND o.user_id = _user
+                         AND o.status IN ('invited', 'active'));
+  END IF;
+  DELETE FROM auth.identities WHERE user_id = _user AND provider <> 'phone';
+  UPDATE auth.users SET email = NULL, email_confirmed_at = NULL, email_change = '',
+         email_change_token_new = '', email_change_token_current = '', email_change_confirm_status = 0
+   WHERE id = _user;
+  DELETE FROM auth.sessions WHERE user_id = _user AND id IS DISTINCT FROM _keep_session;
+  RETURN true;
+END $$;
+REVOKE EXECUTE ON FUNCTION public.retire_legacy_login(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.retire_legacy_login(uuid, uuid) TO service_role;
+
+-- Supabase Auth "Before User Created" hook (Postgres function). Enable it in the Auth settings of an
+-- environment ONLY with the owner's decision: then Auth creates phone accounts only; an email sign-up
+-- or a first-time Google / Lovable sign-in is refused before any account exists.
+CREATE FUNCTION public.hook_before_user_created(event jsonb) RETURNS jsonb
+LANGUAGE plpgsql STABLE AS $$
+DECLARE provider text := coalesce(event #>> '{user,app_metadata,provider}', '');
+BEGIN
+  IF provider = 'phone' AND coalesce(event #>> '{user,phone}', '') <> '' THEN
+    RETURN '{}'::jsonb;
+  END IF;
+  RETURN jsonb_build_object('error', jsonb_build_object('http_code', 403,
+    'message', 'SalonOS accounts are created with a verified mobile only'));
+END $$;
+REVOKE EXECUTE ON FUNCTION public.hook_before_user_created(jsonb) FROM PUBLIC, anon, authenticated;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_auth_admin') THEN
+    GRANT EXECUTE ON FUNCTION public.hook_before_user_created(jsonb) TO supabase_auth_admin;
+  END IF;
+END $$;
 
 -- Admin sign-ins and refusals are recorded by the server in admin_audit_log (service role).

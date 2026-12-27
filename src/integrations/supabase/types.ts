@@ -195,6 +195,34 @@ export type Database = {
           },
         ];
       };
+      legacy_accounts: {
+        Row: {
+          email: string | null;
+          email_confirmed: boolean;
+          providers: string[];
+          recorded_at: string;
+          retired_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          email?: string | null;
+          email_confirmed?: boolean;
+          providers?: string[];
+          recorded_at?: string;
+          retired_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          email?: string | null;
+          email_confirmed?: boolean;
+          providers?: string[];
+          recorded_at?: string;
+          retired_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       lines: {
         Row: {
           id: string;
@@ -1236,6 +1264,7 @@ export type Database = {
           start_min: number;
         }[];
       };
+      hook_before_user_created: { Args: { event: Json }; Returns: Json };
       invite_member: {
         Args: {
           _email: string;
@@ -1321,12 +1350,15 @@ export type Database = {
       };
       my_salon_role: { Args: { _salon: string }; Returns: string };
       normalize_phone: { Args: { _v: string }; Returns: string };
-      otp_guard_locked: { Args: { _key: string }; Returns: number };
-      otp_guard_result: {
-        Args: { _key: string; _ok: boolean };
-        Returns: number;
+      otp_guard_begin: {
+        Args: { _key: string };
+        Returns: {
+          attempt: number;
+          locked_seconds: number;
+        }[];
       };
       otp_guard_send: { Args: { _key: string }; Returns: number };
+      otp_guard_success: { Args: { _key: string }; Returns: undefined };
       parse_windows: {
         Args: { _windows: Json };
         Returns: {
@@ -1384,6 +1416,10 @@ export type Database = {
       respond_to_invitation: {
         Args: { _accept: boolean; _member: string };
         Returns: string;
+      };
+      retire_legacy_login: {
+        Args: { _keep_session: string; _user: string };
+        Returns: boolean;
       };
       review_salon: {
         Args: { _action: string; _note?: string; _salon: string };

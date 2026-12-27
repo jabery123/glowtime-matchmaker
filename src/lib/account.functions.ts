@@ -4,6 +4,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
+  adminSignIn,
+  guardKey,
   sendLinkCode,
   sendRecoveryCode,
   sendSignUpCode,
@@ -81,17 +83,21 @@ const guard: OtpGuard = {
     if (error) throw new Error("OTP guard unavailable");
     return data;
   },
-  async locked(key) {
-    const { data, error } = await supabaseAdmin.rpc("otp_guard_locked", { _key: key });
-    if (error) throw new Error("OTP guard unavailable");
-    return data;
+  async begin(key) {
+    const { data, error } = await supabaseAdmin.rpc("otp_guard_begin", { _key: key });
+    const row = data?.[0];
+    if (error || !row) throw new Error("OTP guard unavailable");
+    return { lockedSeconds: row.locked_seconds, attempt: row.attempt };
   },
-  async result(key, ok) {
-    const { data, error } = await supabaseAdmin.rpc("otp_guard_result", { _key: key, _ok: ok });
+  async success(key) {
+    const { error } = await supabaseAdmin.rpc("otp_guard_success", { _key: key });
     if (error) throw new Error("OTP guard unavailable");
-    return data;
   },
 };
+
+/** One guard key per number (fails closed without OTP_GUARD_SECRET). */
+const otpKey = (m: string) => guardKey(process.env["OTP_GUARD_SECRET"], "otp", m);
+const adminKey = (m: string) => guardKey(process.env["OTP_GUARD_SECRET"], "admin", m);
 
 /** The account whose verified mobile this is (service role, 0019). */
 async function accountFor(mobile: string): Promise<string | null> {
@@ -100,29 +106,54 @@ async function accountFor(mobile: string): Promise<string | null> {
   return data;
 }
 
-const audit = (actor: string) => async (action: string, detail: Record<string, unknown>) => {
+/** admin_audit_log row with the service role; details never hold a full number, code or token. */
+async function writeAudit(actor: string | null, action: string, detail: Record<string, unknown>) {
   const { error } = await supabaseAdmin
     .from("admin_audit_log")
     .insert({ actor_user_id: actor, action, detail: detail as never });
   if (error) console.error("[account] audit not written", error.code);
-};
+}
+const audit = (actor: string) => (action: string, detail: Record<string, unknown>) =>
+  writeAudit(actor, action, detail);
+
+/** Older account recorded by 0019 and not moved yet. */
+async function isLegacy(userId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin
+    .from("legacy_accounts")
+    .select("retired_at")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw new Error("legacy lookup failed");
+  return Boolean(data && !data.retired_at);
+}
+
+async function hasVerifiedMobile(db: { from: typeof supabaseAdmin.from }, userId: string) {
+  const { data } = await db
+    .from("profiles")
+    .select("phone_verified_at")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return Boolean(data?.phone_verified_at);
+}
 
 /** Sign-up, step 1: account created unconfirmed, a code goes to the number. */
 export const startMobileSignUp = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ fullName: personName, phone: mobile, password }).parse(d))
-  .handler(async ({ data }) => sendSignUpCode(authApi(), guard, data, accountFor));
+  .handler(async ({ data }) =>
+    sendSignUpCode(authApi(), guard, otpKey(data.phone), data, accountFor),
+  );
 
 /** Password recovery, step 1: a code to the number of an existing account (same answer otherwise). */
 export const startMobileRecovery = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ phone: mobile }).parse(d))
-  .handler(async ({ data }) => sendRecoveryCode(authApi(), guard, data.phone));
+  .handler(async ({ data }) => sendRecoveryCode(authApi(), guard, otpKey(data.phone), data.phone));
 
 /** Step 2 of sign-up and recovery: the code, checked by Supabase Auth; a session on success. */
 export const confirmMobileCode = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ phone: mobile, code: otp, purpose: z.enum(["signup", "recovery"]) }).parse(d),
   )
-  .handler(async ({ data }) => verifyCode(authApi(), guard, data));
+  .handler(async ({ data }) => verifyCode(authApi(), guard, otpKey(data.phone), data));
 
 const bearer = () => getRequest()?.headers.get("authorization")?.replace("Bearer ", "") ?? "";
 
@@ -130,41 +161,84 @@ const bearer = () => getRequest()?.headers.get("authorization")?.replace("Bearer
 export const startMobileLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ phone: mobile }).parse(d))
-  .handler(async ({ data, context }) => {
-    const { data: row } = await context.supabase
-      .from("profiles")
-      .select("phone_verified_at")
-      .eq("user_id", context.userId)
-      .maybeSingle();
-    return sendLinkCode(
+  .handler(async ({ data, context }) =>
+    sendLinkCode(
       authApi(),
       guard,
-      { id: context.userId, token: bearer(), hasMobile: Boolean(row?.phone_verified_at) },
+      otpKey(data.phone),
+      {
+        id: context.userId,
+        token: bearer(),
+        hasMobile: await hasVerifiedMobile(context.supabase, context.userId),
+        legacy: await isLegacy(context.userId),
+      },
       data.phone,
       accountFor,
       audit(context.userId),
-    );
-  });
+    ),
+  );
 
 /** Older account, step 2: the code; Supabase Auth confirms the number on the same account. */
 export const confirmMobileLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ phone: mobile, code: otp }).parse(d))
   .handler(async ({ data, context }) =>
-    verifyLinkCode(authApi(), guard, { id: context.userId }, data, audit(context.userId)),
+    verifyLinkCode(
+      authApi(),
+      guard,
+      otpKey(data.phone),
+      { id: context.userId },
+      data,
+      audit(context.userId),
+      async (userId, keepSession) => {
+        const { error } = await supabaseAdmin.rpc("retire_legacy_login", {
+          _user: userId,
+          _keep_session: keepSession as string,
+        });
+        if (error) console.error("[account] legacy login not retired", error.code);
+      },
+    ),
   );
 
 /**
- * Central admin sign-in: after mobile + password, the server checks platform_admins (never anything
- * the browser sends) and records the sign-in or the refusal.
+ * The /auth/legacy page right after an email / OAuth sign-in: only an older account that has not
+ * moved yet may continue (to /auth/verify-mobile). Anything else is told to use the mobile sign-in,
+ * and the page signs the session out again.
  */
-export const confirmAdminSignIn = createServerFn({ method: "POST" })
-  .middleware([requireVerifiedMobile])
+export const checkLegacySignIn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase.rpc("is_platform_admin");
-    const allowed = !error && data === true;
-    await audit(context.userId)(allowed ? "admin_sign_in" : "admin_sign_in_refused", {});
-    return { ok: allowed };
+    if (await hasVerifiedMobile(context.supabase, context.userId))
+      return { ok: false as const, reason: "moved" as const };
+    if (!(await isLegacy(context.userId))) {
+      await writeAudit(context.userId, "legacy_sign_in_refused", {});
+      return { ok: false as const, reason: "not_legacy" as const };
+    }
+    return { ok: true as const };
+  });
+
+/** Central admin sign-in, entirely on the server (account.server adminSignIn). */
+export const signInAsAdmin = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ phone: mobile, password: z.string().min(1).max(72) }).parse(d))
+  .handler(async ({ data }) => {
+    const url = process.env["SUPABASE_URL"];
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    return adminSignIn(authApi(), guard, adminKey(data.phone), data, {
+      accountFor,
+      audit: writeAudit,
+      isAdmin: async (token) => {
+        const res = await fetch(`${url}/rest/v1/rpc/is_platform_admin`, {
+          method: "POST",
+          headers: {
+            apikey: key ?? "",
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: "{}",
+        });
+        return res.ok && (await res.json()) === true;
+      },
+    });
   });
 
 /** Whether the signed-in account is a platform admin (server check, for the admin pages' guard). */

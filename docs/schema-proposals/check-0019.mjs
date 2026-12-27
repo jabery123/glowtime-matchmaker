@@ -16,8 +16,14 @@ await db.exec(`
 create schema extensions; create schema auth; create schema storage;
 create extension pgcrypto with schema extensions;
 create role anon; create role authenticated; create role service_role bypassrls;
-create table auth.users (id uuid primary key, email text, phone text unique, phone_confirmed_at timestamptz,
-  raw_user_meta_data jsonb default '{}');
+create role supabase_auth_admin;
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz,
+  phone text unique, phone_confirmed_at timestamptz, raw_user_meta_data jsonb default '{}',
+  email_change text default '', email_change_token_new text default '',
+  email_change_token_current text default '', email_change_confirm_status smallint default 0);
+create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, provider text, provider_id text);
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade);
+create table auth.refresh_tokens (id bigserial primary key, session_id uuid references auth.sessions(id) on delete cascade, token text);
 create function auth.jwt() returns jsonb language sql stable as
   $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as
@@ -44,14 +50,30 @@ for (const f of files.filter((f) => f < "0019")) await apply(f);
 const su = (sql, params = []) => db.query(sql, params);
 const A = "a0000000-0000-0000-0000-000000000001"; // seed salon, approved
 const id = (n) => `e0000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
-// Before 0019: an older email account E with an email-only (unlinked) membership in A,
-// and an email invitation to someone without an account.
+// Before 0019: an older account E with a CONFIRMED email and an email-only (unlinked) membership,
+// an older account U with an UNCONFIRMED email and one too, a Google account G, and an email
+// invitation to someone without an account.
 const E = { id: id(1), email: "legacy@example.com" };
-await su(`insert into auth.users (id, email) values ($1, $2)`, [E.id, E.email]);
+const U = { id: id(6), email: "unconfirmed@example.com" };
+const G = { id: id(7), email: "google@example.com" };
+await su(`insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())`, [
+  E.id,
+  E.email,
+]);
+await su(`insert into auth.users (id, email) values ($1, $2)`, [U.id, U.email]);
+await su(`insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())`, [
+  G.id,
+  G.email,
+]);
 await su(
-  `insert into salon_members (salon_id, email, role, status) values ($1, $2, 'receptionist', 'active')`,
-  [A, E.email],
+  `insert into auth.identities (user_id, provider, provider_id) values ($1,'email','e'), ($2,'email','u'), ($3,'google','g-123')`,
+  [E.id, U.id, G.id],
 );
+for (const email of [E.email, U.email])
+  await su(
+    `insert into salon_members (salon_id, email, role, status) values ($1, $2, 'receptionist', 'active')`,
+    [A, email],
+  );
 await su(
   `insert into salon_members (salon_id, email, role, status) values ($1, 'nobody@example.com', 'manager', 'invited')`,
   [A],
@@ -129,28 +151,59 @@ check(
   mp,
 );
 
-// 4. The user cannot fake or move a verified number.
+// 4. The user cannot fake or move a verified number, not even with a session setting.
 await as(
   M,
   `update profiles set phone='09129999999', phone_verified_at=now() where user_id='${M.id}'`,
 );
-const after = await one(`select phone, phone_verified_at from profiles where user_id=$1`, [M.id]);
-// Refused outright (0016 column grants) or silently kept by profiles_guard: either way unchanged.
+let after = await one(`select phone, phone_verified_at from profiles where user_id=$1`, [M.id]);
 check(
   "a user update keeps the verified number and its date",
   after.phone === "09121111111" && String(after.phone_verified_at) === String(mp.phone_verified_at),
   after,
 );
-await su(`insert into profiles (user_id, phone) values ($1, '09128888888')`, [E.id]).catch(
-  () => {},
+const forged = await as(
+  M,
+  `select set_config('salonos.identity_sync', 'on', false), set_config('role', 'postgres', false)`,
 );
-const ins = await as(E, `update profiles set phone_verified_at = now() where user_id='${E.id}'`);
+await as(
+  M,
+  `select set_config('salonos.identity_sync', 'on', false); update profiles set phone='09129999999' where user_id='${M.id}'`,
+);
+after = await one(`select phone, phone_verified_at from profiles where user_id=$1`, [M.id]);
+check("a forged session setting does not open the guard", after.phone === "09121111111", {
+  after,
+  forged,
+});
+// (SET ROLE is checked on the real Postgres in scripts/local-supabase: PGlite runs as superuser.)
+await as(
+  "service",
+  `update profiles set phone='09127777777', phone_verified_at=now() where user_id='${M.id}'`,
+);
+after = await one(`select phone, phone_verified_at from profiles where user_id=$1`, [M.id]);
+check(
+  "even the server role cannot move a verified number (only Auth can)",
+  after.phone === "09121111111" && String(after.phone_verified_at) === String(mp.phone_verified_at),
+  after,
+);
+await su(
+  `insert into profiles (user_id, phone) values ($1, '09128888888') on conflict do nothing`,
+  [E.id],
+);
+await as(E, `update profiles set phone_verified_at = now() where user_id='${E.id}'`);
 check(
   "a user cannot mark their own number verified",
   (await one(`select phone_verified_at from profiles where user_id=$1`, [E.id]))
     ?.phone_verified_at == null,
-  ins,
 );
+await su(`update auth.users set phone = '989121111112', phone_confirmed_at = now() where id = $1`, [
+  M.id,
+]);
+check(
+  "a number change confirmed by Auth moves the profile",
+  (await one(`select phone from profiles where user_id=$1`, [M.id])).phone === "09121111112",
+);
+await su(`update auth.users set phone = '989121111111' where id = $1`, [M.id]);
 
 // 5. Invitation by mobile before the account exists, linked on confirmation, answered by its owner only.
 const owner = await one(
@@ -286,15 +339,130 @@ check(
 const K = "0123456789abcdef0123";
 const s1 = (await as("service", `select public.otp_guard_send($1) as v`, [K])).rows[0].v;
 const s2 = (await as("service", `select public.otp_guard_send($1) as v`, [K])).rows[0].v;
-check("a second code within 60 s must wait", s1 === 0 && s2 > 0 && s2 <= 60, { s1, s2 });
-let f = 0;
-for (let i = 0; i < 5; i++)
-  f = (await as("service", `select public.otp_guard_result($1, false) as v`, [K])).rows[0].v;
-const locked = (await as("service", `select public.otp_guard_locked($1) as v`, [K])).rows[0].v;
 check(
-  "the fifth wrong code locks the number for 15 minutes",
-  f === 5 && locked > 800 && locked <= 900,
-  { f, locked },
+  "a second code within 60 s must wait (one quota per number)",
+  s1 === 0 && s2 > 0 && s2 <= 60,
+  { s1, s2 },
+);
+const tries = [];
+for (let i = 0; i < 7; i++)
+  tries.push((await as("service", `select * from public.otp_guard_begin($1)`, [K])).rows[0]);
+check(
+  "five attempts are taken, the sixth and later are locked ~15 min",
+  tries.slice(0, 5).every((t, i) => t.locked_seconds === 0 && t.attempt === i + 1) &&
+    tries.slice(5).every((t) => t.locked_seconds > 800 && t.locked_seconds <= 900),
+  tries,
+);
+await as("service", `select public.otp_guard_success($1)`, [K]);
+check(
+  "a right answer clears the attempts",
+  (await as("service", `select * from public.otp_guard_begin($1)`, [K])).rows[0].attempt === 1,
+);
+for (const f of [
+  "otp_guard_begin('k')",
+  "otp_guard_success('k')",
+  `retire_legacy_login('${E.id}', null)`,
+])
+  check(`users cannot call ${f.split("(")[0]}`, !(await as(X, `select public.${f}`)).ok);
+
+// 9. Older account moves: email / OAuth sign-in retired, history kept, same id.
+const sE = (await su(`insert into auth.sessions (user_id) values ($1), ($1) returning id`, [E.id]))
+  .rows;
+check(
+  "retiring needs the verified mobile first",
+  !(await as("service", `select public.retire_legacy_login($1, $2)`, [E.id, sE[0].id])).ok,
+);
+await su(`update auth.users set phone='989125555555', phone_confirmed_at=now() where id=$1`, [
+  E.id,
+]);
+check(
+  "retire_legacy_login runs for the moved account",
+  (await as("service", `select public.retire_legacy_login($1, $2) as v`, [E.id, sE[0].id])).rows[0]
+    .v === true,
+);
+const eu = await one(`select id, email, phone from auth.users where id=$1`, [E.id]);
+const eid = (await su(`select provider from auth.identities where user_id=$1`, [E.id])).rows;
+const el = await one(
+  `select email, email_confirmed, retired_at from legacy_accounts where user_id=$1`,
+  [E.id],
+);
+check(
+  "email sign-in is gone from the account: no email, no email identity",
+  eu.email === null && eid.every((r) => r.provider === "phone"),
+  { eu, eid },
+);
+check(
+  "the email is kept as history with its confirmation",
+  el.email === E.email && el.email_confirmed && !!el.retired_at,
+  el,
+);
+const sess = (await su(`select id from auth.sessions where user_id=$1`, [E.id])).rows;
+check(
+  "every other session is ended, the new one kept",
+  sess.length === 1 && sess[0].id === sE[0].id,
+  sess,
+);
+check(
+  "memberships keep the same id",
+  (await one(`select user_id from salon_members where email=$1`, [E.email])).user_id === E.id,
+);
+check(
+  "a second retire does nothing",
+  (await as("service", `select public.retire_legacy_login($1, null) as v`, [E.id])).rows[0].v ===
+    false,
+);
+await su(`update auth.users set phone='989126666666', phone_confirmed_at=now() where id=$1`, [
+  G.id,
+]);
+await as("service", `select public.retire_legacy_login($1, null)`, [G.id]);
+check(
+  "a Google account moves on the same id and loses the Google identity",
+  (await su(`select provider from auth.identities where user_id=$1`, [G.id])).rows.length === 0 &&
+    (await one(`select id from auth.users where id=$1`, [G.id])).id === G.id,
+);
+await su(`update auth.users set phone='989127777777', phone_confirmed_at=now() where id=$1`, [
+  U.id,
+]);
+await as("service", `select public.retire_legacy_login($1, null)`, [U.id]);
+check(
+  "an unconfirmed email still does not link its membership after the move",
+  (await one(`select user_id from salon_members where email=$1`, [U.email])).user_id === null,
+);
+const NEW = { id: id(8) };
+await su(
+  `insert into auth.users (id, email, email_confirmed_at) values ($1, 'new@example.com', now())`,
+  [NEW.id],
+);
+check(
+  "an account created after 0019 is not an older one",
+  !(await one(`select 1 as v from legacy_accounts where user_id=$1`, [NEW.id])),
+);
+
+// 10. Before User Created hook: phone accounts only.
+const hook = async (user) =>
+  (
+    await su(`select public.hook_before_user_created($1::jsonb) as v`, [
+      JSON.stringify({ metadata: { name: "before-user-created" }, user }),
+    ])
+  ).rows[0].v;
+check(
+  "hook lets a phone sign-up through",
+  JSON.stringify(await hook({ phone: "989121234567", app_metadata: { provider: "phone" } })) ===
+    "{}",
+);
+check(
+  "hook refuses a first Google sign-in",
+  (await hook({ email: "n@gmail.com", app_metadata: { provider: "google" } })).error?.http_code ===
+    403,
+);
+check(
+  "hook refuses an email sign-up",
+  (await hook({ email: "n@example.com", app_metadata: { provider: "email" } })).error?.http_code ===
+    403,
+);
+check(
+  "users cannot call the hook",
+  !(await as(X, `select public.hook_before_user_created('{}')`)).ok,
 );
 check("users cannot read the guard table", !(await as(X, `select * from auth_otp_guard`)).ok);
 

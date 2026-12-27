@@ -16,7 +16,8 @@ const server = vi.hoisted(() => ({
   startMobileSignUp: vi.fn(),
   startMobileRecovery: vi.fn(),
   confirmMobileCode: vi.fn(),
-  confirmAdminSignIn: vi.fn(),
+  signInAsAdmin: vi.fn(),
+  checkLegacySignIn: vi.fn(),
   startMobileLink: vi.fn(),
   confirmMobileLink: vi.fn(),
   getAdminAccess: vi.fn(),
@@ -74,7 +75,9 @@ import { checkNewPassword } from "@/lib/password-rules";
 import { AdminLoginPage } from "@/routes/admin.login";
 import { Route as AuthRoute } from "@/routes/auth";
 import { ForgotPasswordPage } from "@/routes/auth_.forgot";
+import { LegacySignInPage } from "@/routes/auth_.legacy";
 import { ResetPasswordPage } from "@/routes/auth_.reset";
+import { VerifyMobilePage } from "@/routes/auth_.verify-mobile";
 import { routeTree } from "@/routeTree.gen";
 
 const ok = { error: null };
@@ -297,24 +300,77 @@ describe("changing the password from the account", () => {
 });
 
 describe("central admin sign-in", () => {
-  it("an account the server does not know as admin is signed out again", async () => {
-    server.confirmAdminSignIn.mockResolvedValue({ ok: false });
+  it("the password and the admin right are checked on the server; no session for a non-admin", async () => {
+    server.signInAsAdmin.mockResolvedValue({ ok: false, reason: "not_admin" });
     render(<AdminLoginPage />);
     fill("شماره موبایل", "09121234567");
     fill("رمز عبور", "password12");
     fireEvent.click(screen.getByText("ورود", { selector: "button" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("دسترسی مدیر مرکزی ندارد");
-    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(server.signInAsAdmin).toHaveBeenCalledWith({
+      data: { phone: "09121234567", password: "password12" },
+    });
+    expect(auth.signInWithPassword).not.toHaveBeenCalled();
+    expect(auth.setSession).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it("a platform admin goes to the admin pages", async () => {
-    server.confirmAdminSignIn.mockResolvedValue({ ok: true });
+  it("a wrong password and a lock read differently", async () => {
+    server.signInAsAdmin.mockResolvedValueOnce({ ok: false, reason: "invalid" });
+    render(<AdminLoginPage />);
+    fill("شماره موبایل", "09121234567");
+    fill("رمز عبور", "password12");
+    fireEvent.click(screen.getByText("ورود", { selector: "button" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("رمز عبور درست نیست");
+    server.signInAsAdmin.mockResolvedValueOnce({ ok: false, reason: "locked", seconds: 840 });
+    fireEvent.click(screen.getByText("ورود", { selector: "button" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("۱۴ دقیقه بسته است"));
+  });
+
+  it("a platform admin gets the server's session and goes to the admin pages", async () => {
+    server.signInAsAdmin.mockResolvedValue({ ok: true, session: SESSION });
     render(<AdminLoginPage />);
     fill("شماره موبایل", "09121234567");
     fill("رمز عبور", "password12");
     fireEvent.click(screen.getByText("ورود", { selector: "button" }));
     await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: "/admin", replace: true }));
-    expect(auth.signOut).not.toHaveBeenCalled();
+    expect(auth.setSession).toHaveBeenCalledWith(SESSION);
+  });
+});
+
+describe("older accounts: sign-in only to move", () => {
+  it("an account that already moved is signed out again with a pointer to the mobile sign-in", async () => {
+    server.checkLegacySignIn.mockResolvedValue({ ok: false, reason: "moved" });
+    render(<LegacySignInPage />);
+    fill("ایمیل حساب قدیمی", "old@example.com");
+    fill("رمز عبور", "password12");
+    fireEvent.click(screen.getByText("ورود و انتقال به موبایل"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("قبلاً به موبایل منتقل شده");
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("an older account that has not moved continues to the mobile step", async () => {
+    server.checkLegacySignIn.mockResolvedValue({ ok: true });
+    render(<LegacySignInPage />);
+    fill("ایمیل حساب قدیمی", "old@example.com");
+    fill("رمز عبور", "password12");
+    fireEvent.click(screen.getByText("ورود و انتقال به موبایل"));
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({ to: "/auth/verify-mobile", replace: true }),
+    );
+  });
+
+  it("a new OAuth account landing on the mobile step is refused and signed out", async () => {
+    auth.getUser.mockResolvedValue({
+      data: { user: { id: "new", phone: "", phone_confirmed_at: null } },
+    });
+    server.checkLegacySignIn.mockResolvedValue({ ok: false, reason: "not_legacy" });
+    render(<VerifyMobilePage />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "ساخت حساب با ایمیل، گوگل یا Lovable ممکن نیست",
+    );
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(screen.queryByLabelText("شماره موبایل")).toBeNull();
   });
 });

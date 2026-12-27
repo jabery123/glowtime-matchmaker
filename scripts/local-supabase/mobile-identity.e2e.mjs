@@ -130,6 +130,17 @@ const admin = (path, body) => gotrue("POST", path, body, SERVICE);
 const lu = await admin("/admin/users", { email: L.email, password: L.pw, email_confirm: true });
 const l2 = await admin("/admin/users", { email: L2.email, password: L2.pw, email_confirm: true });
 users.push(lu.body.id, l2.body.id);
+// They existed when 0019 ran: 0019 records such accounts in legacy_accounts (only they may move).
+const recordLegacy = (id) =>
+  q(
+    `insert into legacy_accounts (user_id, email, email_confirmed, providers)
+       select u.id, lower(u.email), u.email_confirmed_at is not null,
+              coalesce((select array_agg(distinct i.provider) from auth.identities i where i.user_id = u.id), '{}')
+         from auth.users u where u.id = $1`,
+    [id],
+  );
+await recordLegacy(lu.body.id);
+await recordLegacy(l2.body.id);
 const [A] = await q(
   `insert into salons (name, slug, city, status) values ($1, $2, 'تهران', 'approved') returning id, slug`,
   [`E2E الف ${run}`, `e2e-a-${run}`],
@@ -171,6 +182,7 @@ try {
   await p1.getByLabel("رمز عبور", { exact: true }).fill(PW);
   await p1.getByRole("button", { name: "دریافت کد تأیید" }).click();
   const n1code = await waitCode(N1);
+  const n1sentAt = Date.now();
   await shot(p1, "02-code");
   await p1.getByLabel("کد تأیید").fill(n1code === "000000" ? "111111" : "000000");
   await p1.getByRole("button", { name: "تأیید کد" }).click();
@@ -234,6 +246,9 @@ try {
 
   // 6. Recovery by code: the old password and every older session stop working.
   const oldSession = await token(p3);
+  // One send quota per number (60 s, shared with sign-up): wait it out before asking again.
+  const quotaLeft = 61000 - (Date.now() - n1sentAt);
+  if (quotaLeft > 0) await new Promise((r) => setTimeout(r, quotaLeft));
   const p6 = await page();
   await go(p6, "/auth/forgot");
   await p6.getByLabel("شماره موبایل").fill(N1);
@@ -316,6 +331,116 @@ try {
     "9 number of another account refused, nothing moved, conflict audited",
     /قبلاً به حسابی وصل شده/.test(steal) && !l2row?.phone && conflict[0].n === 1,
     steal,
+  );
+
+  // N1. The moved account cannot use its email and old password any more (Supabase Auth itself).
+  const oldEmail = await gotrue("POST", "/token?grant_type=password", {
+    email: L.email,
+    password: L.pw,
+  });
+  const lrow = (await q(`select email from auth.users where id=$1`, [lu.body.id]))[0];
+  const lhist = (
+    await q(`select email, retired_at from legacy_accounts where user_id=$1`, [lu.body.id])
+  )[0];
+  const lids = await q(`select provider from auth.identities where user_id=$1`, [lu.body.id]);
+  ok(
+    "N1 moved account: email + old password get no session from Supabase Auth",
+    oldEmail.status === 400 && lrow.email === null && lids.every((r) => r.provider === "phone"),
+    `HTTP ${oldEmail.status} identities ${lids.map((r) => r.provider)}`,
+  );
+  ok("N1b its email is kept as history, same id", lhist?.email === L.email && !!lhist?.retired_at);
+  const pN1 = await page();
+  await go(pN1, "/auth/legacy");
+  await pN1.getByLabel("ایمیل حساب قدیمی").fill(L.email);
+  await pN1.getByLabel("رمز عبور", { exact: true }).fill(L.pw);
+  await pN1.getByRole("button", { name: "ورود و انتقال به موبایل" }).click();
+  const n1msg = await alertText(pN1);
+  ok(
+    "N1c the move page refuses it and points to the mobile sign-in",
+    /با موبایل وارد شوید/.test(n1msg) && path(pN1) === "/auth/legacy",
+    n1msg,
+  );
+
+  // N3. No new account through email or OAuth: Supabase Auth's Before User Created hook (0019).
+  const newEmail = await gotrue("POST", "/signup", {
+    email: `new-${run}@local.test`,
+    password: "Some-pass-2026",
+  });
+  ok(
+    "N3 email / OAuth sign-up refused by the Auth hook (no account created)",
+    newEmail.status === 403 &&
+      (
+        await q(`select count(*)::int n from auth.users where email=$1`, [`new-${run}@local.test`])
+      )[0].n === 0,
+    `HTTP ${newEmail.status}`,
+  );
+  // An account that is not an older one (made later, e.g. with the hook off) cannot move in.
+  const NL = { email: `notlegacy-${run}@local.test`, pw: "Notlegacy-pass-2026" };
+  const nl = await admin("/admin/users", { email: NL.email, password: NL.pw, email_confirm: true });
+  users.push(nl.body.id);
+  const pNL = await page();
+  await go(pNL, "/auth/legacy");
+  await pNL.getByLabel("ایمیل حساب قدیمی").fill(NL.email);
+  await pNL.getByLabel("رمز عبور", { exact: true }).fill(NL.pw);
+  await pNL.getByRole("button", { name: "ورود و انتقال به موبایل" }).click();
+  const nlmsg = await alertText(pNL);
+  const nlAudit = await q(
+    `select count(*)::int n from admin_audit_log where actor_user_id=$1 and action='legacy_sign_in_refused'`,
+    [nl.body.id],
+  );
+  ok(
+    "N3b a non-older account is refused by the server, signed out, audited",
+    /ممکن نیست/.test(nlmsg) && !(await token(pNL)) && nlAudit[0].n === 1,
+    nlmsg,
+  );
+
+  // N4. An older Google account (session as an OAuth redirect delivers it) moves on the same id.
+  const GL = { email: `google-${run}@local.test` };
+  const gl = await admin("/admin/users", { email: GL.email, email_confirm: true });
+  users.push(gl.body.id);
+  await q(`update auth.identities set provider='google', provider_id=$2 where user_id=$1`, [
+    gl.body.id,
+    `g-${run}`,
+  ]);
+  await recordLegacy(gl.body.id);
+  const link = await admin("/admin/generate_link", { type: "magiclink", email: GL.email });
+  const gsess = await gotrue("POST", "/verify", {
+    type: "magiclink",
+    token_hash: link.body.hashed_token,
+  });
+  const pG = await page();
+  await go(
+    pG,
+    `/auth/verify-mobile#access_token=${gsess.body.access_token}&refresh_token=${gsess.body.refresh_token}&expires_in=3600&token_type=bearer&type=magiclink`,
+  );
+  await pG.getByLabel("شماره موبایل").waitFor({ timeout: 20000 });
+  const GM = mob(8);
+  await pG.getByLabel("شماره موبایل").fill(GM);
+  await pG.getByRole("button", { name: "ارسال کد" }).click();
+  await pG.getByLabel("کد تأیید").waitFor({ timeout: 20000 });
+  await pG.getByLabel("کد تأیید").fill(await waitCode(GM));
+  await pG.getByRole("button", { name: "تأیید کد" }).click();
+  await pG.getByLabel("رمز عبور", { exact: true }).fill(PW);
+  await pG.getByLabel("تکرار رمز عبور").fill(PW);
+  await pG.getByRole("button", { name: "ذخیره و ورود به پنل" }).click();
+  await pG.waitForURL("**/panel**", { timeout: 30000 }).catch(() => {});
+  const gm = await authUser(GM);
+  const gids = await q(`select provider from auth.identities where user_id=$1`, [gl.body.id]);
+  const ghist = (
+    await q(`select providers, retired_at from legacy_accounts where user_id=$1`, [gl.body.id])
+  )[0];
+  const gold = await gotrue("POST", "/token?grant_type=refresh_token", {
+    refresh_token: gsess.body.refresh_token,
+  });
+  ok(
+    "N4 older Google account moved on the same id; Google identity off, history kept, old session ended",
+    gm?.id === gl.body.id &&
+      gids.every((r) => r.provider === "phone") &&
+      ghist?.providers.includes("google") &&
+      !!ghist?.retired_at &&
+      gold.status >= 400 &&
+      path(pG).startsWith("/panel"),
+    JSON.stringify({ same: gm?.id === gl.body.id, gids, gold: gold.status, at: path(pG) }),
   );
 
   // 10. Specialist invited by mobile before having an account.
@@ -428,6 +553,112 @@ try {
   );
   await shot(pp, "07-two-salons");
 
+  // N7. The verified number cannot be forged or moved through the API (PostgREST, as the user).
+  const n1before = await profile(n1.id);
+  const forge = await fetch(`${API}/rest/v1/profiles?user_id=eq.${n1.id}`, {
+    method: "PATCH",
+    headers: {
+      apikey: ANON,
+      Authorization: `Bearer ${n1tok}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+    },
+    body: JSON.stringify({ phone: "09120000000" }),
+  });
+  const forge2 = await fetch(`${API}/rest/v1/profiles?user_id=eq.${n1.id}`, {
+    method: "PATCH",
+    headers: { apikey: ANON, Authorization: `Bearer ${n1tok}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ phone_verified_at: "2020-01-01T00:00:00Z" }),
+  });
+  const setcfg = await rest("/rpc/set_config", n1tok, {
+    setting_name: "salonos.identity_sync",
+    new_value: "on",
+    is_local: false,
+  });
+  const n1after = await profile(n1.id);
+  ok(
+    "N7 user API cannot change the verified number or its date (session settings not reachable)",
+    n1after.phone === N1 &&
+      n1after.phone_verified_at.toISOString() === n1before.phone_verified_at.toISOString() &&
+      setcfg.status >= 400,
+    `patch ${forge.status}/${forge2.status} set_config ${setcfg.status} phone ${n1after.phone}`,
+  );
+  const roleTry = new pg.Client({
+    host: "127.0.0.1",
+    port: 54329,
+    user: "authenticator",
+    database: "postgres",
+  });
+  await roleTry.connect();
+  let roleEsc = "allowed";
+  try {
+    await roleTry.query("set role authenticated");
+    await roleTry.query("select set_config('salonos.identity_sync','on',false)");
+    await roleTry.query("set role postgres");
+  } catch (e) {
+    roleEsc = e.code;
+  }
+  await roleTry.end();
+  ok("N7b the API's database login cannot become the owner role", roleEsc === "42501", roleEsc);
+
+  // N8. One send quota per number: sign-up then recovery for the same number must wait.
+  const ZM = mob(9);
+  const pz = await page();
+  await go(pz, "/auth");
+  await pz.getByRole("tab", { name: "ساخت حساب" }).click();
+  await pz.getByLabel("شماره موبایل").fill(ZM);
+  await pz.getByLabel("رمز عبور", { exact: true }).fill(PW);
+  await pz.getByRole("button", { name: "دریافت کد تأیید" }).click();
+  await pz.getByLabel("کد تأیید").waitFor({ timeout: 20000 });
+  const zsent = await fetch(`${HOOK}/count`).then((r) => r.json());
+  await go(pz, "/auth/forgot");
+  await pz.getByLabel("شماره موبایل").fill(ZM);
+  await pz.getByRole("button", { name: "ارسال کد" }).click();
+  const zmsg = await alertText(pz);
+  const zsent2 = await fetch(`${HOOK}/count`).then((r) => r.json());
+  ok(
+    "N8 sign-up and recovery share one send quota per number",
+    /ثانیه صبر کنید/.test(zmsg) && JSON.stringify(zsent) === JSON.stringify(zsent2),
+    zmsg,
+  );
+  const zu = await authUser(ZM);
+  if (zu) users.push(zu.id);
+  const keys = await q(`select count(*)::int n from auth_otp_guard where key ~ '^[0-9a-f]{64}$'`);
+  const plain = await q(
+    `select count(*)::int n from auth_otp_guard where key like '%' || $1 || '%'`,
+    [ZM.slice(2)],
+  );
+  ok("N8b the guard holds HMAC keys only, no numbers", keys[0].n > 0 && plain[0].n === 0);
+
+  // N9. Parallel attempts cannot get past the lock (real Postgres, 10 connections at once).
+  const KEY = "e2e-parallel-" + run;
+  const clients = await Promise.all(
+    Array.from({ length: 10 }, async () => {
+      const c = new pg.Client({
+        host: "127.0.0.1",
+        port: 54329,
+        user: "postgres",
+        database: "postgres",
+      });
+      await c.connect();
+      await c.query("set role service_role");
+      return c;
+    }),
+  );
+  const tries = await Promise.all(
+    clients.map((c) =>
+      c.query(`select * from public.otp_guard_begin($1)`, [KEY]).then((r) => r.rows[0]),
+    ),
+  );
+  await Promise.all(clients.map((c) => c.end()));
+  await q(`delete from auth_otp_guard where key=$1`, [KEY]);
+  ok(
+    "N9 ten parallel attempts: exactly five allowed, five locked",
+    tries.filter((t) => t.locked_seconds === 0).length === 5 &&
+      tries.filter((t) => t.locked_seconds > 0).length === 5,
+    JSON.stringify(tries.map((t) => (t.locked_seconds === 0 ? t.attempt : "L"))),
+  );
+
   // 14. Central admin: own entry, server check, audited.
   const pa = await page();
   await go(pa, "/admin/login");
@@ -467,6 +698,27 @@ try {
     path(pa),
   );
   await shot(pa, "08-admin");
+  // N10. A wrong admin password is audited without the number or the password.
+  await go(pa, "/admin/login");
+  await pa.getByLabel("شماره موبایل").fill(LM);
+  await pa.getByLabel("رمز عبور", { exact: true }).fill("Wrong-pass-1234");
+  await pa.getByRole("button", { name: "ورود", exact: true }).click();
+  const wrongAdmin = await alertText(pa);
+  const failRow = (
+    await q(
+      `select actor_user_id, detail from admin_audit_log where action='admin_sign_in_failed' and actor_user_id=$1 order by created_at desc limit 1`,
+      [lu.body.id],
+    )
+  )[0];
+  ok(
+    "N10 wrong admin password: refused and audited (masked number, reason, no secret)",
+    /رمز عبور درست نیست/.test(wrongAdmin) &&
+      failRow?.detail?.reason === "invalid_credentials" &&
+      !JSON.stringify(failRow.detail).includes(LM) &&
+      !JSON.stringify(failRow.detail).includes("Wrong-pass") &&
+      /\*\*\*/.test(failRow.detail.mobile),
+    JSON.stringify(failRow?.detail ?? {}),
+  );
   const meta = await rest("/rpc/is_platform_admin", n1tok, {});
   ok(
     "14d admin is decided by the database, not the browser",

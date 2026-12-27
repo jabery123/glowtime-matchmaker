@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { AuthShell, PasswordInput, Problem, field } from "@/components/auth/AuthParts";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
+import { checkLegacySignIn } from "@/lib/account.functions";
+import { LEGACY_REFUSED } from "@/lib/otp-messages";
 
 export const Route = createFileRoute("/auth_/legacy")({
   ssr: false,
@@ -25,6 +28,7 @@ export function LegacySignInPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const check = useServerFn(checkLegacySignIn);
   const next = () => void navigate({ to: "/auth/verify-mobile", replace: true });
 
   async function withEmail() {
@@ -35,9 +39,15 @@ export function LegacySignInPage() {
       if (error)
         return setMessage(
           /invalid login credentials/i.test(error.message)
-            ? "ایمیل یا رمز عبور درست نیست."
+            ? "ایمیل یا رمز عبور درست نیست. اگر حساب را به موبایل منتقل کرده‌اید، با موبایل وارد شوید."
             : "ورود انجام نشد. دوباره تلاش کنید.",
         );
+      // Only an older account that has not moved yet continues (checked on the server).
+      const r = await check().catch(() => null);
+      if (!r || !r.ok) {
+        await supabase.auth.signOut({ scope: "local" });
+        return setMessage(r ? LEGACY_REFUSED[r.reason] : "ورود انجام نشد. دوباره تلاش کنید.");
+      }
       next();
     } catch {
       setMessage("ارتباط برقرار نشد. دوباره تلاش کنید.");

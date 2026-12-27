@@ -5,8 +5,8 @@ import { ShieldCheck } from "lucide-react";
 import { AuthShell, MobileInput, PasswordInput, Problem } from "@/components/auth/AuthParts";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { confirmAdminSignIn } from "@/lib/account.functions";
-import { explainPhoneAuthError, toAuthPhone } from "@/lib/phone-auth";
+import { signInAsAdmin } from "@/lib/account.functions";
+import { faNumber } from "@/lib/format";
 import { cleanMobile } from "@/lib/registration-rules";
 
 export const Route = createFileRoute("/admin/login")({
@@ -18,12 +18,12 @@ export const Route = createFileRoute("/admin/login")({
 });
 
 /**
- * Central admin sign-in: its own entry, no sign-up. Mobile + password like everyone, then the server
- * checks platform_admins and records the sign-in; anyone else is signed out again here.
+ * Central admin sign-in: its own entry, no sign-up. The password is checked on the server, then
+ * platform_admins; every outcome is audited and only an admin gets a session in this browser.
  */
 export function AdminLoginPage() {
   const navigate = useNavigate();
-  const check = useServerFn(confirmAdminSignIn);
+  const signIn = useServerFn(signInAsAdmin);
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,16 +35,21 @@ export function AdminLoginPage() {
     setBusy(true);
     setMessage(null);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        phone: toAuthPhone(mobile),
-        password,
-      });
-      if (error) return setMessage(explainPhoneAuthError(error.message));
-      const r = await check().catch(() => ({ ok: false }));
+      const r = await signIn({ data: { phone: mobile, password } }).catch(() => null);
+      if (!r) return setMessage("ورود انجام نشد. اتصال را بررسی و دوباره امتحان کنید.");
       if (!r.ok) {
-        await supabase.auth.signOut({ scope: "local" });
-        return setMessage("این حساب دسترسی مدیر مرکزی ندارد.");
+        return setMessage(
+          r.reason === "not_admin"
+            ? "این حساب دسترسی مدیر مرکزی ندارد."
+            : r.reason === "locked"
+              ? `ورود این شماره به دلیل تلاش‌های ناموفق تا ${faNumber(Math.ceil(r.seconds / 60))} دقیقه بسته است.`
+              : r.reason === "invalid"
+                ? "شماره موبایل یا رمز عبور درست نیست."
+                : "ورود انجام نشد. کمی بعد دوباره امتحان کنید.",
+        );
       }
+      const { error } = await supabase.auth.setSession(r.session);
+      if (error) return setMessage("ورود انجام نشد. کمی بعد دوباره امتحان کنید.");
       void navigate({ to: "/admin", replace: true });
     } finally {
       setBusy(false);

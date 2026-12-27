@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
   AuthShell,
@@ -10,9 +10,9 @@ import {
 } from "@/components/auth/AuthParts";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { confirmMobileLink, startMobileLink } from "@/lib/account.functions";
+import { checkLegacySignIn, confirmMobileLink, startMobileLink } from "@/lib/account.functions";
 import { checkNewPassword, explainNewPasswordError } from "@/lib/password-rules";
-import { codeProblem } from "@/lib/otp-messages";
+import { codeProblem, LEGACY_REFUSED } from "@/lib/otp-messages";
 import { cleanMobile } from "@/lib/registration-rules";
 
 export const Route = createFileRoute("/auth_/verify-mobile")({
@@ -47,13 +47,23 @@ export function VerifyMobilePage() {
   const confirm = useServerFn(confirmMobileLink);
   const mobile = cleanMobile(phone);
 
-  // An account that already has a verified mobile has nothing to do here.
+  const check = useServerFn(checkLegacySignIn);
+  const [blocked, setBlocked] = useState<string | null>(null);
+
+  // A verified account has nothing to do here. Anything else must be an older account that has not
+  // moved yet (server check; an OAuth sign-in lands here directly): otherwise it is signed out.
   useEffect(() => {
-    void supabase.auth.getUser().then(({ data }) => {
-      if (data.user?.phone_confirmed_at && data.user.phone)
-        void navigate({ to: "/panel", search: { landing: 1 }, replace: true });
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return void navigate({ to: "/auth", replace: true });
+      if (data.user.phone_confirmed_at && data.user.phone)
+        return void navigate({ to: "/panel", search: { landing: 1 }, replace: true });
+      const r = await check().catch(() => null);
+      if (!r || !r.ok) {
+        await supabase.auth.signOut({ scope: "local" });
+        setBlocked(r ? LEGACY_REFUSED[r.reason] : "ارتباط برقرار نشد. دوباره تلاش کنید.");
+      }
     });
-  }, [navigate]);
+  }, [navigate, check]);
 
   async function run(work: () => Promise<void>) {
     setBusy(true);
@@ -83,7 +93,13 @@ export function VerifyMobilePage() {
       title="تأیید شماره موبایل"
       lead="از این پس ورود فقط با موبایل است. شماره خودتان را تأیید کنید؛ حساب، سالن‌ها و سوابق شما تغییری نمی‌کند."
     >
-      {stage === "phone" && (
+      <Problem text={blocked} />
+      {blocked && (
+        <Link to="/auth" className="mt-4 block text-center text-sm font-bold text-primary">
+          ورود با موبایل
+        </Link>
+      )}
+      {!blocked && stage === "phone" && (
         <form
           className="grid gap-4"
           onSubmit={(e) => {
@@ -97,7 +113,7 @@ export function VerifyMobilePage() {
           </Button>
         </form>
       )}
-      {stage === "code" && mobile && (
+      {!blocked && stage === "code" && mobile && (
         <CodeStep
           phone={mobile}
           busy={busy}
