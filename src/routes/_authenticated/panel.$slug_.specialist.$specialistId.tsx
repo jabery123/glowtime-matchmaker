@@ -109,7 +109,7 @@ function NoAccess() {
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
       <h1 className="text-xl font-bold">به این بخش دسترسی ندارید</h1>
       <p className="text-sm leading-7 text-muted-foreground">
-        فقط مدیر سالن و خود متخصص (با ایمیلی که مدیر برایش ثبت کرده) این صفحه را می‌بینند.
+        فقط مدیر سالن و خود متخصص (با موبایلی که مدیر برایش دعوت فرستاده) این صفحه را می‌بینند.
       </p>
       <BackLink />
     </main>
@@ -139,7 +139,6 @@ const RESULT_ERROR: Record<Exclude<StaffResult, { ok: true }>["reason"], string>
   invalid: "مقدارها درست نیست یا بیرون از ساعات کاری سالن است. دوباره بررسی کنید.",
   taken: "با ساعت یا مورد دیگری تداخل دارد.",
   failed: "ذخیره نشد. دوباره تلاش کنید.",
-  no_account: "حسابی با این شماره پیدا نشد.",
 };
 
 /** One mutation for every change on this page; it refreshes the workspace and the customer suggestions. */

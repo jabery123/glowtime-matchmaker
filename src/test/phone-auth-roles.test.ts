@@ -1,7 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
-import { findAccountByMobile } from "@/lib/account-lookup.server";
-import { addLoginMobile, adminSetTemporaryPassword, temporaryPassword } from "@/lib/account.server";
-import { saveMemberChange } from "@/lib/membership.server";
+import {
+  guardKey,
+  maskMobile,
+  sendLinkCode,
+  sendRecoveryCode,
+  sendSignUpCode,
+  verifyCode,
+  verifyLinkCode,
+  type AuthApi,
+  type OtpGuard,
+} from "@/lib/account.server";
 import { explainPhoneAuthError, fromAuthPhone, toAuthPhone } from "@/lib/phone-auth";
 import { cleanMobile } from "@/lib/registration-rules";
 import {
@@ -109,166 +117,245 @@ describe("workspaces", () => {
   });
 });
 
-/** profiles lookups and writes, with what each call asked for. */
-function fakeProfiles(rows: { user_id: string }[], opts: { existing?: boolean } = {}) {
-  const calls: string[] = [];
-  const db = {
-    from: (table: string) => {
-      const q = {
-        select: () => q,
-        eq: (c: string, v: string) => (calls.push(`${table}.${c}=${v}`), q),
-        limit: () => Promise.resolve({ data: rows, error: null }),
-        maybeSingle: () =>
-          Promise.resolve({ data: opts.existing ? { user_id: "me" } : null, error: null }),
-        update: (v: object) => (calls.push(`${table}.update ${JSON.stringify(v)}`), q),
-        insert: (v: object) => (
-          calls.push(`${table}.insert ${JSON.stringify(v)}`),
-          Promise.resolve({ error: null })
-        ),
-        then: (r: (x: { error: null }) => void) => r({ error: null }),
-      };
-      return q;
+/** Supabase Auth stand-in: records calls and answers from a queue (default 200 {}). */
+function fakeAuth(...answers: { status: number; body: Record<string, unknown> }[]) {
+  const calls: {
+    method: string;
+    path: string;
+    body: Record<string, unknown>;
+    token?: string | undefined;
+  }[] = [];
+  const auth: AuthApi = {
+    call: async (method, path, body, token) => {
+      calls.push({ method, path, body: body as Record<string, unknown>, token });
+      return answers.shift() ?? { status: 200, body: {} };
     },
-    rpc: vi.fn(),
   };
-  return { db, calls };
+  return { auth, calls };
 }
 
-describe("account identity", () => {
-  it("adds a sign-in mobile to an older account and saves it to the profile", async () => {
-    const { db, calls } = fakeProfiles([], { existing: true });
-    const admin = {
-      updateUserById: vi.fn().mockResolvedValue({ error: null }),
-      getUserById: vi.fn(),
-    };
-    const r = await addLoginMobile(db as never, admin, { id: "me", phone: null }, "09121234567");
-    expect(r).toEqual({ ok: true });
-    expect(admin.updateUserById).toHaveBeenCalledWith("me", {
-      phone: "+989121234567",
-      phone_confirm: true,
+/** The 0019 guard rules in memory (60 s between codes is modelled by a flag here). */
+function fakeGuard(opts: { wait?: number; lockedFor?: number } = {}) {
+  const failures = new Map<string, number>();
+  const sent: string[] = [];
+  const guard: OtpGuard = {
+    send: async (key) => {
+      if (opts.wait) return opts.wait;
+      sent.push(key);
+      return 0;
+    },
+    locked: async () => opts.lockedFor ?? 0,
+    result: async (key, ok) => {
+      const n = ok ? 0 : (failures.get(key) ?? 0) + 1;
+      failures.set(key, n);
+      return n;
+    },
+  };
+  return { guard, sent, failures };
+}
+
+const SESSION = { access_token: "a.b.c", refresh_token: "r" };
+
+describe("sign-up with a mobile code", () => {
+  it("creates the account through Supabase Auth with the number in E.164 and sends a code", async () => {
+    const { auth, calls } = fakeAuth({ status: 200, body: { id: "u", phone_confirmed_at: null } });
+    const { guard, sent } = fakeGuard();
+    const r = await sendSignUpCode(auth, guard, {
+      phone: "09121234567",
+      password: "Strong-pass-1",
+      fullName: "",
     });
-    expect(calls).toContain('profiles.update {"phone":"09121234567"}');
+    expect(r).toEqual({ ok: true });
+    expect(calls[0]).toMatchObject({
+      method: "POST",
+      path: "/signup",
+      body: { phone: "+989121234567", password: "Strong-pass-1" },
+    });
+    expect(sent).toEqual([guardKey("signup", "09121234567")]);
   });
-  it("never moves a number that signs in to another account, and never replaces a sign-in number", async () => {
-    const { db } = fakeProfiles([]);
-    const taken = {
-      updateUserById: vi.fn().mockResolvedValue({
-        error: {
-          message: "Phone number already registered by another user",
-          code: "phone_exists",
-        },
-      }),
-      getUserById: vi.fn(),
-    };
-    expect(
-      await addLoginMobile(db as never, taken, { id: "me", phone: null }, "09121234567"),
-    ).toEqual({ ok: false, reason: "taken" });
-    const admin = { updateUserById: vi.fn(), getUserById: vi.fn() };
-    expect(
-      await addLoginMobile(db as never, admin, { id: "me", phone: "09120000000" }, "09121234567"),
-    ).toEqual({ ok: false, reason: "invalid" });
-    expect(admin.updateUserById).not.toHaveBeenCalled();
+
+  it("refuses a number that already has a verified account, in either way Auth reports it", async () => {
+    const { guard } = fakeGuard();
+    for (const answer of [
+      { status: 422, body: { error_code: "user_already_exists", msg: "User already registered" } },
+      { status: 200, body: { id: "u", phone_confirmed_at: "2026-12-28T00:00:00Z" } },
+    ])
+      expect(
+        await sendSignUpCode(fakeAuth(answer).auth, guard, {
+          phone: "09121234567",
+          password: "Strong-pass-1",
+          fullName: "",
+        }),
+      ).toEqual({ ok: false, reason: "taken" });
   });
-  it("refuses a number another account signs in with before touching Auth", async () => {
-    const { db } = fakeProfiles([]);
-    const admin = { updateUserById: vi.fn(), getUserById: vi.fn() };
-    const r = await addLoginMobile(
-      db as never,
-      admin,
-      { id: "me", phone: null },
-      "09121234567",
-      async () => "someone-else",
+
+  it("a verified number is refused before any code is sent or counted", async () => {
+    const { auth, calls } = fakeAuth();
+    const { guard, sent } = fakeGuard();
+    const r = await sendSignUpCode(
+      auth,
+      guard,
+      { phone: "09121234567", password: "Strong-pass-1", fullName: "" },
+      async () => "owner-id",
     );
     expect(r).toEqual({ ok: false, reason: "taken" });
-    expect(admin.updateUserById).not.toHaveBeenCalled();
+    expect(calls).toHaveLength(0);
+    expect(sent).toHaveLength(0);
   });
-  it("finds an account only when Supabase Auth signs it in with that number", async () => {
-    const { db } = fakeProfiles([{ user_id: "spoof" }, { user_id: "real" }]);
-    const admin = {
-      getUserById: vi.fn(async (id: string) => ({
-        data: { user: { id, phone: id === "real" ? "989121234567" : "989129999999" } },
-        error: null,
-      })),
-    };
-    expect(await findAccountByMobile(db as never, admin, "09121234567")).toBe("real");
-    expect(
-      await findAccountByMobile(
-        fakeProfiles([{ user_id: "spoof" }]).db as never,
-        admin,
-        "09121234567",
-      ),
-    ).toBeNull();
+
+  it("does not call Supabase Auth while the number must wait", async () => {
+    const { auth, calls } = fakeAuth();
+    const r = await sendSignUpCode(auth, fakeGuard({ wait: 42 }).guard, {
+      phone: "09121234567",
+      password: "Strong-pass-1",
+      fullName: "",
+    });
+    expect(r).toEqual({ ok: false, reason: "wait", seconds: 42 });
+    expect(calls).toHaveLength(0);
   });
-  it("temporary passwords: admins only, 12 unambiguous characters", async () => {
-    expect(temporaryPassword()).toMatch(/^[A-HJ-NP-Za-km-np-z2-9]{12}$/);
-    const { db } = fakeProfiles([]);
-    db.rpc.mockResolvedValue({ data: false, error: null });
-    const admin = { updateUserById: vi.fn(), getUserById: vi.fn() };
-    expect(
-      await adminSetTemporaryPassword(db as never, db as never, admin, "x", "09121234567"),
-    ).toEqual({ ok: false, reason: "forbidden" });
-    expect(admin.updateUserById).not.toHaveBeenCalled();
+
+  it("a correct code gives a session and clears the failures", async () => {
+    const { auth, calls } = fakeAuth({ status: 200, body: SESSION });
+    const { guard, failures } = fakeGuard();
+    const r = await verifyCode(auth, guard, {
+      phone: "09121234567",
+      code: "123456",
+      purpose: "signup",
+    });
+    expect(r).toEqual({ ok: true, session: SESSION });
+    expect(calls[0]).toMatchObject({
+      path: "/verify",
+      body: { type: "sms", phone: "+989121234567", token: "123456" },
+    });
+    expect(failures.get(guardKey("signup", "09121234567"))).toBe(0);
+  });
+
+  it("a wrong or expired code counts down, the fifth locks the number", async () => {
+    const { guard } = fakeGuard();
+    const wrong = { status: 403, body: { error_code: "otp_expired" } };
+    const answers = [];
+    for (let i = 0; i < 5; i++)
+      answers.push(
+        await verifyCode(fakeAuth(wrong).auth, guard, {
+          phone: "09121234567",
+          code: "000000",
+          purpose: "signup",
+        }),
+      );
+    expect(answers[0]).toEqual({ ok: false, reason: "wrong_code", left: 4 });
+    expect(answers[4]).toEqual({ ok: false, reason: "locked", seconds: 900 });
+  });
+
+  it("a locked number is not checked at all", async () => {
+    const { auth, calls } = fakeAuth({ status: 200, body: SESSION });
+    const r = await verifyCode(auth, fakeGuard({ lockedFor: 600 }).guard, {
+      phone: "09121234567",
+      code: "123456",
+      purpose: "recovery",
+    });
+    expect(r).toEqual({ ok: false, reason: "locked", seconds: 600 });
+    expect(calls).toHaveLength(0);
   });
 });
 
-describe("inviting by mobile", () => {
-  const salonDb = (allowed: boolean) => {
-    const rpc = vi.fn(async (name: string) =>
-      name === "can_manage_member_role"
-        ? { data: allowed, error: null }
-        : { data: "id", error: null },
-    );
-    const db = {
-      from: () => {
-        const q = {
-          select: () => q,
-          eq: () => q,
-          maybeSingle: async () => ({ data: { id: "S", name: "n", slug: "negar" }, error: null }),
-        };
-        return q;
-      },
-      rpc,
-    };
-    return { db, rpc };
-  };
-  it("checks the caller's rights before looking the number up", async () => {
-    const { db } = salonDb(false);
-    const find = vi.fn();
-    expect(
-      await saveMemberChange(
-        db as never,
-        "negar",
-        { kind: "invitePhone", phone: "09121234567", role: "receptionist" },
-        find,
-      ),
-    ).toEqual({ ok: false, reason: "forbidden" });
-    expect(find).not.toHaveBeenCalled();
-  });
-  it("tells the inviter when the number has no account yet", async () => {
-    const { db } = salonDb(true);
-    expect(
-      await saveMemberChange(
-        db as never,
-        "negar",
-        { kind: "invitePhone", phone: "09121234567", role: "receptionist" },
-        async () => null,
-      ),
-    ).toEqual({ ok: false, reason: "no_account" });
-  });
-  it("invites the account by its id through invite_member_user", async () => {
-    const { db, rpc } = salonDb(true);
-    expect(
-      await saveMemberChange(
-        db as never,
-        "negar",
-        { kind: "invitePhone", phone: "09121234567", role: "receptionist" },
-        async () => "U1",
-      ),
-    ).toEqual({ ok: true });
-    expect(rpc).toHaveBeenCalledWith("invite_member_user", {
-      _salon: "S",
-      _user: "U1",
-      _role: "receptionist",
+describe("password recovery by mobile", () => {
+  it("asks Auth for a code without ever creating an account, and answers the same either way", async () => {
+    const { auth, calls } = fakeAuth({ status: 400, body: { error_code: "otp_disabled" } });
+    expect(await sendRecoveryCode(auth, fakeGuard().guard, "09121234567")).toEqual({ ok: true });
+    expect(calls[0]).toMatchObject({
+      path: "/otp",
+      body: { phone: "+989121234567", create_user: false },
     });
+  });
+});
+
+describe("older accounts move to a verified mobile", () => {
+  const me = { id: "legacy", token: "user.jwt.token", hasMobile: false };
+  it("asks Auth to put the number on the same account, with the user's own token", async () => {
+    const { auth, calls } = fakeAuth();
+    const audit = vi.fn();
+    const r = await sendLinkCode(
+      auth,
+      fakeGuard().guard,
+      me,
+      "09121234567",
+      async () => null,
+      audit,
+    );
+    expect(r).toEqual({ ok: true });
+    expect(calls[0]).toMatchObject({
+      method: "PUT",
+      path: "/user",
+      body: { phone: "+989121234567" },
+      token: "user.jwt.token",
+    });
+  });
+
+  it("never takes a number verified on another account, and records the attempt", async () => {
+    const { auth, calls } = fakeAuth();
+    const audit = vi.fn();
+    const r = await sendLinkCode(
+      auth,
+      fakeGuard().guard,
+      me,
+      "09121234567",
+      async () => "someone-else",
+      audit,
+    );
+    expect(r).toEqual({ ok: false, reason: "taken" });
+    expect(calls).toHaveLength(0);
+    expect(audit).toHaveBeenCalledWith("mobile_link_conflict", {
+      user: "legacy",
+      mobile: "0912***67",
+      owner: "someone-else",
+    });
+  });
+
+  it("Auth refusing the number (taken meanwhile) is also a conflict", async () => {
+    const { auth } = fakeAuth({ status: 422, body: { error_code: "phone_exists" } });
+    const r = await sendLinkCode(
+      auth,
+      fakeGuard().guard,
+      me,
+      "09121234567",
+      async () => null,
+      vi.fn(),
+    );
+    expect(r).toEqual({ ok: false, reason: "taken" });
+  });
+
+  it("an account that already has a verified mobile cannot swap it here", async () => {
+    const { auth, calls } = fakeAuth();
+    const r = await sendLinkCode(
+      auth,
+      fakeGuard().guard,
+      { ...me, hasMobile: true },
+      "09121234567",
+      async () => null,
+      vi.fn(),
+    );
+    expect(r).toEqual({ ok: false, reason: "has_mobile" });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("the code is checked as a phone change and the move is audited", async () => {
+    const { auth, calls } = fakeAuth({ status: 200, body: SESSION });
+    const audit = vi.fn();
+    const r = await verifyLinkCode(
+      auth,
+      fakeGuard().guard,
+      { id: "legacy" },
+      { phone: "09121234567", code: "654321" },
+      audit,
+    );
+    expect(r).toEqual({ ok: true, session: SESSION });
+    expect(calls[0]!.body).toMatchObject({ type: "phone_change", token: "654321" });
+    expect(audit).toHaveBeenCalledWith("mobile_linked", { user: "legacy", mobile: "0912***67" });
+  });
+
+  it("keeps numbers out of the guard table and the audit log", () => {
+    expect(guardKey("signup", "09121234567")).toMatch(/^[0-9a-f]{64}$/);
+    expect(guardKey("signup", "09121234567")).not.toBe(guardKey("recovery", "09121234567"));
+    expect(maskMobile("09121234567")).toBe("0912***67");
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canActOn, canView, cleanEmail, NO_PERMISSIONS, type Access } from "@/lib/staff-rules";
+import { canActOn, canView, NO_PERMISSIONS, type Access } from "@/lib/staff-rules";
 
 describe("staff access", () => {
   const manager: Access = { role: "manager" };
@@ -20,16 +20,5 @@ describe("staff access", () => {
   it("lets a specialist open only their own workspace", () => {
     expect(canView(own, "sp1")).toBe(true);
     expect(canView(own, "sp2")).toBe(false);
-  });
-});
-
-describe("cleanEmail", () => {
-  it("stores emails in lower case", () => {
-    expect(cleanEmail("  Sara@Example.COM ")).toBe("sara@example.com");
-  });
-  it("rejects what is not an email", () => {
-    expect(cleanEmail("sara")).toBeNull();
-    expect(cleanEmail("sara@example")).toBeNull();
-    expect(cleanEmail("a b@example.com")).toBeNull();
   });
 });

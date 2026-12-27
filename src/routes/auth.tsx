@@ -1,13 +1,20 @@
 import { useEffect, useState } from "react";
-import { Eye, EyeOff, Mail, Smartphone } from "lucide-react";
+import { History, Smartphone } from "lucide-react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  AuthShell,
+  CodeStep,
+  MobileInput,
+  PasswordInput,
+  Problem,
+} from "@/components/auth/AuthParts";
 import { Button } from "@/components/ui/button";
-import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
-import { explainPasswordError } from "@/lib/auth-messages";
+import { confirmMobileCode, startMobileSignUp } from "@/lib/account.functions";
 import { explainPhoneAuthError, toAuthPhone } from "@/lib/phone-auth";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
+import { codeProblem } from "@/lib/otp-messages";
 import { cleanMobile } from "@/lib/registration-rules";
 import { cn } from "@/lib/utils";
 
@@ -31,140 +38,98 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-function GoogleLogo() {
-  return (
-    <svg
-      aria-hidden="true"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      className="size-[18px]!"
-    >
-      <path
-        fill="#4285F4"
-        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-      />
-    </svg>
-  );
-}
-
-const SESSION_NOT_KEPT =
-  "حساب شما تأیید شد ولی ورود در این صفحه ذخیره نشد. نشانی سایت را در یک برگه تازه مرورگر باز کنید و از همان‌جا وارد شوید.";
-
-/** Turns the sign-in helper's English reason into a Persian explanation with a next step. */
-function explainSignInError(message: string): string {
-  if (/blocked/i.test(message))
-    return "مرورگر اجازه باز شدن پنجره ورود را نداد. باز شدن پنجره را برای این سایت مجاز کنید و دوباره تلاش کنید.";
-  if (/cancel/i.test(message))
-    return "پنجره ورود پیش از رسیدن نتیجه بسته شد. دوباره تلاش کنید؛ اگر باز هم همین شد، نشانی سایت را در یک برگه تازه مرورگر باز کنید و از همان‌جا وارد شوید.";
-  if (/timed out/i.test(message)) return "پاسخی از پنجره ورود نرسید. دوباره تلاش کنید.";
-  return "دوباره تلاش کنید؛ اگر باز هم نشد، نشانی سایت را در یک برگه تازه مرورگر باز کنید و از همان‌جا وارد شوید.";
-}
-
-const field =
-  "w-full min-w-0 rounded-2xl border bg-background px-4 py-3 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
-
-function PasswordInput({
-  value,
-  onChange,
-  autoComplete,
-  id,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  autoComplete: string;
-  id: string;
-}) {
-  const [shown, setShown] = useState(false);
-  return (
-    <div className="relative">
-      <input
-        id={id}
-        type={shown ? "text" : "password"}
-        required
-        dir="ltr"
-        autoComplete={autoComplete}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(field, "pl-12")}
-      />
-      <button
-        type="button"
-        onClick={() => setShown((v) => !v)}
-        aria-label={shown ? "پنهان کردن رمز" : "نمایش رمز"}
-        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground"
-      >
-        {shown ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-      </button>
-    </div>
-  );
-}
-
 /**
- * Mobile + password: the main way in. Sign-up creates the account at once (no code is sent during
- * the test phase), and opens the panel. Role-specific profile details are collected later.
+ * Mobile + password is the only way in. Sign-up: number and password, then the 6-digit code Supabase
+ * Auth sends; the account exists but cannot sign in until the code is verified. Sign-in refuses a
+ * number that was never verified (Supabase Auth: "phone not confirmed").
  */
 function PhoneForm({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
+  const [step, setStep] = useState<"details" | "code">("details");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(60);
   const [message, setMessage] = useState<string | null>(null);
+  const signUp = useServerFn(startMobileSignUp);
+  const confirm = useServerFn(confirmMobileCode);
+  const mobile = cleanMobile(phone);
 
-  async function submit() {
-    const mobile = cleanMobile(phone);
+  async function run(work: () => Promise<void>) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await work();
+    } catch {
+      setMessage("ارتباط برقرار نشد. اینترنت را بررسی کنید و دوباره تلاش کنید.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendCode() {
+    if (!mobile) return;
+    const r = await signUp({ data: { phone: mobile, password, fullName: "" } });
+    if (!r.ok) {
+      if (r.reason === "wait") setWait(r.seconds);
+      return setMessage(codeProblem(r));
+    }
+    setWait(60);
+    setStep("code");
+  }
+
+  function submit() {
     if (!mobile) return setMessage("شماره موبایل باید مثل ۰۹۱۲۳۴۵۶۷۸۹ باشد.");
     if (password.length < MIN_PASSWORD_LENGTH)
       return setMessage(
         `رمز عبور باید دست‌کم ${MIN_PASSWORD_LENGTH.toLocaleString("fa-IR")} نویسه باشد.`,
       );
-    setBusy(true);
-    setMessage(null);
-    try {
-      if (mode === "signIn") {
-        const { error } = await supabase.auth.signInWithPassword({
-          phone: toAuthPhone(mobile),
-          password,
-        });
-        if (error) return setMessage(explainPhoneAuthError(error.message));
-        return onDone();
-      }
-      const { data, error } = await supabase.auth.signUp({
+    void run(async () => {
+      if (mode === "signUp") return sendCode();
+      const { error } = await supabase.auth.signInWithPassword({
         phone: toAuthPhone(mobile),
         password,
-        options: { data: {} },
       });
       if (error) return setMessage(explainPhoneAuthError(error.message));
-      if (!data.session)
-        return setMessage(
-          "حساب ساخته شد ولی ورود خودکار در این محیط فعال نیست. از بخش «ورود» وارد شوید.",
-        );
-      // Account creation is complete at this point. Role-specific profile details are collected in the panel.
       onDone();
-    } catch (error) {
-      setMessage(explainPhoneAuthError(error instanceof Error ? error.message : String(error)));
-    } finally {
-      setBusy(false);
-    }
+    });
   }
+
+  function verify(code: string) {
+    if (!mobile) return;
+    void run(async () => {
+      const r = await confirm({ data: { phone: mobile, code, purpose: "signup" } });
+      if (!r.ok) return setMessage(codeProblem(r));
+      const { error } = await supabase.auth.setSession(r.session);
+      if (error) return setMessage(explainPhoneAuthError(error.message));
+      onDone();
+    });
+  }
+
+  if (step === "code" && mobile)
+    return (
+      <>
+        <CodeStep
+          phone={mobile}
+          busy={busy}
+          wait={wait}
+          onSubmit={verify}
+          onResend={() => void run(sendCode)}
+          onBack={() => {
+            setStep("details");
+            setMessage(null);
+          }}
+        />
+        <Problem text={message} />
+      </>
+    );
 
   return (
     <form
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        void submit();
+        submit();
       }}
     >
       <div
@@ -190,45 +155,24 @@ function PhoneForm({ onDone }: { onDone: () => void }) {
           </button>
         ))}
       </div>
-      <label className="grid gap-1.5 text-sm font-bold" htmlFor="auth-phone">
-        شماره موبایل
-      </label>
-      <div className="-mt-2 flex items-center gap-2" dir="ltr">
-        <span className="rounded-2xl border bg-secondary px-3 py-3 text-sm font-bold text-muted-foreground">
-          +98
-        </span>
-        <input
-          id="auth-phone"
-          className={field}
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="0912 345 6789"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-      </div>
-      <label className="grid gap-1.5 text-sm font-bold" htmlFor="auth-password">
-        رمز عبور
-      </label>
-      <div className="-mt-2">
-        <PasswordInput
-          id="auth-password"
-          value={password}
-          onChange={setPassword}
-          autoComplete={mode === "signIn" ? "current-password" : "new-password"}
-        />
-      </div>
+      <MobileInput value={phone} onChange={setPhone} />
+      <PasswordInput
+        id="auth-password"
+        value={password}
+        onChange={setPassword}
+        autoComplete={mode === "signIn" ? "current-password" : "new-password"}
+      />
       <Button
         type="submit"
         disabled={busy}
         className="h-12 w-full rounded-full text-base font-bold"
       >
-        {busy ? "لطفاً صبر کنید…" : mode === "signIn" ? "ورود" : "ساخت حساب و ورود"}
+        {busy ? "لطفاً صبر کنید…" : mode === "signIn" ? "ورود" : "دریافت کد تأیید"}
       </Button>
       {mode === "signUp" && (
         <p className="text-xs leading-6 text-muted-foreground">
-          حساب با شماره موبایل و رمز عبور فوراً ساخته می‌شود؛ نام و اطلاعات تکمیلی را بعداً در پنل
-          متناسب با نقش خود وارد می‌کنید. هیچ کدی ارسال نمی‌شود.
+          یک کد ۶ رقمی به این شماره پیامک می‌شود. حساب فقط پس از تأیید کد فعال می‌شود؛ یک حساب برای
+          همه نقش‌ها و سالن‌ها کافی است.
         </p>
       )}
       {mode === "signIn" && (
@@ -239,75 +183,7 @@ function PhoneForm({ onDone }: { onDone: () => void }) {
           رمز عبور را فراموش کرده‌اید؟
         </Link>
       )}
-      {message && (
-        <p
-          role="alert"
-          className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm leading-7 text-destructive"
-        >
-          {message}
-        </p>
-      )}
-    </form>
-  );
-}
-
-/** Older accounts made with an email keep signing in with it (no new email sign-ups). */
-function EmailForm({ onDone }: { onDone: () => void }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-
-  async function submit() {
-    setBusy(true);
-    setMessage(null);
-    try {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (error) return setMessage(explainPasswordError(error.message));
-      onDone();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form
-      className="grid gap-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void submit();
-      }}
-    >
-      <input
-        type="email"
-        required
-        dir="ltr"
-        autoComplete="email"
-        placeholder="ایمیل"
-        aria-label="ایمیل"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className={field}
-      />
-      <PasswordInput
-        id="email-password"
-        value={password}
-        onChange={setPassword}
-        autoComplete="current-password"
-      />
-      <Button
-        type="submit"
-        variant="outline"
-        disabled={busy}
-        className="h-11 w-full rounded-full font-bold"
-      >
-        ورود با ایمیل
-      </Button>
-      {message && (
-        <p role="alert" className="text-sm text-destructive">
-          {message}
-        </p>
-      )}
+      <Problem text={message} />
     </form>
   );
 }
@@ -319,8 +195,6 @@ function AuthPage() {
     new URLSearchParams(window.location.search).get("next") === "salon-register"
       ? "salon-register"
       : undefined;
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<{ text: string; detail: string } | null>(null);
   const done = () =>
     void navigate(
       next === "salon-register"
@@ -328,7 +202,7 @@ function AuthPage() {
         : { to: "/panel", search: { landing: 1 }, replace: true },
     );
 
-  // Already signed in (or just back from the provider): go straight to the panel.
+  // Already signed in: go straight on (the panel sends an unverified older account to verify).
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
       if (!data.session) return;
@@ -340,116 +214,25 @@ function AuthPage() {
     });
   }, [navigate, next]);
 
-  async function signIn(provider: "google" | "lovable") {
-    setBusy(true);
-    setProblem(null);
-    try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: `${window.location.origin}/auth${next === "salon-register" ? "?next=salon-register" : ""}`,
-      });
-      if (result.redirected) return;
-      if (result.error) {
-        console.error("[auth] sign-in failed", result.error);
-        setProblem({
-          text: explainSignInError(result.error.message),
-          detail: result.error.message,
-        });
-        return;
-      }
-      // The provider accepted the account; make sure this page really holds the session.
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) {
-        console.error("[auth] sign-in returned no session");
-        setProblem({ text: SESSION_NOT_KEPT, detail: "no session after sign-in" });
-        return;
-      }
-      done();
-    } catch (error) {
-      console.error("[auth] sign-in threw", error);
-      const detail = error instanceof Error ? error.message : String(error);
-      setProblem({ text: explainSignInError(detail), detail });
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <main className="min-h-screen bg-orchid-soft">
-      <section className="bg-orchid-glow px-6 pb-24 pt-12 text-white">
-        <div className="mx-auto max-w-md">
-          <p className="inline-flex items-center gap-2 text-sm font-extrabold tracking-wide">
-            <span className="inline-flex size-8 items-center justify-center rounded-xl bg-white/15">
-              S
-            </span>
-            SalonOS
-          </p>
-          <h1 className="mt-6 text-3xl font-extrabold leading-tight">زیبایی، بدون صف و تماس</h1>
-          <p className="mt-3 text-sm leading-7 text-white/80">
-            با شماره موبایل وارد شوید: نوبت بگیرید، سالن خود را اداره کنید یا برنامه کاری‌تان را
-            ببینید.
-          </p>
-        </div>
-      </section>
-      <div className="mx-auto -mt-16 max-w-md px-4 pb-12">
-        <div className="card-elevated rounded-[2rem] p-5 sm:p-7">
-          <p className="mb-4 flex items-center gap-2 text-sm font-bold text-muted-foreground">
-            <Smartphone className="size-4 text-primary" />
-            ورود و ثبت‌نام با موبایل
-          </p>
-          <PhoneForm onDone={done} />
-        </div>
-
-        <details className="card-elevated mt-4 rounded-3xl p-5">
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold">
-            <Mail className="size-4 text-primary" />
-            حساب قدیمی با ایمیل یا گوگل دارید؟
-          </summary>
-          <p className="mt-3 text-xs leading-6 text-muted-foreground">
-            با همان روش قبلی وارد شوید؛ بعد در «حساب من» موبایل را اضافه کنید تا دفعه بعد با موبایل
-            وارد شوید. حساب، سالن‌ها و نوبت‌هایتان سر جایش می‌ماند.
-          </p>
-          <div className="mt-4">
-            <EmailForm onDone={done} />
-          </div>
-          <div className="mt-3 grid gap-3">
-            <Button
-              type="button"
-              disabled={busy}
-              onClick={() => void signIn("google")}
-              className="h-11 w-full gap-[10px] rounded-full border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] shadow-none hover:bg-[#F2F2F2]"
-            >
-              <GoogleLogo />
-              ادامه با گوگل
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => void signIn("lovable")}
-              className="h-11 w-full gap-[10px] rounded-full px-3 text-sm font-medium shadow-none"
-            >
-              <LovableMark className="size-[18px]!" />
-              ادامه با Lovable
-            </Button>
-          </div>
-          {problem && (
-            <div role="alert" className="mt-4 rounded-2xl bg-secondary p-4 text-sm leading-7">
-              <p className="font-bold text-destructive">ورود انجام نشد</p>
-              <p className="mt-1">{problem.text}</p>
-              <p dir="ltr" className="mt-2 text-left text-xs text-muted-foreground">
-                {problem.detail}
-              </p>
-            </div>
-          )}
-        </details>
-
+    <AuthShell
+      title="زیبایی، بدون صف و تماس"
+      lead="با شماره موبایل وارد شوید: نوبت بگیرید، سالن خود را اداره کنید یا برنامه کاری‌تان را ببینید."
+      footer={
         <Link
-          to="/"
-          className="mt-6 inline-block text-sm text-muted-foreground underline-offset-4 hover:underline"
+          to="/auth/legacy"
+          className="card-elevated mt-4 flex items-center gap-2 rounded-3xl p-5 text-sm font-bold"
         >
-          بازگشت به فهرست سالن‌ها
+          <History className="size-4 text-primary" />
+          حساب قدیمی با ایمیل یا گوگل دارید؟ انتقال به موبایل
         </Link>
-      </div>
-    </main>
+      }
+    >
+      <p className="mb-4 flex items-center gap-2 text-sm font-bold text-muted-foreground">
+        <Smartphone className="size-4 text-primary" />
+        ورود و ثبت‌نام با موبایل
+      </p>
+      <PhoneForm onDone={done} />
+    </AuthShell>
   );
 }

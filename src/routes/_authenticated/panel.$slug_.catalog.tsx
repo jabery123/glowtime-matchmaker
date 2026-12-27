@@ -62,7 +62,7 @@ function NoAccess() {
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
       <h1 className="text-xl font-bold">به این سالن دسترسی ندارید</h1>
       <p className="text-sm leading-7 text-muted-foreground">
-        این سالن وجود ندارد یا ایمیل شما مدیر آن نیست.
+        این سالن وجود ندارد یا حساب شما مدیر آن نیست.
       </p>
       <BackLink />
     </main>

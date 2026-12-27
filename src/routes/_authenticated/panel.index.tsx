@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   createFileRoute,
   Link,
@@ -17,7 +16,6 @@ import {
   CircleAlert,
   LogOut,
   Settings,
-  Smartphone,
   Store,
   UserCog,
   Users,
@@ -27,7 +25,6 @@ import {
   ProfileForm,
   RESULT_ERROR,
   StatusBadge,
-  inputClass,
   outlineButton,
   primaryButton,
 } from "@/components/account/AccountParts";
@@ -35,8 +32,7 @@ import { ChangePasswordForm } from "@/components/account/ChangePasswordForm";
 import { RoleChip, RoleIcon } from "@/components/shell/RoleMark";
 import { supabase } from "@/integrations/supabase/client";
 import { jalaliLong, toman } from "@/lib/format";
-import { addMyLoginMobile } from "@/lib/account.functions";
-import { asStatus, bookingProfileGaps, cleanMobile, ROLE_LABEL } from "@/lib/registration-rules";
+import { asStatus, bookingProfileGaps, ROLE_LABEL } from "@/lib/registration-rules";
 import {
   answerInvitation,
   getMyAccount,
@@ -197,11 +193,6 @@ function PanelHome() {
                   {account.profile?.phoneVerified ? "موبایل تأییدشده" : "موبایل تأییدنشده"}
                 </span>
               )}
-              {account.login.email && (
-                <span dir="ltr" className="truncate text-white/75">
-                  {account.login.email}
-                </span>
-              )}
             </div>
           </div>
           <button
@@ -336,11 +327,7 @@ function PanelHome() {
           )}
         </section>
 
-        <AccountSecurity
-          loginPhone={loginPhone}
-          email={account.login.email}
-          onMobileAdded={() => void queryClient.invalidateQueries({ queryKey: ["account"] })}
-        />
+        <AccountSecurity loginPhone={loginPhone} />
       </div>
     </main>
   );
@@ -446,80 +433,11 @@ function QuickLink({
 }
 
 /** Sign-in methods: add a mobile to an older account, and change the password. */
-function AccountSecurity({
-  loginPhone,
-  email,
-  onMobileAdded,
-}: {
-  loginPhone: string | null;
-  email: string | null;
-  onMobileAdded: () => void;
-}) {
-  const addMobile = useServerFn(addMyLoginMobile);
-  const [mobile, setMobile] = useState("");
-  const add = useMutation({
-    mutationFn: (phone: string) => addMobile({ data: { phone } }),
-    onSuccess: (r) => {
-      if (r.ok) {
-        toast.success("موبایل به حساب اضافه شد؛ از این پس با آن هم وارد شوید.");
-        setMobile("");
-        onMobileAdded();
-        return;
-      }
-      toast.error(
-        r.reason === "taken"
-          ? "این شماره برای ورود به حساب دیگری ثبت شده است."
-          : r.reason === "invalid"
-            ? "شماره ورود این حساب از قبل ثبت شده است."
-            : "انجام نشد. دوباره تلاش کنید.",
-      );
-    },
-  });
+function AccountSecurity({ loginPhone }: { loginPhone: string | null }) {
   return (
     <section className="card-elevated rounded-3xl p-5">
       <h2 className="font-extrabold">ورود و امنیت</h2>
-      {!loginPhone && (
-        <form
-          className="mt-4 grid gap-3 rounded-2xl bg-secondary/60 p-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const clean = cleanMobile(mobile);
-            if (!clean) {
-              toast.error("شماره موبایل باید مثل ۰۹۱۲۳۴۵۶۷۸۹ باشد.");
-              return;
-            }
-            add.mutate(clean);
-          }}
-        >
-          <p className="flex items-center gap-2 text-sm font-bold">
-            <Smartphone className="size-4 text-primary" />
-            ورود با موبایل را به این حساب اضافه کنید
-          </p>
-          <p className="text-xs leading-6 text-muted-foreground">
-            حساب شما با ایمیل یا گوگل ساخته شده است. با افزودن موبایل، از این پس با موبایل و همین
-            رمز هم وارد می‌شوید. هر شماره فقط به یک حساب وصل می‌شود.
-          </p>
-          <input
-            aria-label="موبایل برای ورود"
-            className={inputClass}
-            dir="ltr"
-            inputMode="tel"
-            placeholder="09123456789"
-            value={mobile}
-            onChange={(e) => setMobile(e.target.value)}
-          />
-          <button
-            type="submit"
-            disabled={add.isPending}
-            className={cn(primaryButton, "justify-self-start")}
-          >
-            {add.isPending ? "در حال ثبت…" : "افزودن موبایل"}
-          </button>
-        </form>
-      )}
-      {(loginPhone || email) && (
-        <ChangePasswordForm email={email} phone={loginPhone} className="mt-4 bg-secondary/40" />
-      )}
+      {loginPhone && <ChangePasswordForm phone={loginPhone} className="mt-4 bg-secondary/40" />}
     </section>
   );
 }

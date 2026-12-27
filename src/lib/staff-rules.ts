@@ -25,12 +25,6 @@ export function canView(access: Access, specialistId: string): boolean {
   return access.role === "manager" || access.specialistId === specialistId;
 }
 
-/** An email as it is stored in salon_members (lower case, trimmed), or null when it is not an email. */
-export function cleanEmail(raw: string): string | null {
-  const email = raw.trim().toLowerCase();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254 ? email : null;
-}
-
 /** Column names of the permission switches in salon_members. */
 export const PERMISSION_COLUMNS = {
   services: "can_edit_services",

@@ -13,7 +13,6 @@ import {
   type MemberResult,
   type MemberRow,
 } from "./membership-rules";
-import { with0018 } from "./db-0018";
 import type { MemberRole } from "./registration-rules";
 
 // Membership functions (migration 0013) are typed by types.ts; rows are also checked with zod.
@@ -61,7 +60,7 @@ export async function loadMembers(base: SupabaseClient<Database>, slug: string) 
       id: m.id,
       role: m.role,
       status: m.status,
-      email: m.email ?? "",
+      phone: m.email ?? "", // the 0013 column name; carries the mobile since 0019
       fullName: m.full_name ?? "",
       specialistName: m.specialist_name,
       isMe: m.is_me === true,
@@ -92,8 +91,6 @@ export async function saveMemberChange(
   base: SupabaseClient<Database>,
   slug: string,
   change: MemberChange,
-  /** Finds the account that signs in with a mobile (server, service role); needed for invitePhone. */
-  findAccount?: (mobile: string) => Promise<string | null>,
 ): Promise<MemberResult> {
   const db = base;
   const salon = await salonOf(db, slug);
@@ -101,25 +98,16 @@ export async function saveMemberChange(
   // The member must belong to this salon: the functions check the caller's rights in the member's
   // own salon, and this keeps a request for one salon's page from touching another salon's row.
   if (change.kind === "invitePhone") {
-    // Rights first (with the caller's own client), so the lookup never runs for someone who may
-    // not invite; invite_member_user (0018) checks them again and records the invitation.
-    const allowed = await db.rpc("can_manage_member_role", {
+    // By mobile, also before the person has an account (0019): invite_member_phone checks the
+    // caller's rights, links a verified account at once, records the invitation.
+    const { error } = await db.rpc("invite_member_phone", {
       _salon: salon.id,
-      _role: change.role,
-    });
-    if (allowed.error) return memberRefusal(allowed.error);
-    if (allowed.data !== true) return { ok: false, reason: "forbidden" };
-    if (!findAccount) return { ok: false, reason: "failed" };
-    const userId = await findAccount(change.phone);
-    if (!userId) return { ok: false, reason: "no_account" };
-    const { error } = await with0018(db).rpc("invite_member_user", {
-      _salon: salon.id,
-      _user: userId,
+      _phone: change.phone,
       _role: change.role,
     });
     return error ? memberRefusal(error) : { ok: true };
   }
-  if (change.kind !== "invite") {
+  {
     const { data, error } = await db
       .from("salon_members")
       .select("id")
@@ -131,12 +119,6 @@ export async function saveMemberChange(
   }
   const call = () => {
     switch (change.kind) {
-      case "invite":
-        return db.rpc("invite_member", {
-          _salon: salon.id,
-          _email: change.email,
-          _role: change.role,
-        });
       case "cancel":
         return db.rpc("cancel_invitation", { _member: change.memberId });
       case "setRole":

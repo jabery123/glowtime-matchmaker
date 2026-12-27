@@ -9,13 +9,7 @@ import { cleanName } from "@/lib/catalog-rules";
 import { cleanMobile } from "@/lib/registration-rules";
 import type { StaffChange, StaffResult } from "@/lib/staff-changes";
 import { getStaff, updateStaff } from "@/lib/staff.functions";
-import {
-  cleanEmail,
-  NO_PERMISSIONS,
-  PERMISSIONS,
-  type Permission,
-  type Permissions,
-} from "@/lib/staff-rules";
+import { NO_PERMISSIONS, PERMISSIONS, type Permission, type Permissions } from "@/lib/staff-rules";
 import { cn } from "@/lib/utils";
 
 const staffQuery = (slug: string) =>
@@ -53,7 +47,6 @@ const RESULT_ERROR: Record<Exclude<StaffResult, { ok: true }>["reason"], string>
   invalid: "مقدارها درست نیست.",
   taken: "این شخص یا متخصص قبلاً دعوت شده یا دسترسی دارد.",
   failed: "ذخیره نشد. دوباره تلاش کنید.",
-  no_account: "با این شماره هنوز حسابی ساخته نشده است. اول خودش با همین شماره ثبت‌نام کند.",
 };
 
 const input = "w-full min-w-0 rounded-xl border bg-background px-3 py-2 text-base";
@@ -153,7 +146,7 @@ function SpecialistCard({
   specialist: Staff["specialists"][number];
 }) {
   const change = useStaffChange(slug);
-  const [email, setEmail] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
   const [permissions, setPermissions] = useState<Permissions>({
     ...NO_PERMISSIONS,
     schedule: true,
@@ -184,9 +177,9 @@ function SpecialistCard({
       {login ? (
         <div className="mt-4">
           <p className="text-sm">
-            ورود با ایمیل{" "}
+            ورود با موبایل{" "}
             <span dir="ltr" className="font-bold">
-              {login.email}
+              {login.phone ?? "حساب متصل"}
             </span>
             {login.pending && (
               <span className="ms-2 rounded-full bg-secondary px-2 py-0.5 text-xs">
@@ -217,34 +210,31 @@ function SpecialistCard({
           className="mt-4"
           onSubmit={(e) => {
             e.preventDefault();
-            // A mobile reaches an account that signs in with that number; an email, the older way.
-            const phone = cleanMobile(email);
-            const clean = phone ? null : cleanEmail(email);
-            if (!phone && !clean) {
-              toast.error("شماره موبایل یا ایمیل را درست بنویسید.");
+            // By mobile only; the invitation waits for that number, also before it has an account.
+            const phone = cleanMobile(phoneInput);
+            if (!phone) {
+              toast.error("شماره موبایل را درست بنویسید؛ مثل ۰۹۱۲۳۴۵۶۷۸۹.");
               return;
             }
             change.mutate(
-              phone
-                ? { kind: "grantPhone", specialistId: specialist.id, phone, permissions }
-                : { kind: "grant", specialistId: specialist.id, email: clean ?? "", permissions },
-              { onSuccess: (r) => r.ok && setEmail("") },
+              { kind: "grantPhone", specialistId: specialist.id, phone, permissions },
+              { onSuccess: (r) => r.ok && setPhoneInput("") },
             );
           }}
         >
           <p className="text-sm text-muted-foreground">
-            شماره موبایلی را که متخصص با آن در SalonOS ثبت‌نام کرده (یا ایمیلش را) بنویسید تا خودش
-            وارد پنل شود و فقط برنامه و خدمات خودش را ببیند.
+            شماره موبایل متخصص را بنویسید. اگر هنوز حساب ندارد، با همین شماره ثبت‌نام و کد را تأیید
+            می‌کند و دعوت را می‌پذیرد؛ بعد فقط برنامه و خدمات خودش را می‌بیند.
           </p>
           <input
-            aria-label="موبایل یا ایمیل متخصص"
+            aria-label="موبایل متخصص"
             dir="ltr"
             type="text"
-            inputMode="email"
+            inputMode="tel"
             autoComplete="off"
             placeholder="09123456789"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            value={phoneInput}
+            onChange={(e) => setPhoneInput(e.target.value)}
             className={cn(input, "mt-3")}
           />
           <div className="mt-3">
@@ -385,9 +375,9 @@ function StaffPage() {
       <h1 className="mt-4 text-2xl font-extrabold">متخصصان و دسترسی‌ها</h1>
       <p className="mt-1 truncate text-muted-foreground">{data.salon.name}</p>
       <p className="mt-4 text-sm leading-7 text-muted-foreground">
-        به هر متخصص با ایمیلش اجازه ورود بدهید و مشخص کنید چه چیزهایی را خودش تنظیم کند. متخصص فقط
-        برنامه و خدمات خودش را می‌بیند و تغییر می‌دهد. متخصص تازه را از صفحه «خدمات و متخصصان» اضافه
-        کنید.
+        به هر متخصص با شماره موبایلش اجازه ورود بدهید و مشخص کنید چه چیزهایی را خودش تنظیم کند.
+        متخصص فقط برنامه و خدمات خودش را می‌بیند و تغییر می‌دهد. متخصص تازه را از صفحه «خدمات و
+        متخصصان» اضافه کنید.
       </p>
       <ul className="mt-6 grid gap-4">
         {data.specialists.map((sp) => (

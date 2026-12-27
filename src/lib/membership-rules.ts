@@ -75,7 +75,8 @@ export type MemberRow = {
   id: string;
   role: MemberRole;
   status: MemberStatus;
-  email: string;
+  /** The member's verified mobile, or the mobile an invitation went to (0019). */
+  phone: string;
   fullName: string;
   specialistName: string | null;
   isMe: boolean;
@@ -109,18 +110,12 @@ export const historyRow = z.object({
 });
 
 export type MemberChange =
-  | { kind: "invite"; email: string; role: (typeof INVITABLE_HERE)[number] }
   | { kind: "invitePhone"; phone: string; role: (typeof INVITABLE_HERE)[number] }
   | { kind: "cancel"; memberId: string }
   | { kind: "setRole"; memberId: string; role: (typeof ASSIGNABLE_ROLES)[number] }
   | { kind: "remove"; memberId: string; note: string };
 
 export const memberChange = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("invite"),
-    email: z.string().trim().toLowerCase().email().max(120),
-    role: z.enum(INVITABLE_HERE),
-  }),
   z.object({
     kind: z.literal("invitePhone"),
     phone: z
@@ -145,7 +140,7 @@ export type MemberResult =
   | { ok: true }
   | {
       ok: false;
-      reason: "forbidden" | "invalid" | "taken" | "last_owner" | "failed" | "no_account";
+      reason: "forbidden" | "invalid" | "taken" | "last_owner" | "failed";
     };
 
 /** Persian message for a refused change. */
@@ -155,8 +150,6 @@ export const RESULT_TEXT: Record<Exclude<MemberResult, { ok: true }>["reason"], 
   taken: "این شخص یا این متخصص قبلاً دعوت شده یا عضو سالن است.",
   last_owner: "سالن باید دست‌کم یک مالک فعال داشته باشد. ابتدا عضو دیگری را مالک کنید.",
   failed: "انجام نشد. دوباره تلاش کنید.",
-  no_account:
-    "با این شماره هنوز حسابی ساخته نشده است. از او بخواهید با همین شماره در SalonOS ثبت‌نام کند، بعد دوباره دعوت کنید.",
 };
 
 /** Maps a database error from the 0011 functions to a result. */

@@ -44,6 +44,34 @@ export type Database = {
           },
         ];
       };
+      auth_otp_guard: {
+        Row: {
+          failures: number;
+          key: string;
+          last_sent_at: string | null;
+          locked_until: string | null;
+          sends: number;
+          window_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          failures?: number;
+          key: string;
+          last_sent_at?: string | null;
+          locked_until?: string | null;
+          sends?: number;
+          window_start?: string;
+        };
+        Update: {
+          failures?: number;
+          key?: string;
+          last_sent_at?: string | null;
+          locked_until?: string | null;
+          sends?: number;
+          window_start?: string;
+        };
+        Relationships: [];
+      };
       booking_items: {
         Row: {
           booking_id: string;
@@ -457,6 +485,7 @@ export type Database = {
           email: string | null;
           id: string;
           invited_by: string | null;
+          phone: string | null;
           responded_at: string | null;
           role: string;
           salon_id: string;
@@ -475,6 +504,7 @@ export type Database = {
           email?: string | null;
           id?: string;
           invited_by?: string | null;
+          phone?: string | null;
           responded_at?: string | null;
           role?: string;
           salon_id: string;
@@ -491,6 +521,7 @@ export type Database = {
           email?: string | null;
           id?: string;
           invited_by?: string | null;
+          phone?: string | null;
           responded_at?: string | null;
           role?: string;
           salon_id?: string;
@@ -1065,6 +1096,8 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      account_for_mobile: { Args: { _mobile: string }; Returns: string };
+      account_mobile: { Args: { _user: string }; Returns: string };
       add_salon_closure: {
         Args: {
           _end: number;
@@ -1213,11 +1246,32 @@ export type Database = {
         };
         Returns: string;
       };
+      invite_member_phone: {
+        Args: {
+          _permissions?: Json;
+          _phone: string;
+          _role: string;
+          _salon: string;
+          _specialist?: string;
+        };
+        Returns: string;
+      };
+      invite_member_user: {
+        Args: {
+          _permissions?: Json;
+          _role: string;
+          _salon: string;
+          _specialist?: string;
+          _user: string;
+        };
+        Returns: string;
+      };
       is_own_specialist: {
         Args: { _salon: string; _specialist: string };
         Returns: boolean;
       };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_salon_front_desk: { Args: { _salon: string }; Returns: boolean };
       is_salon_manager: { Args: { _salon: string }; Returns: boolean };
       is_salon_staff: { Args: { _salon: string }; Returns: boolean };
       log_salon_status: {
@@ -1267,6 +1321,12 @@ export type Database = {
       };
       my_salon_role: { Args: { _salon: string }; Returns: string };
       normalize_phone: { Args: { _v: string }; Returns: string };
+      otp_guard_locked: { Args: { _key: string }; Returns: number };
+      otp_guard_result: {
+        Args: { _key: string; _ok: boolean };
+        Returns: number;
+      };
+      otp_guard_send: { Args: { _key: string }; Returns: number };
       parse_windows: {
         Args: { _windows: Json };
         Returns: {

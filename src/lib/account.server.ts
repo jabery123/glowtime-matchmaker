@@ -1,128 +1,190 @@
 /**
- * Account identity changes that only Supabase Auth's admin API can make. Each one first checks the
- * caller with their own client (session, platform-admin flag); the service role is used only for
- * the Auth change itself, on the server.
+ * Mobile identity on the server: one-time codes (OTP) for sign-up, password recovery and moving an
+ * older email / Google account to a verified mobile. Supabase Auth sends and checks every code (Send
+ * SMS hook or SMS provider); this module adds what Auth does not: a per-number send throttle and a
+ * failed-code lockout (public.auth_otp_guard, 0019, service role only), and the refusal to move a
+ * number that already belongs to another account. No code, password or token is ever logged.
  */
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
-import { findAccountByMobile } from "./account-lookup.server";
+import { createHash } from "node:crypto";
 import { toAuthPhone } from "./phone-auth";
 
-type Db = SupabaseClient<Database>;
-/** The slice of `supabaseAdmin.auth.admin` used here (tests pass a stand-in). */
-export interface AuthAdmin {
-  updateUserById(
-    id: string,
-    attrs: { phone?: string; phone_confirm?: boolean; password?: string },
-  ): Promise<{
-    error: { message: string; code?: string | undefined; status?: number | undefined } | null;
-  }>;
-  getUserById(
-    id: string,
-  ): Promise<{ data: { user: { id: string; phone?: string | null } | null }; error: unknown }>;
+/** What the browser gets after a verified code: a Supabase session it stores with setSession. */
+export type SessionTokens = { access_token: string; refresh_token: string };
+
+export type CodeSent = { ok: true } | { ok: false; reason: "wait"; seconds: number } | Refused;
+export type CodeChecked =
+  | { ok: true; session: SessionTokens }
+  | { ok: false; reason: "wrong_code"; left: number }
+  | { ok: false; reason: "locked"; seconds: number }
+  | Refused;
+type Refused = {
+  ok: false;
+  reason: "taken" | "has_mobile" | "weak_password" | "not_allowed" | "failed";
+};
+
+/** Supabase Auth's REST answers, as far as this module reads them. */
+type AuthAnswer = { status: number; body: Record<string, unknown> };
+
+export interface AuthApi {
+  /** POST/PUT `${SUPABASE_URL}/auth/v1${path}` with the project's publishable key (and a user token). */
+  call(method: "POST" | "PUT", path: string, body: object, token?: string): Promise<AuthAnswer>;
 }
 
-export type AccountResult =
-  { ok: true } | { ok: false; reason: "taken" | "invalid" | "forbidden" | "failed" };
+/** The 0019 guard functions, called with the service role. */
+export interface OtpGuard {
+  send(key: string): Promise<number>;
+  locked(key: string): Promise<number>;
+  result(key: string, ok: boolean): Promise<number>;
+}
 
-// GoTrue answers "phone_exists" on sign-up but a raw unique violation on users_phone_key from the
-// admin update (seen on staging, 2026-12-26), so both count as taken.
-const isTaken = (e: { message: string; code?: string | undefined }) =>
-  e.code === "phone_exists" ||
-  e.code === "23505" ||
-  /already (been )?registered|already exists|phone_exists|users_phone_key|duplicate key/i.test(
-    e.message,
-  );
+export const MAX_CODE_FAILURES = 5;
+
+/** The guard key: a hash of what the code is for and the number, so the table holds no numbers. */
+export const guardKey = (purpose: "signup" | "recovery" | "link", mobile: string) =>
+  createHash("sha256").update(`${purpose}:${mobile}`).digest("hex");
+
+const code = (b: Record<string, unknown>) =>
+  String(b["error_code"] ?? b["code"] ?? "") + " " + String(b["msg"] ?? b["message"] ?? "");
+const taken = (b: Record<string, unknown>) =>
+  /user_already_exists|phone_exists|already (been )?registered|already exists/i.test(code(b));
 
 /**
- * Adds a sign-in mobile to an account that has none yet (an older email, Google or Lovable account),
- * so it can sign in with mobile + password too. Supabase Auth keeps one account per number, so a
- * number that already signs in elsewhere is refused and two accounts never merge. The number counts
- * as unverified (profiles.phone_verified_at stays empty) until a real check exists.
+ * Sign-up step 1: Supabase Auth creates the account unconfirmed and sends a code to the number. The
+ * account cannot sign in (Auth refuses "phone not confirmed") until verifyCode below succeeds.
  */
-export async function addLoginMobile(
-  db: Db,
-  admin: AuthAdmin,
-  me: { id: string; phone: string | null },
-  mobile: string,
-  /** The account that already signs in with this number, if any (account-lookup.server). */
-  signsInWith: (mobile: string) => Promise<string | null> = async () => null,
-): Promise<AccountResult> {
-  if (me.phone) return { ok: false, reason: "invalid" }; // changing a sign-in number needs a real check
-  const owner = await signsInWith(mobile);
-  if (owner && owner !== me.id) return { ok: false, reason: "taken" };
-  const { error } = await admin.updateUserById(me.id, {
-    phone: toAuthPhone(mobile),
-    phone_confirm: true,
+export async function sendSignUpCode(
+  auth: AuthApi,
+  guard: OtpGuard,
+  input: { phone: string; password: string; fullName: string },
+  /** The account already verified with this number (0019 account_for_mobile), if any. */
+  accountFor: (mobile: string) => Promise<string | null> = async () => null,
+): Promise<CodeSent> {
+  // A verified number never gets a second account (and no code is spent on it).
+  if (await accountFor(input.phone)) return { ok: false, reason: "taken" };
+  const wait = await guard.send(guardKey("signup", input.phone));
+  if (wait > 0) return { ok: false, reason: "wait", seconds: wait };
+  const r = await auth.call("POST", "/signup", {
+    phone: toAuthPhone(input.phone),
+    password: input.password,
+    data: { full_name: input.fullName },
   });
-  if (error) {
-    // Supabase's admin update reports a number held by another account only as a generic
-    // "Error updating user" (staging, 2026-12-26); Auth's unique number is what refused it.
-    if (isTaken(error) || (await signsInWith(mobile))) return { ok: false, reason: "taken" };
-    console.error("[account] add mobile failed", error.message);
-    return { ok: false, reason: "failed" };
+  if (r.status < 300) {
+    // A confirmed account answers with a session-less copy of nothing new on some Auth versions;
+    // a number that already has a verified account must never get a second one.
+    const user = (r.body["user"] ?? r.body) as Record<string, unknown>;
+    if (user["phone_confirmed_at"]) return { ok: false, reason: "taken" };
+    return { ok: true };
   }
-  const existing = await db.from("profiles").select("user_id").eq("user_id", me.id).maybeSingle();
-  if (existing.error) {
-    console.error(existing.error);
-    return { ok: false, reason: "failed" };
-  }
-  const saved = existing.data
-    ? await db.from("profiles").update({ phone: mobile }).eq("user_id", me.id)
-    : await db.from("profiles").insert({ user_id: me.id, phone: mobile });
-  if (saved.error) {
-    console.error(saved.error);
-    return { ok: false, reason: "failed" };
-  }
+  if (taken(r.body)) return { ok: false, reason: "taken" };
+  if (/weak_password|password/i.test(code(r.body))) return { ok: false, reason: "weak_password" };
+  if (r.status === 429) return { ok: false, reason: "wait", seconds: 60 };
+  return { ok: false, reason: "failed" };
+}
+
+/**
+ * Recovery step 1: a sign-in code for an existing, verified account (Auth never creates one here).
+ * The answer is the same whether or not the number has an account, so the page reveals nothing.
+ */
+export async function sendRecoveryCode(
+  auth: AuthApi,
+  guard: OtpGuard,
+  phone: string,
+): Promise<CodeSent> {
+  const wait = await guard.send(guardKey("recovery", phone));
+  if (wait > 0) return { ok: false, reason: "wait", seconds: wait };
+  const r = await auth.call("POST", "/otp", { phone: toAuthPhone(phone), create_user: false });
+  if (r.status === 429) return { ok: false, reason: "wait", seconds: 60 };
   return { ok: true };
 }
 
-/** A temporary password: 12 characters from an unambiguous alphabet, from the platform's CSPRNG. */
-export function temporaryPassword(
-  random: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n)),
-): string {
-  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-  return Array.from(random(12), (b) => alphabet[b % alphabet.length]).join("");
+/**
+ * Step 2 of sign-up and recovery: Supabase Auth checks the code (and its expiry). Five wrong codes lock
+ * the number for 15 minutes, whatever Auth would still accept.
+ */
+export async function verifyCode(
+  auth: AuthApi,
+  guard: OtpGuard,
+  input: { phone: string; code: string; purpose: "signup" | "recovery" },
+): Promise<CodeChecked> {
+  return checked(guard, guardKey(input.purpose, input.phone), () =>
+    auth.call("POST", "/verify", {
+      type: "sms",
+      phone: toAuthPhone(input.phone),
+      token: input.code,
+    }),
+  );
 }
 
 /**
- * Platform admin only: gives a mobile account a temporary password (there is no SMS recovery in the
- * test phase). The account is found by its Supabase Auth sign-in number, never by the editable
- * profile number alone, and the action is written to admin_audit_log.
+ * Older email / Google / Lovable account, step 1: ask Supabase Auth to put this number on the same
+ * account (same user id, so every membership, booking and history stays); Auth sends a code to it.
+ * A number that is already verified on another account is refused and the attempt is recorded; two
+ * accounts are never merged.
  */
-export async function adminSetTemporaryPassword(
-  db: Db,
-  service: Db,
-  admin: AuthAdmin,
-  actorId: string,
-  mobile: string,
-): Promise<
-  { ok: true; password: string } | { ok: false; reason: "forbidden" | "not_found" | "failed" }
-> {
-  const isAdmin = await db.rpc("is_platform_admin");
-  if (isAdmin.error) {
-    console.error(isAdmin.error);
-    return { ok: false, reason: "failed" };
+export async function sendLinkCode(
+  auth: AuthApi,
+  guard: OtpGuard,
+  me: { id: string; token: string; hasMobile: boolean },
+  phone: string,
+  accountFor: (mobile: string) => Promise<string | null>,
+  audit: (action: string, detail: Record<string, unknown>) => Promise<void>,
+): Promise<CodeSent> {
+  if (me.hasMobile) return { ok: false, reason: "has_mobile" };
+  const owner = await accountFor(phone);
+  if (owner && owner !== me.id) {
+    await audit("mobile_link_conflict", { user: me.id, mobile: maskMobile(phone), owner });
+    return { ok: false, reason: "taken" };
   }
-  if (isAdmin.data !== true) return { ok: false, reason: "forbidden" };
-  let target: string | null;
-  try {
-    target = await findAccountByMobile(service, admin, mobile);
-  } catch {
-    return { ok: false, reason: "failed" };
+  const wait = await guard.send(guardKey("link", phone));
+  if (wait > 0) return { ok: false, reason: "wait", seconds: wait };
+  const r = await auth.call("PUT", "/user", { phone: toAuthPhone(phone) }, me.token);
+  if (r.status < 300) return { ok: true };
+  if (taken(r.body)) {
+    await audit("mobile_link_conflict", { user: me.id, mobile: maskMobile(phone) });
+    return { ok: false, reason: "taken" };
   }
-  if (!target) return { ok: false, reason: "not_found" };
-  const password = temporaryPassword();
-  const { error } = await admin.updateUserById(target, { password });
-  if (error) {
-    console.error("[account] temporary password failed", error.message);
-    return { ok: false, reason: "failed" };
-  }
-  const audit = await service.from("admin_audit_log").insert({
-    actor_user_id: actorId,
-    action: "temporary_password",
-    detail: `mobile ${mobile.slice(0, 4)}***${mobile.slice(-2)} user ${target}`,
-  });
-  if (audit.error) console.error(audit.error);
-  return { ok: true, password };
+  if (r.status === 429) return { ok: false, reason: "wait", seconds: 60 };
+  return { ok: false, reason: "failed" };
 }
+
+/** Older account, step 2: the code proves the number; Auth confirms it on the same user id. */
+export async function verifyLinkCode(
+  auth: AuthApi,
+  guard: OtpGuard,
+  me: { id: string },
+  input: { phone: string; code: string },
+  audit: (action: string, detail: Record<string, unknown>) => Promise<void>,
+): Promise<CodeChecked> {
+  const result = await checked(guard, guardKey("link", input.phone), () =>
+    auth.call("POST", "/verify", {
+      type: "phone_change",
+      phone: toAuthPhone(input.phone),
+      token: input.code,
+    }),
+  );
+  if (result.ok) await audit("mobile_linked", { user: me.id, mobile: maskMobile(input.phone) });
+  return result;
+}
+
+async function checked(
+  guard: OtpGuard,
+  key: string,
+  verify: () => Promise<AuthAnswer>,
+): Promise<CodeChecked> {
+  const locked = await guard.locked(key);
+  if (locked > 0) return { ok: false, reason: "locked", seconds: locked };
+  const r = await verify();
+  const access = r.body["access_token"];
+  const refresh = r.body["refresh_token"];
+  if (r.status < 300 && typeof access === "string" && typeof refresh === "string") {
+    await guard.result(key, true);
+    return { ok: true, session: { access_token: access, refresh_token: refresh } };
+  }
+  if (r.status >= 500) return { ok: false, reason: "failed" };
+  const failures = await guard.result(key, false);
+  if (failures >= MAX_CODE_FAILURES) return { ok: false, reason: "locked", seconds: 15 * 60 };
+  return { ok: false, reason: "wrong_code", left: MAX_CODE_FAILURES - failures };
+}
+
+/** 0912***67: enough to tell numbers apart in the audit log without storing them. */
+export const maskMobile = (mobile: string) => `${mobile.slice(0, 4)}***${mobile.slice(-2)}`;

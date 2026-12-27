@@ -55,7 +55,6 @@ const profileRow = z.object({
 const invitationRow = z.object({
   id: z.string(),
   role: z.string(),
-  email: z.string().nullable(),
   user_id: z.string().nullable(),
   status: z.string(),
   salons: z.object({ name: z.string(), city: z.string() }).nullable(),
@@ -64,8 +63,8 @@ const invitationRow = z.object({
 export type Invitation = { id: string; role: MemberRole; salonName: string; city: string };
 export type Account = {
   profile: Profile | null;
-  /** How this account signs in: its Supabase Auth email and mobile (09xxxxxxxxx), when it has them. */
-  login: { email: string | null; phone: string | null };
+  /** The verified mobile (09xxxxxxxxx) this account signs in with; null for an older account not moved yet. */
+  login: { phone: string | null };
   invitations: Invitation[];
   isAdmin: boolean;
   requireVerifiedPhone: boolean;
@@ -73,7 +72,7 @@ export type Account = {
 
 export async function loadAccount(
   base: SupabaseClient<Database>,
-  me: { id: string; email: string; phone?: string | null },
+  me: { id: string; phone?: string | null },
 ): Promise<Account> {
   const db = base;
   const claimed = await db.rpc("claim_my_memberships");
@@ -86,7 +85,7 @@ export async function loadAccount(
       .maybeSingle(),
     db
       .from("salon_members")
-      .select("id, role, email, user_id, status, salons(name, city)")
+      .select("id, role, user_id, status, salons(name, city)")
       .eq("status", "invited"),
     db.rpc("is_platform_admin"),
     db
@@ -97,19 +96,18 @@ export async function loadAccount(
   ]);
   for (const r of [profile, invites, admin, setting]) if (r.error) fail(r.error);
   const p = profile.data ? profileRow.parse(profile.data) : null;
-  const email = me.email.toLowerCase();
   return {
     profile: p && {
       fullName: p.full_name,
       phone: p.phone,
       phoneVerified: p.phone_verified_at !== null,
     },
-    login: { email: me.email || null, phone: me.phone ?? null },
+    login: { phone: me.phone ?? null },
     // A manager also sees the invitations they sent; keep only the ones addressed to me.
     invitations: z
       .array(invitationRow)
       .parse(invites.data ?? [])
-      .filter((r) => (r.user_id ? r.user_id === me.id : r.email === email))
+      .filter((r) => r.user_id === me.id)
       .map((r) => ({
         id: r.id,
         role: r.role as MemberRole,
@@ -416,7 +414,7 @@ const memberRow = z.object({
   id: z.string(),
   role: z.string(),
   status: z.string(),
-  email: z.string().nullable(),
+  phone: z.string().nullable(),
   user_id: z.string().nullable(),
   created_at: z.string(),
 });
@@ -440,7 +438,7 @@ export async function adminSalon(base: SupabaseClient<Database>, salonId: string
       .limit(50),
     db
       .from("salon_members")
-      .select("id, role, status, email, user_id, created_at")
+      .select("id, role, status, phone, user_id, created_at")
       .eq("salon_id", salonId),
     db.rpc("salon_missing_fields", { _salon: salonId, _purpose: "activate" }),
   ]);
@@ -495,9 +493,8 @@ export async function adminSalon(base: SupabaseClient<Database>, salonId: string
         id: m.id,
         role: m.role as MemberRole,
         status: m.status,
-        email: m.email,
         name: p?.full_name ?? "",
-        phone: p?.phone ?? null,
+        phone: p?.phone ?? m.phone,
         phoneVerified: !!p?.phone_verified_at,
         since: m.created_at,
       };

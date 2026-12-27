@@ -403,3 +403,38 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 
 شاخه‌های قدیمی، PRها و نسخه‌های قبلی roadmap نباید به‌عنوان برنامه جایگزین انتخاب شوند. شاخه مرجع فعلی: `preview/salonos-orchid-integration`.
 
+
+## Mobile identity with OTP (task/mobile-identity-otp-migration, 2026-12-28)
+
+Implemented on the branch, not deployed; migration 0019 not applied anywhere.
+
+- Identity = Supabase Auth phone confirmed by a 6-digit code ("Confirm phone" ON). Sign-up
+  (`/auth`, `startMobileSignUp` → `confirmMobileCode`), sign-in (mobile + password; Auth refuses an
+  unconfirmed number), recovery (`/auth/forgot`: code → new password → all sessions signed out).
+- Server side: `src/lib/account.server.ts` (pure, tested) + `account.functions.ts`. Codes are sent and
+  checked by Supabase Auth; `auth_otp_guard` (0019, service role only) adds 60 s between codes,
+  5 codes/hour per number, lockout for 15 min after 5 wrong codes. Numbers are hashed in the guard.
+- `profiles.phone_verified_at` is written only by the 0019 trigger on `auth.users` (Auth
+  confirmation); users cannot set or move it. Every product server function uses
+  `requireVerifiedMobile` (`src/lib/verified-mobile.ts`); `_authenticated` sends accounts without a
+  verified number to `/auth/verify-mobile`.
+- Older email / Google / Lovable accounts: `/auth/legacy` (only entry left for them) →
+  `/auth/verify-mobile` → Auth `phone_change` code on the **same user id** → password for mobile
+  sign-in. A number verified on another account is refused and audited (`mobile_link_conflict`).
+- Invitations: by mobile only (`invite_member_phone`, also before an account exists; linked when the
+  number is verified; answered only by that account). `invite_member` (email) and
+  `invite_member_user` are revoked for users; `member_is_me` matches the account id only; email-only
+  memberships of existing accounts are linked by id in 0019. `salon_member_list.email` now carries
+  the mobile (column name kept).
+- Central admin: `/admin/login` (no sign-up), server check `is_platform_admin` + audit
+  (`admin_sign_in`, `admin_sign_in_refused`); `/_authenticated/admin` guard asks the server.
+- Removed: email sign-in/sign-up, Google/Lovable on `/auth`, email recovery (`/auth/reset` now points
+  to `/auth/forgot`), admin temporary password, add-mobile-without-code (0018-era).
+- `src/integrations/supabase/types.ts` regenerated with `@supabase/postgres-meta` (the generator the
+  Supabase CLI uses) from a database at 0019; `src/lib/db-0018.ts` removed.
+- Tests: `src/test/phone-auth-roles.test.ts`, `src/test/mobile-auth-pages.test.tsx`,
+  `docs/schema-proposals/check-0019.mjs` (PGlite), `scripts/local-supabase/` (real Supabase Auth,
+  OTP through the Send SMS hook, no SMS sent).
+- Needed before release: an SMS route (Supabase SMS provider, or Send SMS hook → Iranian provider),
+  "Confirm phone" ON, 0019 applied, and the owner's plan for accounts created in the test phase
+  with "Confirm phone" OFF (their numbers count as confirmed in Supabase Auth).

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireVerifiedMobile } from "./verified-mobile";
 import { DAY_MINUTES, REASON_MAX } from "./schedule-rules";
 import { loadSalonSchedule, saveSalonScheduleChange } from "./salon-schedule.server";
 
@@ -10,12 +10,12 @@ const minute = z.number().int().min(0).max(DAY_MINUTES);
 
 /** The salon's opening hours and upcoming holidays; null unless the caller manages the salon. */
 export const getSalonSchedule = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ slug, today: day }).parse(d))
   .handler(async ({ data, context }) => loadSalonSchedule(context.supabase, data.slug, data.today));
 
 export const updateSalonSchedule = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z
       .object({

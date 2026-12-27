@@ -12,7 +12,6 @@ import {
   type Permissions,
 } from "./staff-rules";
 type StaffDb = SupabaseClient<Database>;
-import { with0018 } from "./db-0018";
 import type { OfferInput, StaffChange, StaffResult, WorkspaceChange } from "./staff-changes";
 
 /*
@@ -77,11 +76,7 @@ const permissionJson = (p: Permissions) => ({
 });
 
 /** Salons where the signed-in user is an active owner, manager or specialist, with that role. */
-export async function listMySalons(
-  base: SupabaseClient<Database>,
-  email: string,
-  userId: string | null = null,
-) {
+export async function listMySalons(base: SupabaseClient<Database>, userId: string | null) {
   // "*": every membership column (status, user_id, specialist_id) and the salon's status (0009).
   const { data, error } = await base
     .from("salon_members")
@@ -90,7 +85,7 @@ export async function listMySalons(
   if (error) fail(error);
   type Row = {
     role: string;
-    email: string | null;
+    user_id: string | null;
     status?: string;
     specialist_id?: string | null;
     salons: { name: string; slug: string; city: string; status?: string } | null;
@@ -106,13 +101,11 @@ export async function listMySalons(
     memberRole: "owner" | "manager" | "receptionist" | "specialist";
     specialistId: string | null;
   };
-  const mine = email.toLowerCase();
   return (data as Row[]).flatMap((row): MySalon[] => {
-    // A manager also reads the other members of their salon: keep the caller's own rows only, by user
-    // id once a row is linked (0007), else by email.
+    // A manager also reads the other members of their salon: keep the caller's own rows only, by
+    // account id (since 0019 email is never an identity).
     if (!row.salons || (row.status ?? "active") !== "active") return [];
-    const linked = (row as { user_id?: string | null }).user_id ?? null;
-    if (linked ? linked !== userId : row.email !== mine) return [];
+    if (!userId || row.user_id !== userId) return [];
     const salon = {
       name: row.salons.name,
       slug: row.salons.slug,
@@ -145,7 +138,7 @@ export async function listMySalons(
 }
 
 /** The salon behind a slug and what the caller is there, or null when the caller is not staff of it. */
-async function salonAccess(db: StaffDb, slug: string, email: string) {
+async function salonAccess(db: StaffDb, slug: string) {
   const { data: salon, error } = await db
     .from("salons")
     .select("id, name, slug")
@@ -158,20 +151,14 @@ async function salonAccess(db: StaffDb, slug: string, email: string) {
   });
   if (roleError) fail(roleError);
   if (manager) return { salon, access: { role: "manager" } as Access };
-  // Not a manager, so row-level security shows only the caller's own rows (by user id after 0007,
-  // by email before it). "*" so the 0007 status column is read when it exists.
+  // Not a manager, so row-level security shows only the caller's own rows (by account id; 0019).
   const { data: rows, error: memberError } = await db
     .from("salon_members")
     .select("*")
     .eq("salon_id", salon.id)
     .eq("role", "specialist");
   if (memberError) fail(memberError);
-  const mine = email.toLowerCase();
-  const member = (rows ?? []).find((r) => {
-    const row = r as typeof r & { status?: string; user_id?: string | null };
-    if ((row.status ?? "active") !== "active") return false;
-    return "user_id" in row && row.user_id ? true : row.email === mine;
-  });
+  const member = (rows ?? []).find((row) => row.status === "active" && Boolean(row.user_id));
   if (!member?.specialist_id) return null;
   const access: Access = {
     role: "specialist",
@@ -185,10 +172,10 @@ async function salonAccess(db: StaffDb, slug: string, email: string) {
 // Manager: who may sign in as which specialist, and the salon's stations
 // ---------------------------------------------------------------------------------------------
 
-/** Specialists with their sign-in email and permissions, plus stations; null unless the caller manages the salon. */
-export async function loadStaff(base: SupabaseClient<Database>, slug: string, email: string) {
+/** Specialists with their sign-in mobile and permissions, plus stations; null unless the caller manages the salon. */
+export async function loadStaff(base: SupabaseClient<Database>, slug: string) {
   const db = base;
-  const found = await salonAccess(db, slug, email);
+  const found = await salonAccess(db, slug);
   if (!found || found.access.role !== "manager") return null;
   const salonId = found.salon.id;
   const [specialists, members, stations, lines] = await Promise.all([
@@ -224,7 +211,8 @@ export async function loadStaff(base: SupabaseClient<Database>, slug: string, em
         login: member
           ? {
               id: member.id,
-              email: member.email,
+              /** The invited mobile; null for an older login linked to its account only. */
+              phone: member.phone,
               permissions: permissionsOf(member),
               pending: (member as { status?: string }).status === "invited",
             }
@@ -244,42 +232,26 @@ export async function loadStaff(base: SupabaseClient<Database>, slug: string, em
 export async function saveStaffChange(
   base: SupabaseClient<Database>,
   slug: string,
-  email: string,
   change: StaffChange,
-  /** Finds the account that signs in with a mobile (server, service role); needed for grantPhone. */
-  findAccount?: (mobile: string) => Promise<string | null>,
 ): Promise<StaffResult> {
   const db = base;
-  const found = await salonAccess(db, slug, email);
+  const found = await salonAccess(db, slug);
   if (!found || found.access.role !== "manager") return FORBIDDEN;
   const salon_id = found.salon.id;
   switch (change.kind) {
     // Since 0011 every membership change goes through a database function that checks the caller
     // and records the change in salon_member_events; direct writes to salon_members are refused.
-    case "grant":
+    case "grantPhone":
+      // By mobile, also before the specialist has an account (0019); linked when the number is verified.
       return done(
-        await db.rpc("invite_member", {
+        await db.rpc("invite_member_phone", {
           _salon: salon_id,
-          _email: change.email,
+          _phone: change.phone,
           _role: "specialist",
           _specialist: change.specialistId,
           _permissions: permissionJson(change.permissions),
         }),
       );
-    case "grantPhone": {
-      if (!findAccount) return { ok: false, reason: "failed" };
-      const userId = await findAccount(change.phone);
-      if (!userId) return { ok: false, reason: "no_account" };
-      return done(
-        await with0018(db).rpc("invite_member_user", {
-          _salon: salon_id,
-          _user: userId,
-          _role: "specialist",
-          _specialist: change.specialistId,
-          _permissions: permissionJson(change.permissions),
-        }),
-      );
-    }
     case "permissions":
       return done(
         await db.rpc("set_member_permissions", {
@@ -350,7 +322,6 @@ export async function loadWorkspace(
   base: SupabaseClient<Database>,
   input: {
     slug: string;
-    email: string;
     specialistId: string;
     from: string;
     to: string;
@@ -358,7 +329,7 @@ export async function loadWorkspace(
   },
 ) {
   const db = base;
-  const found = await salonAccess(db, input.slug, input.email);
+  const found = await salonAccess(db, input.slug);
   if (!found || !canView(found.access, input.specialistId)) return null;
   const salonId = found.salon.id;
   const sp = input.specialistId;
@@ -505,10 +476,10 @@ const NEEDS: Record<WorkspaceChange["kind"], Permission[]> = {
 /** Saves one change to a specialist's services, hours or time off. Bookings already made are never altered. */
 export async function saveWorkspaceChange(
   base: SupabaseClient<Database>,
-  input: { slug: string; email: string; specialistId: string; change: WorkspaceChange },
+  input: { slug: string; specialistId: string; change: WorkspaceChange },
 ): Promise<StaffResult> {
   const db = base;
-  const found = await salonAccess(db, input.slug, input.email);
+  const found = await salonAccess(db, input.slug);
   if (!found) return FORBIDDEN;
   const { change, specialistId } = input;
   if (!NEEDS[change.kind].every((p) => canActOn(found.access, specialistId, p))) return FORBIDDEN;
