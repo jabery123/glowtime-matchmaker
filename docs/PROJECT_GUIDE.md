@@ -52,15 +52,15 @@ src/
     index.tsx                  /            list of salons
     salon.$slug.tsx            /salon/:slug customer booking page
     auth.tsx                   /auth        sign-in for salon managers
-    auth_.forgot.tsx           /auth/forgot request a password-reset email (neutral answer)
-    auth_.reset.tsx            /auth/reset  set a new password from the email link, then sign out everywhere
+    auth_.forgot.tsx           /auth/forgot legacy email password-reset route (deprecated; remove during mobile-only auth migration)
+    auth_.reset.tsx            /auth/reset legacy email reset callback (deprecated; replace with mobile verification/recovery)
     _authenticated/route.tsx   guard: everything below needs a signed-in user
     _authenticated/panel.index.tsx   /panel        salons the user manages
     _authenticated/panel.$slug.tsx   /panel/:slug  salon settings
     _authenticated/panel.$slug_.bookings.tsx   /panel/:slug/bookings?day=  a day's visits and status changes
    _authenticated/panel.$slug_.prices.tsx   /panel/:slug/prices  each specialist's duration, cleanup and price per service
     _authenticated/panel.$slug_.catalog.tsx  /panel/:slug/catalog lines, services, specialists and which services each one offers
-    _authenticated/panel.$slug_.staff.tsx    /panel/:slug/staff   (manager) specialist sign-in emails + permissions, stations
+    _authenticated/panel.$slug_.staff.tsx    /panel/:slug/staff   (manager) legacy email-based specialist access (deprecated; target is mobile invitation) + permissions, stations
     _authenticated/panel.$slug_.members.tsx  /panel/:slug/members (owner / manager) members, invitations, roles, removal, history
     _authenticated/panel.$slug_.specialist.$specialistId.tsx  /panel/:slug/specialist/:id?tab=&month=
                                    one specialist's services, weekly + monthly hours, time off (manager or that specialist)
@@ -77,7 +77,7 @@ src/
     offer-rules.ts             limits for duration, cleanup and price (tested)
     catalog-rules.ts           zones and name rule for lines, services and specialists (tested)
     schedule-rules.ts          working windows, per-date hours, time off, Jalali month grid (tested)
-    staff-rules.ts             who may change what for a specialist; email rule (tested)
+    staff-rules.ts             who may change what for a specialist; legacy email rule (deprecated; replace with verified mobile/user identity)
     staff-changes.ts           shapes of staff/workspace changes and their result (types only)
     staff.functions.ts         signed-in server functions for staff access and the specialist workspace
     staff.server.ts            server-only data access for them (runs as the signed-in user)
@@ -105,7 +105,7 @@ All tables are in schema `public`, with row-level security enabled.
 | `time_off` | specialist absences |
 | `bookings` | one customer visit: salon, day, name, phone, tracking code |
 | `booking_items` | one service inside a visit: specialist, start, end, busy end, price |
-| `salon_members` | who manages a salon, matched on the signed-in user's verified email |
+| `salon_members` | legacy membership lookup by verified email; target is stable user_id linked to verified mobile |
 
 In `drizzle/migrations/0006_specialist_self_service.sql` (moved from docs/schema-proposals; not applied yet; it is versioned in GitHub and applied to Staging after review and explicit approval; `docs/schema-proposals/check-0006.mjs` replays 0000-0006 on an in-memory
 PostgreSQL and checks the access rules):
@@ -144,7 +144,7 @@ Key database objects:
 - `get_busy_intervals(p_salon, p_from, p_to)`: public, returns only occupied intervals,
   never names or phone numbers.
 - `create_booking(...)`: the only way a booking is written; callable by the server role only.
-- `is_salon_manager(_salon)`: true when the signed-in user's email is a manager of that salon.
+- Legacy implementation note: `is_salon_manager(_salon)` historically matched a signed-in user's email; target authorization must use stable user identity and salon membership, not email.
   Managers may update only `parallel_enabled`, `show_durations` and `allows_parallel` of their own salon,
   and may read `bookings` and `booking_items` of their own salon.
 - Catalog management: managers may insert `lines`, `services`, `specialists`, `specialist_services`
@@ -182,7 +182,7 @@ receptionist / specialist, `status` invited / active / declined / removed, `user
 | `salon_status_history` | every status change with who made it |
 | `admin_audit_log` | every admin decision or edit |
 
-Rules: membership is matched on `user_id` once linked, by verified email only while unlinked
+Legacy linking rule: membership used `user_id` once linked and verified email while unlinked; this email fallback is deprecated and must be replaced by verified mobile-based account migration.
 (`member_is_me`); existing rows were linked from `auth.users` and `claim_my_memberships()` links the rest on
 sign-in. New member rows start as invitations. Public reads of salons and their catalog require
 `is_active and status = 'approved'` (`salon_is_public`), and a trigger refuses bookings for any other salon.
@@ -207,7 +207,7 @@ time (`scheduling/open-hours.ts`); the database refuses new booking items outsid
 outside the salon's hours. Manager screen `/panel/$slug/hours`. Checked by `check-0010.mjs`.
 
 0011 (`0011_membership_lifecycle.sql`): membership lifecycle. Status `cancelled`; one live row
-(invited / active) per email, user and specialist per salon, so people can be invited again; history
+(invited / active) per legacy email, user and specialist per salon, so people can be invited again; history. Replace email invite identity with verified mobile.
 in `salon_member_events` (trigger on `salon_members`, read by the salon's owner / managers and admins,
 written by nobody else); guard trigger keeps the last active owner (or, in a salon without an owner,
 the last manager). Signed-in users no longer write `salon_members` directly: `invite_member` (manager,
@@ -225,7 +225,7 @@ active fields (also on re-activation). Extra values checked by kind, phones norm
 `salon_public_details(uuid)` (values of fields needing review only once accepted). Screen `/admin/fields`; rules `src/lib/registration-fields.ts`; checked by
 `check-0012.mjs`.
 
-Screens: `/bookings` (customer's own bookings), `/auth` (email + password or Google; forgot link), `/auth/forgot`, `/auth/reset`, `/panel` (profile, invitations, my salons with status, my
+Screens: `/bookings` (customer's own bookings), `/auth` (legacy email/Google implementation; deprecated), `/auth/forgot` and `/auth/reset` (legacy email recovery; deprecated), `/panel` (profile, invitations, my salons with status, my
 bookings, change password), `/panel/register`, `/panel/$slug/onboarding`, `/admin`, `/admin/fields`, `/admin/salons/$salonId`. Server code:
 `src/lib/registration.server.ts` (user's own client, zod-checked rows until `types.ts` is regenerated).
 
@@ -361,7 +361,7 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 - Staging Supabase project: `hafrlbsrjbusxciaidjb` (Frankfurt). Production is separate and must not be changed during preview work.
 - Staging Auth: phone provider enabled and phone confirmation disabled for the test phase. New accounts use mobile + password without an SMS code; `profiles.phone_verified_at` remains empty until real verification is introduced.
 - Both business verification switches remain false in Staging for this phase. Do not infer verification from Supabase Auth's phone-confirmed state.
-- Existing email/Google accounts remain supported; their account identity and existing salon memberships must not be duplicated or merged.
+- Legacy email/Google accounts still exist in the current Staging implementation; the approved target is mobile-only. Migrate each account safely to a verified mobile identity without duplicating accounts or losing salon memberships.
 - The preview deployment uses the Arvan test hostname. The permanent domain `tekodak.ir` is not part of this preview.
 - Migration 0018 (`0018_front_desk_and_account_invites`) is applied on Staging. The two front-desk policies and the `is_salon_front_desk`, `invite_member_user`, `salon_member_list` and `set_booking_status` functions are present there; Production remains out of scope.
 
