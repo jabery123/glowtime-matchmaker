@@ -1126,6 +1126,9 @@ export type Database = {
     Functions: {
       account_for_mobile: { Args: { _mobile: string }; Returns: string };
       account_mobile: { Args: { _user: string }; Returns: string };
+      begin_mobile_signup: { Args: { _user: string }; Returns: boolean };
+      mobile_identity_is_active: { Args: { _user: string }; Returns: boolean };
+      register_mobile_identity: { Args: { _user: string }; Returns: boolean };
       add_salon_closure: {
         Args: {
           _end: number;
