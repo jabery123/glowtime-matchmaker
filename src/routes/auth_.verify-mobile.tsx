@@ -55,8 +55,6 @@ export function VerifyMobilePage() {
   useEffect(() => {
     void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return void navigate({ to: "/auth", replace: true });
-      if (data.user.phone_confirmed_at && data.user.phone)
-        return void navigate({ to: "/panel", search: { landing: 1 }, replace: true });
       const r = await check().catch(() => null);
       if (!r || !r.ok) {
         await supabase.auth.signOut({ scope: "local" });
