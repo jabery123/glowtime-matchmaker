@@ -62,10 +62,18 @@ await su(`insert into auth.users (id, email, email_confirmed_at) values ($1, $2,
   E.email,
 ]);
 await su(`insert into auth.users (id, email) values ($1, $2)`, [U.id, U.email]);
-await su(`insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())`, [
-  G.id,
-  G.email,
-]);
+await su(
+  `insert into auth.users (id, email, email_confirmed_at, phone, phone_confirmed_at, raw_app_meta_data)
+   values ($1, $2, now(), '989126666666', now(), '{"provider":"google"}')`,
+  [G.id, G.email],
+);
+const P = { id: id(10) };
+await su(
+  `insert into auth.users (id, phone, phone_confirmed_at, raw_app_meta_data)
+   values ($1, '989128888888', now(), '{"provider":"phone"}')`,
+  [P.id],
+);
+await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'phone', 'native-existing')`, [P.id]);
 await su(
   `insert into auth.identities (user_id, provider, provider_id) values ($1,'email','e'), ($2,'email','u'), ($3,'google','g-123')`,
   [E.id, U.id, G.id],
@@ -81,6 +89,15 @@ await su(
 );
 await apply(files.find((f) => f.startsWith("0019")));
 console.log("applied 0000-0019");
+check(
+  "a pre-existing native phone-only account is backfilled as trusted",
+  (await su(`select public.mobile_identity_is_active($1) as v`, [P.id])).rows[0].v === true,
+);
+check(
+  "a pre-existing OAuth account with a confirmed phone remains legacy until migration",
+  (await su(`select 1 from legacy_accounts where user_id=$1`, [G.id])).rows.length === 1 &&
+    (await su(`select public.mobile_identity_is_active($1) as v`, [G.id])).rows[0].v === false,
+);
 
 async function as(who, sql, params = []) {
   const claims = who ? JSON.stringify({ sub: who.id, email: who.email ?? undefined }) : "";
