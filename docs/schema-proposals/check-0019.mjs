@@ -136,12 +136,25 @@ await su(
   `insert into auth.users (id, phone, raw_user_meta_data) values ($1, '989121111111', '{"full_name":"مریم"}')`,
   [M.id],
 );
+await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'phone', 'm')`, [M.id]);
+check(
+  "server marks only an unconfirmed native phone sign-up as pending",
+  (await as("service", `select public.begin_mobile_signup($1) as v`, [M.id])).rows[0].v === true,
+);
 check(
   "an unconfirmed number makes no verified profile",
   !(await one(`select phone_verified_at from profiles where user_id=$1`, [M.id]))
     ?.phone_verified_at,
 );
 await su(`update auth.users set phone_confirmed_at = now() where id=$1`, [M.id]);
+check(
+  "a confirmed phone without completed server provenance is not active",
+  !(await as("service", `select public.mobile_identity_is_active($1) as v`, [M.id])).rows[0].v,
+);
+check(
+  "server registers the pending mobile account only after phone confirmation",
+  (await as("service", `select public.register_mobile_identity($1) as v`, [M.id])).rows[0].v === true,
+);
 const mp = await one(`select phone, phone_verified_at, full_name from profiles where user_id=$1`, [
   M.id,
 ]);
@@ -212,11 +225,12 @@ const owner = await one(
 );
 const OWNER = owner ? { id: owner.user_id } : null;
 if (!OWNER) {
-  // The seed salon's owner row may be email-only in older seeds: give A an owner account for the test.
-  await su(
-    `insert into auth.users (id, phone, phone_confirmed_at) values ($1, '989120000001', now())`,
-    [id(9)],
-  );
+  // The seed salon's owner row may be email-only: create a fully trusted mobile account for the fixture.
+  await su(`insert into auth.users (id, phone) values ($1, '989120000001')`, [id(9)]);
+  await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'phone', 'owner')`, [id(9)]);
+  await as("service", `select public.begin_mobile_signup($1)`, [id(9)]);
+  await su(`update auth.users set phone_confirmed_at = now() where id=$1`, [id(9)]);
+  await as("service", `select public.register_mobile_identity($1)`, [id(9)]);
   await su(
     `insert into salon_members (salon_id, user_id, role, status) values ($1, $2, 'owner', 'active')`,
     [A, id(9)],
@@ -250,22 +264,26 @@ check(
 );
 const S = { id: id(4) };
 await su(`insert into auth.users (id, phone) values ($1, '989122222222')`, [S.id]);
+await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'phone', 's')`, [S.id]);
+await as("service", `select public.begin_mobile_signup($1)`, [S.id]);
 check(
   "an account with that number but not confirmed is not linked",
   (await one(`select user_id from salon_members where id=$1`, [row.id])).user_id === null,
 );
 const X = { id: id(5) };
-await su(
-  `insert into auth.users (id, phone, phone_confirmed_at) values ($1, '989123333333', now())`,
-  [X.id],
-);
+await su(`insert into auth.users (id, phone) values ($1, '989123333333')`, [X.id]);
+await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'phone', 'x')`, [X.id]);
+await as("service", `select public.begin_mobile_signup($1)`, [X.id]);
+await su(`update auth.users set phone_confirmed_at = now() where id=$1`, [X.id]);
+await as("service", `select public.register_mobile_identity($1)`, [X.id]);
 check(
   "another account cannot accept it",
   !(await as(X, `select public.respond_to_invitation($1, true)`, [row.id])).ok,
 );
 await su(`update auth.users set phone_confirmed_at = now() where id=$1`, [S.id]);
+await as("service", `select public.register_mobile_identity($1)`, [S.id]);
 check(
-  "confirming the number links the invitation to that account",
+  "confirming the number links the invitation only after trusted registration",
   (await one(`select user_id from salon_members where id=$1`, [row.id])).user_id === S.id,
 );
 check(
@@ -407,23 +425,25 @@ check(
   (await one(`select user_id from salon_members where email=$1`, [E.email])).user_id === E.id,
 );
 check(
-  "a second retire does nothing",
-  (await as("service", `select public.retire_legacy_login($1, null) as v`, [E.id])).rows[0].v ===
-    false,
+  "a repeated retire from the preserved session is idempotently successful",
+  (await as("service", `select public.retire_legacy_login($1, $2) as v`, [E.id, sE[0].id])).rows[0].v ===
+    true,
 );
+const sG = (await su(`insert into auth.sessions (user_id) values ($1) returning id`, [G.id])).rows[0].id;
 await su(`update auth.users set phone='989126666666', phone_confirmed_at=now() where id=$1`, [
   G.id,
 ]);
-await as("service", `select public.retire_legacy_login($1, null)`, [G.id]);
+await as("service", `select public.retire_legacy_login($1, $2)`, [G.id, sG]);
 check(
   "a Google account moves on the same id and loses the Google identity",
   (await su(`select provider from auth.identities where user_id=$1`, [G.id])).rows.length === 0 &&
     (await one(`select id from auth.users where id=$1`, [G.id])).id === G.id,
 );
+const sU = (await su(`insert into auth.sessions (user_id) values ($1) returning id`, [U.id])).rows[0].id;
 await su(`update auth.users set phone='989127777777', phone_confirmed_at=now() where id=$1`, [
   U.id,
 ]);
-await as("service", `select public.retire_legacy_login($1, null)`, [U.id]);
+await as("service", `select public.retire_legacy_login($1, $2)`, [U.id, sU]);
 check(
   "an unconfirmed email still does not link its membership after the move",
   (await one(`select user_id from salon_members where email=$1`, [U.email])).user_id === null,
@@ -436,6 +456,21 @@ await su(
 check(
   "an account created after 0019 is not an older one",
   !(await one(`select 1 as v from legacy_accounts where user_id=$1`, [NEW.id])),
+);
+await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'google', 'new-google')`, [NEW.id]);
+await su(`update auth.users set phone='989129999999', phone_confirmed_at=now() where id=$1`, [NEW.id]);
+await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'phone', 'new-google-phone')`, [NEW.id]);
+check(
+  "a post-migration OAuth account with a confirmed phone is not a trusted mobile identity",
+  !(await as("service", `select public.mobile_identity_is_active($1) as v`, [NEW.id])).rows[0].v,
+);
+check(
+  "a post-migration OAuth account cannot self-register without a server signup intent",
+  (await as("service", `select public.register_mobile_identity($1) as v`, [NEW.id])).rows[0].v === false,
+);
+check(
+  "the common require_user gate rejects the post-migration OAuth account",
+  !(await as(NEW, `select public.require_user()`)).ok,
 );
 
 // 10. Before User Created hook: phone accounts only.
