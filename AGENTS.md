@@ -29,3 +29,13 @@ Before starting a task, read `docs/ai-work-log.md` in addition to this file, `do
 - Use a dedicated branch for each task. Never push directly to `main` or rewrite published history.
 - Keep changes narrowly scoped, add focused tests, and report only validation that was actually executed.
 - Update `docs/ai-work-log.md` and `docs/PROJECT_GUIDE.md` when a change affects project behavior or architecture.
+
+## Canonical product roadmap and identity policy (2026-12-28)
+
+- The only current execution roadmap is the root `roadmap.md` on `preview/salonos-orchid-integration`. Do not select or revive a roadmap from an older branch, PR, archived report, or historical work log.
+- Product decisions and phase boundaries live in `docs/PRODUCT_DECISIONS_AND_ROADMAP.md`; Phase 1 details live in `docs/phases/phase-01-foundation.md`.
+- `docs/PROJECT_GUIDE.md` describes actual implementation status, not desired scope. `docs/ai-work-log.md` contains historical evidence; historical plans are not current instructions.
+- If documents conflict, apply this order: explicit latest owner decision; `AGENTS.md` safety/work rules; `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` product decisions; Phase 1 specification for Phase 1 details; root `roadmap.md` execution order; Project Guide for code reality; Work Log for historical evidence. Report unresolved conflicts instead of guessing.
+- Product identity is mobile-only: verified mobile number is the central identity. Do not add email/Google registration, sign-in, email recovery, or email-based invitations. Existing legacy accounts require a separately planned safe mobile migration; do not silently merge or delete accounts.
+- The Phase 1 salon panel must include the data-driven visual Setup progress map described in `docs/phases/phase-01-foundation.md`.
+
