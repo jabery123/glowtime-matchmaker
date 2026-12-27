@@ -69,11 +69,6 @@ BEGIN
     VALUES (NEW.id, left(coalesce(NEW.raw_user_meta_data ->> 'full_name', ''), 80), mobile, NEW.phone_confirmed_at)
     ON CONFLICT (user_id) DO UPDATE SET phone = EXCLUDED.phone, phone_verified_at = EXCLUDED.phone_verified_at,
       full_name = CASE WHEN public.profiles.full_name = '' THEN EXCLUDED.full_name ELSE public.profiles.full_name END;
-    -- Invitations sent to this number before (or after) the account existed now belong to it.
-    UPDATE public.salon_members m SET user_id = NEW.id
-     WHERE m.user_id IS NULL AND m.phone = mobile AND m.status IN ('invited', 'active')
-       AND NOT EXISTS (SELECT 1 FROM public.salon_members o WHERE o.salon_id = m.salon_id AND o.user_id = NEW.id
-                         AND o.status IN ('invited', 'active'));
   END IF;
   RETURN NULL;
 END $$;
@@ -307,6 +302,33 @@ GRANT EXECUTE ON FUNCTION public.otp_guard_send(text), public.otp_guard_begin(te
 -- 5. Older accounts -------------------------------------------------------------------------------
 -- Every account that exists now without a verified mobile. Only these may move to a mobile; an
 -- account created later by email or OAuth (if the hook below is not enabled) is never operational.
+-- A confirmed phone alone is not sufficient product authorization: an OAuth account can
+-- add a phone later. Provenance is recorded only for existing native phone identities, server-
+-- initiated mobile sign-ups, or completed legacy migrations.
+CREATE TABLE public.mobile_identity_accounts (
+  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  source text NOT NULL CHECK (source IN ('existing_mobile', 'mobile_signup', 'legacy_migration')),
+  verified_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.mobile_identity_accounts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.mobile_identity_accounts FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.mobile_identity_accounts TO service_role;
+
+CREATE TABLE public.mobile_signup_intents (
+  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.mobile_signup_intents ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.mobile_signup_intents FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.mobile_signup_intents TO service_role;
+
+INSERT INTO public.mobile_identity_accounts (user_id, source, verified_at)
+SELECT u.id, 'existing_mobile', u.phone_confirmed_at
+  FROM auth.users u
+ WHERE u.phone_confirmed_at IS NOT NULL
+   AND EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id = u.id AND i.provider = 'phone')
+ON CONFLICT (user_id) DO NOTHING;
+
 CREATE TABLE public.legacy_accounts (
   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email text,
@@ -318,12 +340,161 @@ CREATE TABLE public.legacy_accounts (
 ALTER TABLE public.legacy_accounts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.legacy_accounts FROM PUBLIC, anon, authenticated;
 GRANT ALL ON public.legacy_accounts TO service_role;
+-- Every account that existed at migration time without a trusted native phone identity remains
+-- eligible for the one-time migration path, including OAuth accounts that already have a phone.
 INSERT INTO public.legacy_accounts (user_id, email, email_confirmed, providers)
 SELECT u.id, lower(u.email), u.email_confirmed_at IS NOT NULL,
        coalesce((SELECT array_agg(DISTINCT i.provider) FROM auth.identities i WHERE i.user_id = u.id), '{}')
   FROM auth.users u
- WHERE NOT (u.phone ~ '^\+?989[0-9]{9}$' AND u.phone_confirmed_at IS NOT NULL)
+ WHERE NOT EXISTS (SELECT 1 FROM public.mobile_identity_accounts a WHERE a.user_id = u.id)
 ON CONFLICT DO NOTHING;
+
+CREATE FUNCTION public.mobile_identity_is_active(_user uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT (auth.uid() IS NULL OR auth.uid() = _user)
+     AND EXISTS (
+       SELECT 1
+         FROM public.mobile_identity_accounts a
+         JOIN auth.users u ON u.id = a.user_id
+         JOIN public.profiles p ON p.user_id = a.user_id
+        WHERE a.user_id = _user
+          AND u.phone_confirmed_at IS NOT NULL
+          AND p.phone_verified_at IS NOT NULL
+     )
+$$;
+REVOKE EXECUTE ON FUNCTION public.mobile_identity_is_active(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.mobile_identity_is_active(uuid) TO authenticated, service_role;
+
+CREATE FUNCTION public.begin_mobile_signup(_user uuid) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.legacy_accounts WHERE user_id = _user) THEN RETURN false; END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM auth.users u
+     WHERE u.id = _user AND u.phone IS NOT NULL AND u.phone_confirmed_at IS NULL
+       AND EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id = u.id AND i.provider = 'phone')
+  ) THEN RETURN false; END IF;
+  INSERT INTO public.mobile_signup_intents (user_id) VALUES (_user)
+  ON CONFLICT (user_id) DO NOTHING;
+  RETURN true;
+END $$;
+REVOKE EXECUTE ON FUNCTION public.begin_mobile_signup(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.begin_mobile_signup(uuid) TO service_role;
+
+CREATE FUNCTION public.claim_trusted_mobile_invites(_user uuid) RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE mobile text := public.account_mobile(_user); n integer := 0;
+BEGIN
+  IF NOT public.mobile_identity_is_active(_user) OR mobile IS NULL THEN
+    RAISE EXCEPTION 'trusted verified mobile required' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  UPDATE public.salon_members m SET user_id = _user
+   WHERE m.user_id IS NULL AND m.phone = mobile AND m.status IN ('invited', 'active')
+     AND NOT EXISTS (SELECT 1 FROM public.salon_members o WHERE o.salon_id = m.salon_id AND o.user_id = _user
+                       AND o.status IN ('invited', 'active'));
+  GET DIAGNOSTICS n = ROW_COUNT;
+  RETURN n;
+END $$;
+REVOKE EXECUTE ON FUNCTION public.claim_trusted_mobile_invites(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_trusted_mobile_invites(uuid) TO service_role;
+
+CREATE FUNCTION public.register_mobile_identity(_user uuid) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.mobile_identity_accounts WHERE user_id = _user) THEN
+    RETURN public.mobile_identity_is_active(_user);
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.legacy_accounts WHERE user_id = _user) THEN RETURN false; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.mobile_signup_intents WHERE user_id = _user) THEN RETURN false; END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM auth.users u
+     WHERE u.id = _user AND u.phone_confirmed_at IS NOT NULL
+       AND EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id = u.id AND i.provider = 'phone')
+  ) THEN RETURN false; END IF;
+  INSERT INTO public.mobile_identity_accounts (user_id, source)
+  VALUES (_user, 'mobile_signup')
+  ON CONFLICT (user_id) DO NOTHING;
+  DELETE FROM public.mobile_signup_intents WHERE user_id = _user;
+  PERFORM public.claim_trusted_mobile_invites(_user);
+  RETURN public.mobile_identity_is_active(_user);
+END $$;
+REVOKE EXECUTE ON FUNCTION public.register_mobile_identity(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.register_mobile_identity(uuid) TO service_role;
+
+CREATE OR REPLACE FUNCTION public.account_for_mobile(_mobile text) RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT u.id
+    FROM auth.users u
+    JOIN public.mobile_identity_accounts a ON a.user_id = u.id
+    JOIN public.profiles p ON p.user_id = u.id
+   WHERE public.account_mobile(u.id) = _mobile
+     AND u.phone_confirmed_at IS NOT NULL
+     AND p.phone_verified_at IS NOT NULL
+   LIMIT 1
+$$;
+REVOKE EXECUTE ON FUNCTION public.account_for_mobile(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.account_for_mobile(text) TO service_role;
+
+DO $$
+DECLARE a record;
+BEGIN
+  FOR a IN SELECT user_id FROM public.mobile_identity_accounts LOOP
+    PERFORM public.claim_trusted_mobile_invites(a.user_id);
+  END LOOP;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.require_user() RETURNS uuid
+LANGUAGE plpgsql STABLE AS $$
+DECLARE me uuid := auth.uid();
+BEGIN
+  IF me IS NULL THEN
+    RAISE EXCEPTION 'sign in first' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF NOT public.mobile_identity_is_active(me) THEN
+    RAISE EXCEPTION 'trusted verified mobile required' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  RETURN me;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.member_is_me(_user uuid, _email text) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = public AS $$
+  SELECT _user IS NOT NULL AND _user = auth.uid()
+     AND public.mobile_identity_is_active(auth.uid())
+$$;
+REVOKE EXECUTE ON FUNCTION public.member_is_me(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.member_is_me(uuid, text) TO authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.is_salon_manager(_salon uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT public.mobile_identity_is_active(auth.uid()) AND EXISTS (
+    SELECT 1 FROM public.salon_members m
+     WHERE m.salon_id = _salon AND m.role IN ('owner', 'manager') AND m.status = 'active'
+       AND public.member_is_me(m.user_id, m.email)
+  )
+$$;
+CREATE OR REPLACE FUNCTION public.specialist_can(_salon uuid, _specialist uuid, _what text)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT public.mobile_identity_is_active(auth.uid()) AND EXISTS (
+    SELECT 1 FROM public.salon_members m
+     WHERE m.salon_id = _salon AND m.role = 'specialist' AND m.status = 'active'
+       AND m.specialist_id = _specialist
+       AND public.member_is_me(m.user_id, m.email)
+       AND CASE _what
+         WHEN 'services' THEN m.can_edit_services
+         WHEN 'define' THEN m.can_define_services
+         WHEN 'schedule' THEN m.can_edit_schedule
+         WHEN 'time_off' THEN m.can_edit_time_off
+         ELSE false
+       END
+  )
+$$;
+CREATE OR REPLACE FUNCTION public.is_platform_admin() RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT public.mobile_identity_is_active(auth.uid())
+     AND EXISTS (SELECT 1 FROM public.platform_admins a WHERE a.user_id = auth.uid())
+$$;
+
+
 
 -- After an older account verified its mobile: keep its email as history here, link its email-only
 -- memberships when the email was confirmed, then take email and OAuth sign-in off the account (its
@@ -333,8 +504,16 @@ CREATE FUNCTION public.retire_legacy_login(_user uuid, _keep_session uuid) RETUR
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE l public.legacy_accounts;
 BEGIN
+  IF _keep_session IS NULL OR NOT EXISTS (
+    SELECT 1 FROM auth.sessions s WHERE s.id = _keep_session AND s.user_id = _user
+  ) THEN
+    RAISE EXCEPTION 'valid current session required' USING ERRCODE = 'insufficient_privilege';
+  END IF;
   SELECT * INTO l FROM public.legacy_accounts WHERE user_id = _user FOR UPDATE;
-  IF NOT FOUND OR l.retired_at IS NOT NULL THEN RETURN false; END IF;
+  IF NOT FOUND THEN RETURN false; END IF;
+  IF l.retired_at IS NOT NULL THEN
+    RETURN EXISTS (SELECT 1 FROM public.mobile_identity_accounts WHERE user_id = _user);
+  END IF;
   IF public.account_mobile(_user) IS NULL THEN
     RAISE EXCEPTION 'verify the mobile first' USING ERRCODE = 'insufficient_privilege';
   END IF;
@@ -355,6 +534,11 @@ BEGIN
   UPDATE auth.users SET email = NULL, email_confirmed_at = NULL, email_change = '',
          email_change_token_new = '', email_change_token_current = '', email_change_confirm_status = 0
    WHERE id = _user;
+  INSERT INTO public.mobile_identity_accounts (user_id, source)
+  VALUES (_user, 'legacy_migration')
+  ON CONFLICT (user_id) DO NOTHING;
+  DELETE FROM public.mobile_signup_intents WHERE user_id = _user;
+  PERFORM public.claim_trusted_mobile_invites(_user);
   DELETE FROM auth.sessions WHERE user_id = _user AND id IS DISTINCT FROM _keep_session;
   RETURN true;
 END $$;
