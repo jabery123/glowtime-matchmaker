@@ -19,6 +19,7 @@ create role anon; create role authenticated; create role service_role bypassrls;
 create role supabase_auth_admin;
 create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz,
   phone text unique, phone_confirmed_at timestamptz, raw_user_meta_data jsonb default '{}',
+  raw_app_meta_data jsonb default '{}',
   email_change text default '', email_change_token_new text default '',
   email_change_token_current text default '', email_change_confirm_status smallint default 0);
 create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, provider text, provider_id text);
@@ -133,7 +134,7 @@ check(
 // 3. Supabase Auth confirming a number -> verified profile; unconfirmed -> not.
 const M = { id: id(3) };
 await su(
-  `insert into auth.users (id, phone, raw_user_meta_data) values ($1, '989121111111', '{"full_name":"مریم"}')`,
+  `insert into auth.users (id, phone, raw_user_meta_data, raw_app_meta_data) values ($1, '989121111111', '{"full_name":"مریم"}', '{"provider":"phone"}')`,
   [M.id],
 );
 await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'phone', 'm')`, [M.id]);
@@ -220,13 +221,16 @@ await su(`update auth.users set phone = '989121111111' where id = $1`, [M.id]);
 
 // 5. Invitation by mobile before the account exists, linked on confirmation, answered by its owner only.
 const owner = await one(
-  `select user_id from salon_members where salon_id=$1 and role='owner' and status='active' and user_id is not null limit 1`,
+  `select m.user_id from salon_members m
+    join mobile_identity_accounts a on a.user_id = m.user_id
+   where m.salon_id=$1 and m.role='owner' and m.status='active' and m.user_id is not null
+   limit 1`,
   [A],
 );
 const OWNER = owner ? { id: owner.user_id } : null;
 if (!OWNER) {
   // The seed salon's owner row may be email-only: create a fully trusted mobile account for the fixture.
-  await su(`insert into auth.users (id, phone) values ($1, '989120000001')`, [id(9)]);
+  await su(`insert into auth.users (id, phone, raw_app_meta_data) values ($1, '989120000001', '{"provider":"phone"}')`, [id(9)]);
   await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'phone', 'owner')`, [id(9)]);
   await as("service", `select public.begin_mobile_signup($1)`, [id(9)]);
   await su(`update auth.users set phone_confirmed_at = now() where id=$1`, [id(9)]);
@@ -263,7 +267,7 @@ check(
   !(await as(OW, `select public.invite_member_phone($1, '09122222222', 'receptionist')`, [A])).ok,
 );
 const S = { id: id(4) };
-await su(`insert into auth.users (id, phone) values ($1, '989122222222')`, [S.id]);
+await su(`insert into auth.users (id, phone, raw_app_meta_data) values ($1, '989122222222', '{"provider":"phone"}')`, [S.id]);
 await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'phone', 's')`, [S.id]);
 await as("service", `select public.begin_mobile_signup($1)`, [S.id]);
 check(
@@ -271,7 +275,7 @@ check(
   (await one(`select user_id from salon_members where id=$1`, [row.id])).user_id === null,
 );
 const X = { id: id(5) };
-await su(`insert into auth.users (id, phone) values ($1, '989123333333')`, [X.id]);
+await su(`insert into auth.users (id, phone, raw_app_meta_data) values ($1, '989123333333', '{"provider":"phone"}')`, [X.id]);
 await su(`insert into auth.identities (user_id, provider, provider_id) values ($1, 'phone', 'x')`, [X.id]);
 await as("service", `select public.begin_mobile_signup($1)`, [X.id]);
 await su(`update auth.users set phone_confirmed_at = now() where id=$1`, [X.id]);
@@ -450,7 +454,7 @@ check(
 );
 const NEW = { id: id(8) };
 await su(
-  `insert into auth.users (id, email, email_confirmed_at) values ($1, 'new@example.com', now())`,
+  `insert into auth.users (id, email, email_confirmed_at, raw_app_meta_data) values ($1, 'new@example.com', now(), '{"provider":"google"}')`,
   [NEW.id],
 );
 check(
