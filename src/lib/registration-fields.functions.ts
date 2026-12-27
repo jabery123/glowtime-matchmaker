@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireVerifiedMobile } from "./verified-mobile";
 import {
   FIELD_KEY_PATTERN,
   FIELD_KINDS,
@@ -31,11 +31,11 @@ const reason = z
 
 /** Every registration field with usage counts; null unless the caller is a platform admin. */
 export const getAdminFields = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .handler(async ({ context }) => loadAdminFields(context.supabase));
 
 export const createRegistrationField = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z
       .object({
@@ -55,7 +55,7 @@ export const createRegistrationField = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => createField(context.supabase, data));
 
 export const updateRegistrationField = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z
       .object({
@@ -85,7 +85,7 @@ export const updateRegistrationField = createServerFn({ method: "POST" })
   );
 
 export const reorderRegistrationFields = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z
       .object({

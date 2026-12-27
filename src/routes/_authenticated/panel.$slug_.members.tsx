@@ -18,7 +18,6 @@ import {
 } from "@/lib/membership-rules";
 import { changeSalonMember, getSalonMembers } from "@/lib/membership.functions";
 import { cleanMobile, ROLE_LABEL } from "@/lib/registration-rules";
-import { cleanEmail } from "@/lib/staff-rules";
 
 const membersQuery = (slug: string) =>
   queryOptions({
@@ -117,7 +116,7 @@ function useMemberChange(slug: string) {
 function InviteForm({ slug, data }: { slug: string; data: Data }) {
   const change = useMemberChange(slug);
   const roles = INVITABLE_HERE.filter((r) => canManageRole(data.myRole, data.isAdmin, r));
-  const [email, setEmail] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
   const [role, setRole] = useState<(typeof INVITABLE_HERE)[number]>(roles[0] ?? "receptionist");
   const [error, setError] = useState<string | null>(null);
   if (roles.length === 0) return null;
@@ -126,38 +125,36 @@ function InviteForm({ slug, data }: { slug: string; data: Data }) {
       className="mt-4 grid gap-3 rounded-2xl border bg-card p-5"
       onSubmit={(e) => {
         e.preventDefault();
-        // A mobile invites the account that signs in with it; an email, the older way.
-        const phone = cleanMobile(email);
-        const address = phone ? null : cleanEmail(email);
-        if (!phone && !address) {
-          setError("شماره موبایل یا ایمیل درست نیست.");
+        // By mobile only: the invitation waits for that number, also before it has an account.
+        const phone = cleanMobile(phoneInput);
+        if (!phone) {
+          setError("شماره موبایل درست نیست؛ مثل ۰۹۱۲۳۴۵۶۷۸۹.");
           return;
         }
         setError(null);
         change.mutate(
-          phone
-            ? { kind: "invitePhone", phone, role }
-            : { kind: "invite", email: address ?? "", role },
-          { onSuccess: (r) => r.ok && setEmail("") },
+          { kind: "invitePhone", phone, role },
+          { onSuccess: (r) => r.ok && setPhoneInput("") },
         );
       }}
     >
       <h2 className="font-bold">دعوت عضو تازه</h2>
       <p className="text-sm leading-7 text-muted-foreground">
-        دعوت در حسابی نمایش داده می‌شود که با این شماره موبایل (یا ایمیل) وارد می‌شود و فقط صاحب
-        همان حساب می‌تواند آن را بپذیرد. متخصص را از صفحه «متخصصان و دسترسی‌ها» دعوت کنید.
+        دعوت برای همین شماره موبایل می‌ماند، حتی اگر هنوز حساب نداشته باشد؛ وقتی صاحب شماره با آن
+        ثبت‌نام کند و کد را تأیید کند، دعوت را در حساب خود می‌بیند و فقط او می‌تواند بپذیرد. متخصص
+        را از صفحه «متخصصان و دسترسی‌ها» دعوت کنید.
       </p>
-      <label htmlFor="invite-email" className="text-sm font-bold">
-        موبایل یا ایمیل
+      <label htmlFor="invite-phone" className="text-sm font-bold">
+        موبایل
       </label>
       <input
-        id="invite-email"
+        id="invite-phone"
         type="text"
-        inputMode="email"
+        inputMode="tel"
         placeholder="09123456789"
         dir="ltr"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        value={phoneInput}
+        onChange={(e) => setPhoneInput(e.target.value)}
         className={input}
       />
       <label htmlFor="invite-role" className="text-sm font-bold">
@@ -200,11 +197,11 @@ function MemberCard({ slug, data, member }: { slug: string; data: Data; member: 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-bold">
-            {member.fullName || member.specialistName || member.email}
+            {member.fullName || member.specialistName || member.phone}
             {member.isMe && " (شما)"}
           </p>
           <p dir="ltr" className="truncate text-right text-sm text-muted-foreground">
-            {member.email}
+            {member.phone}
           </p>
         </div>
         <div className="flex gap-2 text-xs">
@@ -221,7 +218,7 @@ function MemberCard({ slug, data, member }: { slug: string; data: Data; member: 
             <label className="flex items-center gap-2 text-sm">
               <span>نقش</span>
               <select
-                aria-label={`نقش ${member.fullName || member.email}`}
+                aria-label={`نقش ${member.fullName || member.phone}`}
                 value={member.role}
                 disabled={change.isPending}
                 onChange={(e) =>
@@ -316,7 +313,7 @@ function MembersPage() {
           <ul className="mt-3 grid gap-2 text-sm">
             {past.map((m) => (
               <li key={m.id} className="flex flex-wrap justify-between gap-2 rounded-xl border p-3">
-                <span dir="ltr">{m.email}</span>
+                <span dir="ltr">{m.phone}</span>
                 <span className="text-muted-foreground">
                   {ROLE_LABEL[m.role]} · {STATUS_LABEL[m.status]}
                 </span>

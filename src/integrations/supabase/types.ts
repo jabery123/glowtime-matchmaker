@@ -44,6 +44,34 @@ export type Database = {
           },
         ];
       };
+      auth_otp_guard: {
+        Row: {
+          failures: number;
+          key: string;
+          last_sent_at: string | null;
+          locked_until: string | null;
+          sends: number;
+          window_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          failures?: number;
+          key: string;
+          last_sent_at?: string | null;
+          locked_until?: string | null;
+          sends?: number;
+          window_start?: string;
+        };
+        Update: {
+          failures?: number;
+          key?: string;
+          last_sent_at?: string | null;
+          locked_until?: string | null;
+          sends?: number;
+          window_start?: string;
+        };
+        Relationships: [];
+      };
       booking_items: {
         Row: {
           booking_id: string;
@@ -166,6 +194,34 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      legacy_accounts: {
+        Row: {
+          email: string | null;
+          email_confirmed: boolean;
+          providers: string[];
+          recorded_at: string;
+          retired_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          email?: string | null;
+          email_confirmed?: boolean;
+          providers?: string[];
+          recorded_at?: string;
+          retired_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          email?: string | null;
+          email_confirmed?: boolean;
+          providers?: string[];
+          recorded_at?: string;
+          retired_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
       };
       lines: {
         Row: {
@@ -457,6 +513,7 @@ export type Database = {
           email: string | null;
           id: string;
           invited_by: string | null;
+          phone: string | null;
           responded_at: string | null;
           role: string;
           salon_id: string;
@@ -475,6 +532,7 @@ export type Database = {
           email?: string | null;
           id?: string;
           invited_by?: string | null;
+          phone?: string | null;
           responded_at?: string | null;
           role?: string;
           salon_id: string;
@@ -491,6 +549,7 @@ export type Database = {
           email?: string | null;
           id?: string;
           invited_by?: string | null;
+          phone?: string | null;
           responded_at?: string | null;
           role?: string;
           salon_id?: string;
@@ -1065,6 +1124,11 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      account_for_mobile: { Args: { _mobile: string }; Returns: string };
+      account_mobile: { Args: { _user: string }; Returns: string };
+      begin_mobile_signup: { Args: { _user: string }; Returns: boolean };
+      mobile_identity_is_active: { Args: { _user: string }; Returns: boolean };
+      register_mobile_identity: { Args: { _user: string }; Returns: boolean };
       add_salon_closure: {
         Args: {
           _end: number;
@@ -1203,6 +1267,7 @@ export type Database = {
           start_min: number;
         }[];
       };
+      hook_before_user_created: { Args: { event: Json }; Returns: Json };
       invite_member: {
         Args: {
           _email: string;
@@ -1213,11 +1278,32 @@ export type Database = {
         };
         Returns: string;
       };
+      invite_member_phone: {
+        Args: {
+          _permissions?: Json;
+          _phone: string;
+          _role: string;
+          _salon: string;
+          _specialist?: string;
+        };
+        Returns: string;
+      };
+      invite_member_user: {
+        Args: {
+          _permissions?: Json;
+          _role: string;
+          _salon: string;
+          _specialist?: string;
+          _user: string;
+        };
+        Returns: string;
+      };
       is_own_specialist: {
         Args: { _salon: string; _specialist: string };
         Returns: boolean;
       };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_salon_front_desk: { Args: { _salon: string }; Returns: boolean };
       is_salon_manager: { Args: { _salon: string }; Returns: boolean };
       is_salon_staff: { Args: { _salon: string }; Returns: boolean };
       log_salon_status: {
@@ -1267,6 +1353,15 @@ export type Database = {
       };
       my_salon_role: { Args: { _salon: string }; Returns: string };
       normalize_phone: { Args: { _v: string }; Returns: string };
+      otp_guard_begin: {
+        Args: { _key: string };
+        Returns: {
+          attempt: number;
+          locked_seconds: number;
+        }[];
+      };
+      otp_guard_send: { Args: { _key: string }; Returns: number };
+      otp_guard_success: { Args: { _key: string }; Returns: undefined };
       parse_windows: {
         Args: { _windows: Json };
         Returns: {
@@ -1324,6 +1419,10 @@ export type Database = {
       respond_to_invitation: {
         Args: { _accept: boolean; _member: string };
         Returns: string;
+      };
+      retire_legacy_login: {
+        Args: { _keep_session: string; _user: string };
+        Returns: boolean;
       };
       review_salon: {
         Args: { _action: string; _note?: string; _salon: string };

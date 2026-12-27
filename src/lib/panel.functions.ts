@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireVerifiedMobile } from "./verified-mobile";
 import { BOOKING_STATUSES } from "./booking-status";
 import { OFFER_LIMITS } from "./offer-rules";
 import { cleanName, NAME_MAX, ZONES } from "./catalog-rules";
@@ -20,17 +20,17 @@ const slug = z.string().min(1).max(60);
 
 /** Salons the signed-in user manages. */
 export const getMySalons = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .handler(async ({ context }) => listManagedSalons(context.supabase));
 
 /** Settings of one salon, or null when the caller does not manage it. */
 export const getSalonSettings = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ slug }).parse(d))
   .handler(async ({ data, context }) => loadSalonSettings(context.supabase, data.slug));
 
 export const updateSalonSetting = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z
       .object({
@@ -54,12 +54,12 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /** One day's visits of a salon, or null when the caller does not manage it. */
 export const getDayBookings = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ slug, day }).parse(d))
   .handler(async ({ data, context }) => loadDayBookings(context.supabase, data.slug, data.day));
 
 export const setBookingStatus = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z.object({ slug, bookingId: z.guid(), status: z.enum(BOOKING_STATUSES) }).parse(d),
   )
@@ -69,7 +69,7 @@ export const setBookingStatus = createServerFn({ method: "POST" })
 
 /** Duration, cleanup and price of every specialist's services, or null when the caller does not manage the salon. */
 export const getSalonOffers = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ slug }).parse(d))
   .handler(async ({ data, context }) => loadSalonOffers(context.supabase, data.slug));
 
@@ -77,7 +77,7 @@ const within = (limit: { min: number; max: number }) =>
   z.number().int().min(limit.min).max(limit.max);
 
 export const updateOffer = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z
       .object({
@@ -99,7 +99,7 @@ export const updateOffer = createServerFn({ method: "POST" })
 
 /** Lines, services, specialists and what each offers, switched-off items included; null when the caller does not manage the salon. */
 export const getSalonCatalog = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ slug }).parse(d))
   .handler(async ({ data, context }) => loadSalonCatalog(context.supabase, data.slug));
 
@@ -117,7 +117,7 @@ const id = z.guid();
 const active = z.boolean();
 
 export const updateCatalog = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z
       .object({

@@ -1,8 +1,8 @@
 /**
  * Mobile + password sign-in on Supabase Auth's own phone identity. Supabase keeps the number in
  * E.164 (+989xxxxxxxxx, returned without the "+"); the app stores and shows 09xxxxxxxxx.
- * Nothing here sends a code: during the test phase the project confirms phone sign-ups without SMS
- * (Supabase Auth "Confirm phone" off), and profiles.phone_verified_at stays empty until a real check.
+ * Codes are sent and checked by Supabase Auth ("Confirm phone" on) through account.functions.ts; an
+ * account whose number was never confirmed cannot sign in.
  */
 import { cleanMobile } from "@/lib/registration-rules";
 
@@ -27,7 +27,7 @@ export function explainPhoneAuthError(message: string): string {
   )
     return "ثبت‌نام با موبایل در این محیط هنوز فعال نشده است.";
   if (/phone not confirmed/i.test(message))
-    return "تنظیم تأیید اجباری موبایل در محیط آزمایش درست نیست؛ شماره نباید در این مرحله کد تأیید بخواهد.";
+    return "این شماره هنوز تأیید نشده است. از «ساخت حساب» دوباره کد بگیرید و وارد کنید.";
   if (/invalid api key|unauthorized_invalid_api_key/i.test(message))
     return "اتصال نسخه مرورگر به Supabase با کلید نامعتبر انجام شد. پیکربندی نسخه آزمایشی باید اصلاح شود.";
   if (/weak|password/i.test(message)) return "رمز عبور باید دست‌کم ۸ نویسه باشد.";

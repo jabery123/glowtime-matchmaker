@@ -7,9 +7,13 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
+    // getUser asks Supabase Auth (not the stored token or user_metadata). An older email / Google
+    // account without a verified mobile must move to one first; the server functions refuse it too.
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
-    return { user: { id: data.user.id, email: data.user.email ?? "" } };
+    if (!data.user.phone || !data.user.phone_confirmed_at)
+      throw redirect({ to: "/auth/verify-mobile" });
+    return { user: { id: data.user.id } };
   },
   component: () => (
     <>

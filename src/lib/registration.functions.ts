@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireVerifiedMobile } from "./verified-mobile";
 import { placeCustomerBooking } from "./booking.server";
 import { accountBookingInput } from "./customer-bookings";
 import {
@@ -27,7 +27,6 @@ import {
   submitOnboarding,
 } from "./registration.server";
 import { fromAuthPhone } from "./phone-auth";
-import { cleanEmail } from "./staff-rules";
 
 const slug = z.string().min(1).max(60);
 const id = z.guid();
@@ -59,14 +58,6 @@ const optionalMobile = z
     }
     return clean;
   });
-const email = z.string().transform((raw, ctx) => {
-  const clean = cleanEmail(raw);
-  if (clean === null) {
-    ctx.addIssue({ code: "custom", message: "Not an email address" });
-    return z.NEVER;
-  }
-  return clean;
-});
 const salonFields = z
   .partialRecord(z.enum(SALON_COLUMNS), z.string().max(1000))
   .transform((r) => r as Record<string, string>);
@@ -76,19 +67,18 @@ const values = z.record(
   z.object({ value: z.string().max(2000), files: z.array(z.string().max(300)).max(10) }),
 );
 
-const me = (context: { userId: string; claims: { email?: unknown; phone?: unknown } }) => ({
+const me = (context: { userId: string; claims: { phone?: unknown } }) => ({
   id: context.userId,
-  email: typeof context.claims.email === "string" ? context.claims.email : "",
   phone: fromAuthPhone(typeof context.claims.phone === "string" ? context.claims.phone : null),
 });
 
 /** Profile, invitations addressed to me, and whether I am a platform admin. */
 export const getMyAccount = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .handler(async ({ context }) => loadAccount(context.supabase, me(context)));
 
 export const updateMyProfile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ fullName: personName, phone: mobile }).parse(d))
   // The mobile an account signs in with is its identity: the profile always keeps that number.
   .handler(async ({ data, context }) =>
@@ -99,14 +89,14 @@ export const updateMyProfile = createServerFn({ method: "POST" })
   );
 
 export const answerInvitation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ memberId: id, accept: z.boolean() }).parse(d))
   .handler(async ({ data, context }) =>
     respondToInvitation(context.supabase, data.memberId, data.accept),
   );
 
 export const createSalon = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z
       .object({
@@ -120,36 +110,36 @@ export const createSalon = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => registerSalon(context.supabase, data));
 
 export const getOnboarding = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ slug }).parse(d))
   .handler(async ({ data, context }) => loadOnboarding(context.supabase, data.slug));
 
 export const updateOnboarding = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ slug, fields: salonFields, values }).parse(d))
   .handler(async ({ data, context }) =>
     saveOnboarding(context.supabase, data.slug, { fields: data.fields, values: data.values }),
   );
 
 export const sendForReview = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ slug }).parse(d))
   .handler(async ({ data, context }) => submitOnboarding(context.supabase, data.slug));
 
 export const getAdminOverview = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z.object({ status: z.enum(SALON_STATUSES).nullable(), search: z.string().max(60) }).parse(d),
   )
   .handler(async ({ data, context }) => adminOverview(context.supabase, data));
 
 export const getAdminSalon = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ salonId: id }).parse(d))
   .handler(async ({ data, context }) => adminSalon(context.supabase, data.salonId));
 
 export const reviewSalon = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z
       .object({ salonId: id, action: z.enum(REVIEW_ACTIONS), note: z.string().trim().max(1000) })
@@ -158,7 +148,7 @@ export const reviewSalon = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => adminReview(context.supabase, data));
 
 export const editSalonAsAdmin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) =>
     z
       .object({
@@ -172,12 +162,12 @@ export const editSalonAsAdmin = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => adminEdit(context.supabase, data));
 
 export const getMyBookings = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .handler(async ({ context }) => loadMyBookings(context.supabase));
 
 /** Cancels one of the signed-in customer's own bookings, under the salon's cancellation rule. */
 export const cancelBooking = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => z.object({ bookingId: id }).parse(d))
   .handler(async ({ data, context }) => cancelMyBooking(context.supabase, data.bookingId));
 
@@ -187,7 +177,7 @@ export const cancelBooking = createServerFn({ method: "POST" })
  * Refused until the profile has them.
  */
 export const createMyBooking = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireVerifiedMobile])
   .inputValidator((d) => accountBookingInput.parse(d))
   .handler(async ({ data, context }) => {
     const account = await loadAccount(context.supabase, me(context));

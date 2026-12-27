@@ -161,7 +161,7 @@ describe("registration server", () => {
     expect(calls.map((c) => c.op)).toEqual(["rpc:is_platform_admin"]);
   });
 
-  it("shows only invitations addressed to me, not ones my salon sent", async () => {
+  it("shows only invitations linked to my account, never by email", async () => {
     const { db } = fakeDb(
       {
         profiles: [],
@@ -170,15 +170,14 @@ describe("registration server", () => {
           {
             id: "1",
             role: "specialist",
-            email: ME.email,
-            user_id: null,
+            user_id: ME.id,
             status: "invited",
             salons: { name: "A", city: "" },
           },
           {
             id: "2",
             role: "specialist",
-            email: "x@example.com",
+            email: ME.email,
             user_id: null,
             status: "invited",
             salons: { name: "A", city: "" },
@@ -224,7 +223,7 @@ describe("my salons", () => {
         },
       ],
     });
-    expect(await listMySalons(db, ME.email, ME.id)).toEqual([
+    expect(await listMySalons(db, ME.id)).toEqual([
       {
         name: "A",
         slug: "a",

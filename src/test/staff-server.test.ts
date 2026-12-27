@@ -41,7 +41,6 @@ function fakeDb(rpcError: { code: string; message: string } | null = null) {
 
 const input = (change: Parameters<typeof saveWorkspaceChange>[1]["change"]) => ({
   slug: "negar",
-  email: "owner@example.com",
   specialistId: SP,
   change,
 });
@@ -167,7 +166,8 @@ function specialistDb(ownRow: unknown) {
 const ownLogin = [
   {
     role: "specialist",
-    email: "sara@example.com",
+    user_id: "sara",
+    status: "active",
     specialist_id: SP,
     can_edit_services: false,
     can_define_services: false,
@@ -181,18 +181,18 @@ describe("a specialist finds their own login", () => {
     const { db } = specialistDb([
       {
         role: "specialist",
-        email: "sara@example.com",
+        user_id: "sara",
         specialist_id: SP,
         salons: { name: "N", slug: "negar", city: "T" },
       },
       {
         role: "specialist",
-        email: "other@example.com",
+        user_id: "other",
         specialist_id: OTHER_SP,
         salons: { name: "N", slug: "negar", city: "T" },
       },
     ]);
-    const salons = await listMySalons(db, "Sara@Example.com");
+    const salons = await listMySalons(db, "sara");
     expect(salons).toEqual([
       {
         name: "N",
@@ -210,7 +210,6 @@ describe("a specialist finds their own login", () => {
     const { db, calls, filters } = specialistDb(ownLogin);
     const result = await saveWorkspaceChange(db, {
       slug: "negar",
-      email: "sara@example.com",
       specialistId: SP,
       change: { kind: "setWeekday", weekday: 5, windows: [{ start: 540, end: 780 }] },
     });
@@ -225,7 +224,6 @@ describe("a specialist finds their own login", () => {
     const { db, calls } = specialistDb(ownLogin);
     const result = await saveWorkspaceChange(db, {
       slug: "negar",
-      email: "sara@example.com",
       specialistId: OTHER_SP,
       change: { kind: "setWeekday", weekday: 5, windows: [] },
     });
@@ -237,7 +235,6 @@ describe("a specialist finds their own login", () => {
     const { db } = specialistDb(null);
     const result = await saveWorkspaceChange(db, {
       slug: "negar",
-      email: "sara@example.com",
       specialistId: SP,
       change: { kind: "setWeekday", weekday: 5, windows: [] },
     });

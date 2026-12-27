@@ -403,3 +403,65 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 
 شاخه‌های قدیمی، PRها و نسخه‌های قبلی roadmap نباید به‌عنوان برنامه جایگزین انتخاب شوند. شاخه مرجع فعلی: `preview/salonos-orchid-integration`.
 
+
+## Mobile identity with OTP (task/mobile-identity-otp-migration, 2026-12-28)
+
+Implemented on the branch, not deployed; migration 0019 not applied anywhere.
+
+- Identity = Supabase Auth phone confirmed by a 6-digit code ("Confirm phone" ON). Sign-up
+  (`/auth`, `startMobileSignUp` → `confirmMobileCode`), sign-in (mobile + password; Auth refuses an
+  unconfirmed number), recovery (`/auth/forgot`: code → new password → all sessions signed out).
+- Server side: `src/lib/account.server.ts` (pure, tested) + `account.functions.ts`. Codes are sent and
+  checked by Supabase Auth; `auth_otp_guard` (0019, service role only) adds 60 s between codes,
+  5 codes/hour per number, lockout for 15 min after 5 wrong codes. Numbers are hashed in the guard.
+- `profiles.phone_verified_at` is written only by the 0019 trigger on `auth.users` (Auth
+  confirmation); users cannot set or move it. Every product server function uses
+  `requireVerifiedMobile` (`src/lib/verified-mobile.ts`); `_authenticated` sends accounts without a
+  verified number to `/auth/verify-mobile`.
+- Older email / Google / Lovable accounts: `/auth/legacy` (only entry left for them) →
+  `/auth/verify-mobile` → Auth `phone_change` code on the **same user id** → password for mobile
+  sign-in. A number verified on another account is refused and audited (`mobile_link_conflict`).
+- Invitations: by mobile only (`invite_member_phone`, also before an account exists; linked when the
+  number is verified; answered only by that account). `invite_member` (email) and
+  `invite_member_user` are revoked for users; `member_is_me` matches the account id only; email-only
+  memberships of existing accounts are linked by id in 0019. `salon_member_list.email` now carries
+  the mobile (column name kept).
+- Central admin: `/admin/login` (no sign-up), server check `is_platform_admin` + audit
+  (`admin_sign_in`, `admin_sign_in_refused`); `/_authenticated/admin` guard asks the server.
+- Removed: email sign-in/sign-up, Google/Lovable on `/auth`, email recovery (`/auth/reset` now points
+  to `/auth/forgot`), admin temporary password, add-mobile-without-code (0018-era).
+- `src/integrations/supabase/types.ts` regenerated with `@supabase/postgres-meta` (the generator the
+  Supabase CLI uses) from a database at 0019; `src/lib/db-0018.ts` removed.
+- Tests: `src/test/phone-auth-roles.test.ts`, `src/test/mobile-auth-pages.test.tsx`,
+  `docs/schema-proposals/check-0019.mjs` (PGlite), `scripts/local-supabase/` (real Supabase Auth,
+  OTP through the Send SMS hook, no SMS sent).
+- Review fixes (2026-12-28, after ChatGPT review):
+  - Older accounts: 0019 records the accounts that exist when it runs in `legacy_accounts`; only
+    they pass `checkLegacySignIn` (server) on `/auth/legacy` and `/auth/verify-mobile` and may move
+    a number in (`not_legacy` otherwise). After the code, `retire_legacy_login` keeps the email as
+    history (`legacy_accounts.email`, `providers`, `retired_at`), links email-only memberships only
+    if the email was confirmed, deletes the account's email / OAuth identities, empties
+    `auth.users.email` and ends every other session. Result: Supabase Auth itself refuses the old
+    email + password (verified locally). Supabase has no per-account "disable email login" switch,
+    hence this approach (direct writes to `auth.identities` / `auth.users` / `auth.sessions` from a
+    definer function, owner-approved migration only).
+  - New accounts: `hook_before_user_created` (Supabase Auth "Before User Created" hook, Postgres
+    function) allows phone accounts only; email sign-up and a first Google / Lovable sign-in get 403.
+    It must be enabled per environment in Auth > Hooks (owner action); until then the server
+    checks above still keep such accounts out of the product.
+  - 0019 links email-only memberships only for `email_confirmed_at IS NOT NULL`; others stay unlinked.
+  - OTP guard: keys are HMAC-SHA256 under `OTP_GUARD_SECRET` (server env, >= 32 chars; missing =
+    no codes sent/checked). One key per number for sign-up, recovery and move (shared 60 s / 5 per
+    hour quota); a separate key for admin passwords. `otp_guard_begin` takes the attempt under a row
+    lock before the check (10 parallel attempts: exactly 5 allowed, measured).
+  - `profiles_guard`: only the definer functions (owner role) write the verified number; no session
+    setting (`salonos.identity_sync` removed), not even service_role.
+  - Admin sign-in runs on the server (`signInAsAdmin`); audit actions: `admin_sign_in`,
+    `admin_sign_in_refused` (no admin right; its session is logged out at once),
+    `admin_sign_in_failed` (detail.reason invalid_credentials / phone_not_confirmed / auth_error),
+    `admin_sign_in_locked` (5 failures, 15 min); detail holds a masked number only. Also
+    `legacy_sign_in_refused`, `mobile_link_conflict`, `mobile_linked`.
+- Needed before release: an SMS route (Supabase SMS provider, or Send SMS hook → Iranian provider),
+  "Confirm phone" ON, `OTP_GUARD_SECRET` set on the server, the Before User Created hook enabled,
+  0019 applied, and the owner's plan for accounts created in the test phase
+  with "Confirm phone" OFF (their numbers count as confirmed in Supabase Auth).

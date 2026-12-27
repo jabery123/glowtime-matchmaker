@@ -159,8 +159,7 @@ function AdminSalon() {
           {data.members.map((m) => (
             <li key={m.id} className="rounded-xl border p-3">
               <span className="font-bold">{ROLE_LABEL[m.role] ?? m.role}</span> ·{" "}
-              {m.name || "بی‌نام"} · <span dir="ltr">{m.email ?? "—"}</span> ·{" "}
-              <span dir="ltr">{m.phone ?? "بدون موبایل"}</span>
+              {m.name || "بی‌نام"} · <span dir="ltr">{m.phone ?? "بدون موبایل"}</span>
               {m.phone && (m.phoneVerified ? " (تأییدشده)" : " (تأییدنشده)")} ·{" "}
               {MEMBER_STATUS_LABEL[m.status as keyof typeof MEMBER_STATUS_LABEL] ?? m.status}
             </li>

@@ -98,7 +98,7 @@ describe("membership rules mirror the database", () => {
       id,
       role,
       status,
-      email: `${id}@x.io`,
+      phone: "09120000000",
       fullName: "",
       specialistName: null,
       isMe: false,
@@ -109,22 +109,21 @@ describe("membership rules mirror the database", () => {
     expect(isLastOwner([m("a", "owner"), m("b", "manager")], "b")).toBe(false);
   });
 
-  it("the request schema refuses owners, specialists and bad emails from the people screen", () => {
+  it("the request schema takes mobiles only and refuses owners, specialists and email", () => {
     expect(
-      memberChange.safeParse({ kind: "invite", email: "A@X.io ", role: "receptionist" }),
-    ).toMatchObject({
-      success: true,
-      data: { email: "a@x.io" },
-    });
-    expect(memberChange.safeParse({ kind: "invite", email: "a@x.io", role: "owner" }).success).toBe(
-      false,
-    );
+      memberChange.safeParse({ kind: "invitePhone", phone: "۰۹۱۲ ۱۲۳ ۴۵۶۷", role: "receptionist" }),
+    ).toMatchObject({ success: true, data: { phone: "09121234567" } });
+    for (const role of ["owner", "specialist"])
+      expect(
+        memberChange.safeParse({ kind: "invitePhone", phone: "09121234567", role }).success,
+      ).toBe(false);
     expect(
-      memberChange.safeParse({ kind: "invite", email: "a@x.io", role: "specialist" }).success,
+      memberChange.safeParse({ kind: "invitePhone", phone: "02188888888", role: "manager" })
+        .success,
     ).toBe(false);
-    expect(memberChange.safeParse({ kind: "invite", email: "nope", role: "manager" }).success).toBe(
-      false,
-    );
+    expect(
+      memberChange.safeParse({ kind: "invite", email: "a@x.io", role: "manager" }).success,
+    ).toBe(false);
     expect(
       memberChange.safeParse({ kind: "setRole", memberId: MEMBER, role: "specialist" }).success,
     ).toBe(false);
@@ -154,19 +153,19 @@ describe("membership rules mirror the database", () => {
 });
 
 describe("people screen server", () => {
-  it("invites through invite_member with the salon's id", async () => {
+  it("invites by mobile through invite_member_phone with the salon's id", async () => {
     const { db, calls } = fakeDb({});
     const r = await saveMemberChange(db, "negar", {
-      kind: "invite",
-      email: "r@x.io",
+      kind: "invitePhone",
+      phone: "09121234567",
       role: "receptionist",
     });
     expect(r).toEqual({ ok: true });
     expect(calls).toContainEqual({
-      name: "rpc:invite_member",
+      name: "rpc:invite_member_phone",
       args: {
         _salon: SALON,
-        _email: "r@x.io",
+        _phone: "09121234567",
         _role: "receptionist",
       },
     });
@@ -176,29 +175,34 @@ describe("people screen server", () => {
   it("invites a manager through the same path (the onboarding screen uses it too)", async () => {
     const { db, calls } = fakeDb({});
     const r = await saveMemberChange(db, "negar", {
-      kind: "invite",
-      email: "m@x.io",
+      kind: "invitePhone",
+      phone: "09121234568",
       role: "manager",
     });
     expect(r).toEqual({ ok: true });
     expect(calls).toContainEqual({
-      name: "rpc:invite_member",
-      args: { _salon: SALON, _email: "m@x.io", _role: "manager" },
+      name: "rpc:invite_member_phone",
+      args: { _salon: SALON, _phone: "09121234568", _role: "manager" },
     });
   });
 
   it("a manager inviting another manager is refused by the database and shown as forbidden", async () => {
     const { db } = fakeDb({
-      rpcs: { invite_member: { error: { code: "42501", message: "not allowed" } } },
+      rpcs: { invite_member_phone: { error: { code: "42501", message: "not allowed" } } },
     });
     expect(
-      await saveMemberChange(db, "negar", { kind: "invite", email: "m@x.io", role: "manager" }),
+      await saveMemberChange(db, "negar", {
+        kind: "invitePhone",
+        phone: "09121234568",
+        role: "manager",
+      }),
     ).toEqual({ ok: false, reason: "forbidden" });
   });
 
   it("the people-screen change does not accept a specialist invitation", () => {
     expect(
-      memberChange.safeParse({ kind: "invite", email: "s@x.io", role: "specialist" }).success,
+      memberChange.safeParse({ kind: "invitePhone", phone: "09121234567", role: "specialist" })
+        .success,
     ).toBe(false);
   });
 
@@ -301,18 +305,18 @@ describe("staff page uses the membership functions (no direct writes)", () => {
   const perms = { services: false, define: false, schedule: true, timeOff: true };
   it("grants a login by invitation with its permissions", async () => {
     const { db, calls } = fakeDb({});
-    const r = await saveStaffChange(db, "negar", "m@x.io", {
-      kind: "grant",
+    const r = await saveStaffChange(db, "negar", {
+      kind: "grantPhone",
       specialistId: SP,
-      email: "s@x.io",
+      phone: "09121234569",
       permissions: perms,
     });
     expect(r).toEqual({ ok: true });
     expect(calls).toContainEqual({
-      name: "rpc:invite_member",
+      name: "rpc:invite_member_phone",
       args: {
         _salon: SALON,
-        _email: "s@x.io",
+        _phone: "09121234569",
         _role: "specialist",
         _specialist: SP,
         _permissions: { services: false, define: false, schedule: true, time_off: true },
@@ -323,7 +327,7 @@ describe("staff page uses the membership functions (no direct writes)", () => {
 
   it("changes permissions through set_member_permissions", async () => {
     const { db, calls } = fakeDb({});
-    await saveStaffChange(db, "negar", "m@x.io", {
+    await saveStaffChange(db, "negar", {
       kind: "permissions",
       memberId: MEMBER,
       permissions: perms,
@@ -334,10 +338,10 @@ describe("staff page uses the membership functions (no direct writes)", () => {
 
   it("revokes an invitation by cancelling it and an accepted login by removing it", async () => {
     const invited = fakeDb({ rows: { salon_members: [{ id: MEMBER, status: "invited" }] } });
-    await saveStaffChange(invited.db, "negar", "m@x.io", { kind: "revoke", memberId: MEMBER });
+    await saveStaffChange(invited.db, "negar", { kind: "revoke", memberId: MEMBER });
     expect(names(invited.calls)).toContain("rpc:cancel_invitation");
     const active = fakeDb({ rows: { salon_members: [{ id: MEMBER, status: "active" }] } });
-    await saveStaffChange(active.db, "negar", "m@x.io", { kind: "revoke", memberId: MEMBER });
+    await saveStaffChange(active.db, "negar", { kind: "revoke", memberId: MEMBER });
     expect(names(active.calls)).toContain("rpc:remove_member");
     expect(names(active.calls)).not.toContain("salon_members.delete");
   });
@@ -345,14 +349,16 @@ describe("staff page uses the membership functions (no direct writes)", () => {
   it("a duplicate login is reported as taken", async () => {
     const { db } = fakeDb({
       rpcs: {
-        invite_member: { error: { code: "23505", message: "this specialist already has a login" } },
+        invite_member_phone: {
+          error: { code: "23505", message: "this specialist already has a login" },
+        },
       },
     });
     expect(
-      await saveStaffChange(db, "negar", "m@x.io", {
-        kind: "grant",
+      await saveStaffChange(db, "negar", {
+        kind: "grantPhone",
         specialistId: SP,
-        email: "s@x.io",
+        phone: "09121234569",
         permissions: perms,
       }),
     ).toEqual({ ok: false, reason: "taken" });

@@ -27,6 +27,7 @@ import {
   filePath,
   isFileKind,
   isSalonColumn,
+  cleanMobile,
   salonColumnValue,
   salonColumnValues,
   MAX_UPLOAD_BYTES,
@@ -37,7 +38,6 @@ import {
   type FieldRule,
 } from "@/lib/registration-rules";
 import { getOnboarding, sendForReview, updateOnboarding } from "@/lib/registration.functions";
-import { cleanEmail } from "@/lib/staff-rules";
 
 const onboardingQuery = (slug: string) =>
   queryOptions({
@@ -371,20 +371,20 @@ function OnboardingForm({ slug, data }: { slug: string; data: Data }) {
 }
 
 function InviteManager({ slug }: { slug: string }) {
-  // The one way to invite a manager: the people screen's change, through invite_member (0013).
-  // The database lets only the owner (or the platform admin) invite a manager.
+  // The one way to invite a manager: the people screen's change, by mobile (invite_member_phone,
+  // 0019). The database lets only the owner (or the platform admin) invite a manager.
   const invite = useServerFn(changeSalonMember);
-  const [email, setEmail] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
   const mutation = useMutation({
-    mutationFn: (address: string) =>
-      invite({ data: { slug, change: { kind: "invite", email: address, role: "manager" } } }),
+    mutationFn: (phone: string) =>
+      invite({ data: { slug, change: { kind: "invitePhone", phone, role: "manager" } } }),
     onSuccess: (r) => {
       if (!r.ok) {
         toast.error(MEMBER_RESULT_TEXT[r.reason]);
         return;
       }
-      setEmail("");
-      toast.success("دعوت ثبت شد. فرد دعوت‌شده پس از ورود با همین ایمیل آن را می‌پذیرد.");
+      setPhoneInput("");
+      toast.success("دعوت ثبت شد. صاحب این شماره پس از ورود و تأیید همین موبایل آن را می‌پذیرد.");
     },
   });
   return (
@@ -395,9 +395,9 @@ function InviteManager({ slug }: { slug: string }) {
         className="mt-3 flex gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          const clean = cleanEmail(email);
+          const clean = cleanMobile(phoneInput);
           if (!clean) {
-            toast.error("ایمیل درست نیست.");
+            toast.error("شماره موبایل درست نیست؛ مثل ۰۹۱۲۳۴۵۶۷۸۹.");
             return;
           }
           mutation.mutate(clean);
@@ -405,11 +405,13 @@ function InviteManager({ slug }: { slug: string }) {
       >
         <input
           className={inputClass}
+          aria-label="موبایل مدیر"
           dir="ltr"
-          type="email"
-          placeholder="email@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          type="text"
+          inputMode="tel"
+          placeholder="09123456789"
+          value={phoneInput}
+          onChange={(e) => setPhoneInput(e.target.value)}
         />
         <button className={primaryButton} disabled={mutation.isPending}>
           دعوت
