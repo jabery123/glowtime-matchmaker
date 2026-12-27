@@ -140,7 +140,12 @@ async function hasVerifiedMobile(db: { from: typeof supabaseAdmin.from }, userId
 export const startMobileSignUp = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ fullName: personName, phone: mobile, password }).parse(d))
   .handler(async ({ data }) =>
-    sendSignUpCode(authApi(), guard, otpKey(data.phone), data, accountFor),
+    sendSignUpCode(authApi(), guard, otpKey(data.phone), data, accountFor, async (userId) => {
+      const { data: started, error } = await supabaseAdmin.rpc("begin_mobile_signup", {
+        _user: userId,
+      });
+      if (error || started !== true) throw new Error("Mobile sign-up could not be registered");
+    }),
   );
 
 /** Password recovery, step 1: a code to the number of an existing account (same answer otherwise). */
@@ -153,7 +158,27 @@ export const confirmMobileCode = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ phone: mobile, code: otp, purpose: z.enum(["signup", "recovery"]) }).parse(d),
   )
-  .handler(async ({ data }) => verifyCode(authApi(), guard, otpKey(data.phone), data));
+  .handler(async ({ data }) =>
+    verifyCode(authApi(), guard, otpKey(data.phone), data, async (session) => {
+      const { data: authData, error: authError } = await supabaseAdmin.auth.getUser(
+        session.access_token,
+      );
+      if (authError || !authData.user) throw new Error("Verified account could not be identified");
+      if (data.purpose === "signup") {
+        const { data: registered, error } = await supabaseAdmin.rpc("register_mobile_identity", {
+          _user: authData.user.id,
+        });
+        if (error || registered !== true)
+          throw new Error("Mobile identity registration was not completed");
+      } else {
+        const { data: active, error } = await supabaseAdmin.rpc("mobile_identity_is_active", {
+          _user: authData.user.id,
+        });
+        if (error || active !== true)
+          throw new Error("Only an active mobile account can recover its password");
+      }
+    }),
+  );
 
 const bearer = () => getRequest()?.headers.get("authorization")?.replace("Bearer ", "") ?? "";
 
@@ -191,11 +216,13 @@ export const confirmMobileLink = createServerFn({ method: "POST" })
       data,
       audit(context.userId),
       async (userId, keepSession) => {
-        const { error } = await supabaseAdmin.rpc("retire_legacy_login", {
+        const { data: retired, error } = await supabaseAdmin.rpc("retire_legacy_login", {
           _user: userId,
-          _keep_session: keepSession as string,
+          _keep_session: keepSession,
         });
-        if (error) console.error("[account] legacy login not retired", error.code);
+        if (error || retired !== true)
+          throw new Error("Legacy email and OAuth identities were not safely retired");
+        return true;
       },
     ),
   );
@@ -208,8 +235,11 @@ export const confirmMobileLink = createServerFn({ method: "POST" })
 export const checkLegacySignIn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    if (await hasVerifiedMobile(context.supabase, context.userId))
-      return { ok: false as const, reason: "moved" as const };
+    const { data: active, error } = await supabaseAdmin.rpc("mobile_identity_is_active", {
+      _user: context.userId,
+    });
+    if (error) throw new Error("Mobile identity status could not be checked");
+    if (active === true) return { ok: false as const, reason: "moved" as const };
     if (!(await isLegacy(context.userId))) {
       await writeAudit(context.userId, "legacy_sign_in_refused", {});
       return { ok: false as const, reason: "not_legacy" as const };
