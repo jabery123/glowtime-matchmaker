@@ -149,7 +149,6 @@ interface DayContext {
   serviceById: Map<string, ServiceInfo>;
   windowsBySpecialist: Map<string, WorkWindow[]>;
   busyBySpecialist: Map<string, Busy[]>;
-  step: number;
   parallelEnabled: boolean;
   solo: Set<string>;
 }
@@ -191,7 +190,6 @@ function dayContext(data: EngineData, day: string): DayContext {
     serviceById: new Map(data.services.map((s) => [s.id, s])),
     windowsBySpecialist,
     busyBySpecialist,
-    step: data.step,
     parallelEnabled: data.parallelEnabled,
     solo: new Set(data.soloSpecialists),
   };
@@ -241,8 +239,8 @@ function place(
   for (const offer of offers) {
     const windows = ctx.windowsBySpecialist.get(offer.specialistId) ?? [];
     const lastEnd = Math.max(0, ...windows.map((w) => w.end));
-    const first = Math.ceil(from / ctx.step) * ctx.step;
-    for (let start = first; start + offer.duration <= lastEnd; start += ctx.step) {
+    const first = Math.ceil(from / START_PRECISION_MINUTES) * START_PRECISION_MINUTES;
+    for (let start = first; start + offer.duration <= lastEnd; start += START_PRECISION_MINUTES) {
       if (slotProblem(ctx, offer, start, placed)) continue;
       const item: PlanItem = {
         serviceId: offer.serviceId,

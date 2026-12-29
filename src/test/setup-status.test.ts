@@ -58,7 +58,7 @@ describe("computeSetup", () => {
     expect(plan.percent).toBe(0);
     expect(plan.doneRequired).toBe(0);
     expect(byKey(plan, "base")?.status).toBe("incomplete");
-    expect(byKey(plan, "review")?.status).toBe("incomplete");
+    expect(byKey(plan, "review")?.status).toBe("blocked");
   });
 
   it("does not require an address when the Phase 1 minimum is name and city", () => {
