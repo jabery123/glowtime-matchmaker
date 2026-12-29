@@ -7,6 +7,7 @@ on:
       - mvp/launch-readiness
       - base44/phase1-booking-operations
       - preview/salonos-orchid-integration
+      - integration/salonos-complete-baseline
   workflow_dispatch:
 
 permissions:
@@ -49,7 +50,7 @@ jobs:
         shell: bash
         run: |
           BASE_BRANCH="hark/staging-migrations"
-          if [ "$GITHUB_REF_NAME" = "base44/phase1-booking-operations" ]; then
+          if [ "$GITHUB_REF_NAME" = "base44/phase1-booking-operations" ] || [ "$GITHUB_REF_NAME" = "integration/salonos-complete-baseline" ]; then
             BASE_BRANCH="preview/salonos-orchid-integration"
           fi
           git fetch origin "$BASE_BRANCH"

@@ -63,6 +63,7 @@ export interface EngineData {
   /** Per-date hours (optional). A specialist with any row on a date works only those windows that day. */
   dayWindows?: DayWindow[];
   busy: Busy[];
+  /** Legacy salon setting retained for compatibility; it does not constrain start precision. */
   step: number;
   /** Salon-wide switch: when false every service of a customer runs one after another. */
   parallelEnabled: boolean;
@@ -93,6 +94,7 @@ export interface Suggestion extends Plan {
 
 const MAX_ORDERS = 720;
 const DEFAULT_MAX_WAITING = 30;
+const START_PRECISION_MINUTES = 1;
 
 export function weekdayOf(day: string): number {
   return new Date(`${day}T00:00:00Z`).getUTCDay();
@@ -281,9 +283,9 @@ export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOpt
     MAX_ORDERS,
   );
   const maxWaiting = options.maxWaiting ?? DEFAULT_MAX_WAITING;
-  // The scan advances by the salon's own step. A coarser anchor skipped the 15-minute
-  // starts that a 15-minute salon must offer.
-  const anchorStep = data.step;
+  // Start precision is always one minute. The legacy slot_step_min setting must not
+  // skip otherwise-valid starts or round a specialist's exact busy_end.
+  const anchorStep = START_PRECISION_MINUTES;
   const found = new Map<string, Plan>();
 
   for (const day of options.days) {
@@ -383,8 +385,7 @@ export function validatePlan(
       (o) => o.serviceId === c.serviceId && o.specialistId === c.specialistId,
     );
     if (!offer) return { ok: false, error: "unknown_service" };
-    if (!Number.isInteger(c.start) || c.start % data.step !== 0)
-      return { ok: false, error: "grid" };
+    if (!Number.isInteger(c.start)) return { ok: false, error: "grid" };
     if (
       notBefore &&
       (day < notBefore.day || (day === notBefore.day && c.start < notBefore.minute))

@@ -5,7 +5,15 @@ import { ChevronRight, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { getSalonSettings, updateSalonSetting } from "@/lib/panel.functions";
+import { getSalonSetup } from "@/lib/setup.functions";
+import SetupDashboard from "@/components/panel/SetupDashboard";
 import type { SettingsChange } from "@/lib/panel.server";
+
+const setupQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["panel", "setup", slug],
+    queryFn: () => getSalonSetup({ data: { slug } }),
+  });
 
 const settingsQuery = (slug: string) =>
   queryOptions({
@@ -14,7 +22,11 @@ const settingsQuery = (slug: string) =>
   });
 
 export const Route = createFileRoute("/_authenticated/panel/$slug")({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(settingsQuery(params.slug)),
+  loader: ({ context, params }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(settingsQuery(params.slug)),
+      context.queryClient.ensureQueryData(setupQuery(params.slug)),
+    ]),
   head: () => ({
     meta: [
       { title: "تنظیمات سالن | SalonOS" },
@@ -45,7 +57,7 @@ function NoAccess() {
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
       <h1 className="text-xl font-bold">به این سالن دسترسی ندارید</h1>
       <p className="text-sm leading-7 text-muted-foreground">
-        این سالن وجود ندارد یا ایمیل شما مدیر آن نیست.
+        این سالن وجود ندارد یا حساب شما دسترسی مدیریتی ندارد.
       </p>
       <BackLink />
     </main>
@@ -102,6 +114,7 @@ function ToggleRow(props: {
 function SettingsPage() {
   const { slug } = Route.useParams();
   const { data: settings } = useSuspenseQuery(settingsQuery(slug));
+  const { data: setup } = useSuspenseQuery(setupQuery(slug));
   const queryClient = useQueryClient();
   const save = useServerFn(updateSalonSetting);
   const mutation = useMutation({
@@ -120,6 +133,7 @@ function SettingsPage() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["panel", "settings", slug] }),
         queryClient.invalidateQueries({ queryKey: ["catalog", slug] }),
+        queryClient.invalidateQueries({ queryKey: ["panel", "setup", slug] }),
       ]),
   });
 
@@ -187,6 +201,8 @@ function SettingsPage() {
           <ExternalLink className="size-4" />
         </Link>
       </div>
+
+      {setup && <SetupDashboard plan={setup} slug={slug} />}
 
       <section className="mt-8 rounded-2xl border bg-card px-5">
         <div className="divide-y">

@@ -18,26 +18,38 @@ function data(overrides: Partial<EngineData> = {}): EngineData {
   };
 }
 
-describe("engine grid", () => {
-  it("offers every 15-minute start when the salon's step is 15", () => {
+describe("one-minute start precision", () => {
+  it("offers minute-level starts when the legacy salon step is 15", () => {
     const plans = findPlans(data(), [{ serviceId: "s1", specialistId: "p1" }], { days: [DAY] });
     const starts = plans.map((p) => p.start);
-    expect(starts).toContain(9 * 60);
-    expect(starts).toContain(9 * 60 + 15);
-    expect(starts).toContain(9 * 60 + 30);
+    expect(starts).toContain(9 * 60 + 1);
+    expect(starts).toContain(9 * 60 + 16);
   });
-
-  it("keeps the 30-minute grid when the salon's step is 30", () => {
-    const plans = findPlans(data({ step: 30 }), [{ serviceId: "s1", specialistId: "p1" }], {
-      days: [DAY],
-    });
+  it("offers minute-level starts when the legacy salon step is 30", () => {
+    const plans = findPlans(data({ step: 30 }), [{ serviceId: "s1", specialistId: "p1" }], { days: [DAY] });
     const starts = plans.map((p) => p.start);
-    expect(starts).toContain(9 * 60);
-    expect(starts).toContain(9 * 60 + 30);
-    expect(starts).not.toContain(9 * 60 + 15);
+    expect(starts).toContain(9 * 60 + 1);
+    expect(starts).toContain(9 * 60 + 15);
+  });
+  it("accepts any whole-minute start regardless of the legacy grid", () => {
+    const checked = validatePlan(data(), DAY, [{ serviceId: "s1", specialistId: "p1", start: 9 * 60 + 7 }]);
+    expect(checked.ok).toBe(true);
+  });
+  it("allows the next visit exactly at service duration plus specialist-service cleanup", () => {
+    const offerData = data({ offers: [{ specialistId: "p1", serviceId: "s1", duration: 20, cleanup: 5, price: 100000 }] });
+    const previous = validatePlan(offerData, DAY, [{ serviceId: "s1", specialistId: "p1", start: 10 * 60 }]);
+    expect(previous.ok).toBe(true);
+    if (!previous.ok) return;
+    const busyEnd = previous.plan.items[0]?.busyEnd;
+    expect(busyEnd).toBe(10 * 60 + 25);
+    if (busyEnd === undefined) return;
+    const withPrevious = { ...offerData, busy: [{ specialistId: "p1", day: DAY, start: 10 * 60, end: busyEnd }] };
+    expect(validatePlan(withPrevious, DAY, [{ serviceId: "s1", specialistId: "p1", start: busyEnd }]).ok).toBe(true);
+    const tooEarly = validatePlan(withPrevious, DAY, [{ serviceId: "s1", specialistId: "p1", start: busyEnd - 1 }]);
+    expect(tooEarly.ok).toBe(false);
+    if (!tooEarly.ok) expect(tooEarly.error).toBe("specialist");
   });
 });
-
 describe("multi-service visits", () => {
   const six: EngineData = {
     services: [1, 2, 3, 4, 5, 6].map((n) => ({ id: "s" + n, zone: "z" + n, parallel: false })),
@@ -83,13 +95,6 @@ describe("multi-service visits", () => {
     if (!checked.ok) expect(checked.error).toBe("specialist");
   });
 
-  it("rejects a start that is not on the salon's grid", () => {
-    const checked = validatePlan(data(), DAY, [
-      { serviceId: "s1", specialistId: "p1", start: 9 * 60 + 7 },
-    ]);
-    expect(checked.ok).toBe(false);
-    if (!checked.ok) expect(checked.error).toBe("grid");
-  });
 });
 
 describe("account booking service limit", () => {
