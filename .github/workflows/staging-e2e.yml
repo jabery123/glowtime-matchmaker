@@ -38,7 +38,7 @@ jobs:
 
       - name: Install Playwright and Chromium
         run: |
-          npm install --no-save --package-lock=false playwright
+          npm install --no-save --package-lock=false playwright dotenv
           npx playwright install --with-deps chromium
 
       - name: Check browser script syntax
