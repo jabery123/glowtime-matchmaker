@@ -1,1 +1,2 @@
 One-time scoped trigger for the Staging browser E2E workflow. This file exists only to start the approved run on the integration branch.
+Retry after correcting the password-recovery browser assertion.
