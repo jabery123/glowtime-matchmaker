@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,10 +28,7 @@ const catalogQuery = (slug: string) =>
 export const Route = createFileRoute("/_authenticated/panel/$slug/walk-in")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(catalogQuery(params.slug)),
   head: () => ({
-    meta: [
-      { title: "ثبت نوبت حضوری | SalonOS" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "ثبت نوبت حضوری | SalonOS" }, { name: "robots", content: "noindex" }],
   }),
   component: WalkInPage,
 });
@@ -192,7 +195,12 @@ function WalkInPage() {
       <section className="mt-6 grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-2">
         <div className="space-y-1">
           <Label htmlFor="desk-name">نام مشتری</Label>
-          <Input id="desk-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+          <Input
+            id="desk-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="off"
+          />
         </div>
         <div className="space-y-1">
           <Label htmlFor="desk-phone">شماره موبایل</Label>
@@ -289,7 +297,8 @@ function WalkInPage() {
         <ul className="mt-2 space-y-2">
           {plans.slice(0, 8).map((plan) => {
             const key = plan.day + "|" + plan.start;
-            const isSelected = selected !== null && selected.day === plan.day && selected.start === plan.start;
+            const isSelected =
+              selected !== null && selected.day === plan.day && selected.start === plan.start;
             return (
               <li key={key} className="rounded-2xl border bg-card p-3">
                 <div className="flex items-center justify-between gap-3">
@@ -299,7 +308,12 @@ function WalkInPage() {
                     </p>
                     <p className="mt-1 truncate text-xs text-muted-foreground">
                       {plan.items
-                        .map((i) => serviceName.get(i.serviceId) + " — " + specialistName.get(i.specialistId))
+                        .map(
+                          (i) =>
+                            serviceName.get(i.serviceId) +
+                            " — " +
+                            specialistName.get(i.specialistId),
+                        )
                         .join(" · ")}
                     </p>
                   </div>
@@ -394,7 +408,12 @@ function WalkInPage() {
               تا وقتی «تأیید و ثبت نوبت» را نزنید، نوبتی ثبت نمی‌شود.
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button type="button" variant="outline" className="rounded-full" onClick={() => setConfirming(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+                onClick={() => setConfirming(false)}
+              >
                 بازگشت و اصلاح
               </Button>
               <Button
