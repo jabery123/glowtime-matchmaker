@@ -2,8 +2,10 @@
 
 > **تنها مرجع معتبر وضعیت، اولویت‌ها و برنامه اجرایی پروژه.**
 > آخرین به‌روزرسانی: 2026-12-30
-> شاخه کاری: `integration/salonos-complete-baseline`
-> نسخه تحویل: `release/salonos-phase1-handover` · مبنای کد: `b6c57d117e0dc8cf1f1aac592684af2a433bbe9d` · Branch CI: `52628242642`
+> شاخه سند تحویل: `release/salonos-phase1-handover` · HEAD ثبت‌شده: `a10e75ee68c7f1256ac4434981ab1a4216d599a4`
+> شاخه نسخه یکپارچه: `integration/salonos-complete-baseline` · HEAD: `5a1455460973409796ca57feba115981438f18c1`
+> شاخه Preview: `preview/salonos-orchid-integration` · HEAD: `f1bc3bb633ff90cfe672bf1fa939bd939547ef74`
+> نسخه مستقر روی VPS: `5a1455460973409796ca57feba115981438f18c1` · Deploy run: `52631560534` · CI: `52631560633`
 > مبنای اولیه: `preview/salonos-orchid-integration` در `aff8c130a0a8bd733ace61d1e37e32ac4a411de5`
 > آرشیو تاریخچه: `archive/salonos-complete-history` · آخرین Commit آرشیو: `ffe2bfed4254dcea11b685b3c7d41bfb2141fadc` · 249 Commit record
 
@@ -297,3 +299,13 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 ### شواهد و محدودیت
 
 وجود کد صفحه `/admin` و `/admin/salons/:salonId` تأیید شده است؛ این مشاهده به معنی تأیید مرورگری یا صحت credential ورود نیست. ورود مدیر، نمایش داده زنده، گردش‌کار تأیید سالن و دسترسی مشتریان باید در پذیرش مرورگر تأیید شوند. هیچ رمز یا حسابی در این سند حدس زده نشده است.
+
+
+## 13. وضعیت استقرار و نقطه شروع ادامه کار — 2026-12-30
+
+- VPS آروان در `/opt/salonos` نسخه Commit `5a1455460973409796ca57feba115981438f18c1` را اجرا می‌کند؛ Deploy workflow run `52631560534` موفق و CI همان Commit در run `52631560633` موفق بوده است (25 فایل تست / 263 تست، Build، TypeScript و ESLint).
+- URL Preview: `http://server-a9401436-fa2e-4274-98b0-3e0876880a51.ir-thr-ba1.arvancompute.ir/`. پاسخ health check محلی HTTP 200 و Nginx فعال گزارش شده؛ HTTPS هنوز فعال نشده است.
+- HEADهای GitHub در زمان ثبت: `integration/salonos-complete-baseline=5a145546`، `release/salonos-phase1-handover=a10e75ee`، `preview/salonos-orchid-integration=f1bc3bb6`. این سه ref را هم‌معنا فرض نکنید؛ قبل از هر ارتقا compare و CI بررسی شود. `main` دست‌نخورده است.
+- هیچ Migration، تغییر Auth/SMS، تغییر داده Staging یا Production در استقرار انجام نشد.
+- ترتیب ادامه باید از تصمیمات مادر `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` و اولویت‌های این سند پیروی کند؛ Phase 0 و Phase 1 قبل از Phase 2/3 بسته شوند. پنل مدیریت مرکزی در بخش 11 و وظایف ADMIN-001 تا ADMIN-004 در `docs/OPEN_ISSUES_AND_TASKS.md` قرار دارد.
+- برای آغاز کار بعدی: ابتدا credential امن مدیر مرکزی را تعیین/تحویل و مسیر مرورگری `/admin` را بررسی کنید؛ سپس صف pending، فهرست سالن‌های فعال و عملیات بازبینی را بپذیرید؛ فهرست سراسری مشتریان یک قابلیت تکمیل‌نشده مستقل است و نباید با CRM هر سالن در Phase 3 اشتباه شود.
