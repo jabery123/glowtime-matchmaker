@@ -60,7 +60,7 @@ export const createBooking = createServerFn({ method: "POST" })
             }),
           )
           .min(1)
-          .max(MAX_SERVICES),
+          .max(MAX_BOOKING_SERVICES),
         name: z.string().trim().min(2).max(60),
         phone: z
           .string()
@@ -92,7 +92,7 @@ export const createDeskBooking = createServerFn({ method: "POST" })
             }),
           )
           .min(1)
-          .max(MAX_SERVICES),
+          .max(MAX_BOOKING_SERVICES),
         name: z.string().trim().min(2).max(60),
         phone: z
           .string()
