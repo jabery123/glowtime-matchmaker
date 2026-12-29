@@ -1,0 +1,19 @@
+{
+  "archive_version": 1,
+  "captured_at": "2026-12-29T18:17:00+03:30",
+  "repository": "jabery123/glowtime-matchmaker",
+  "source_branch": "preview/salonos-orchid-integration",
+  "source_commit": "aff8c130a0a8bd733ace61d1e37e32ac4a411de5",
+  "source_tree": "72b687b5e980e33ba9bba2f09014d98890831d18",
+  "branch_count": 24,
+  "tag_count": 0,
+  "pull_request_count": 16,
+  "drizzle_migration_files_in_preview": 19,
+  "staging_drizzle_rows": 19,
+  "archive_branch": "archive/salonos-complete-history",
+  "archive_method": "GitHub immutable commit SHA + tree SHA index; original refs untouched",
+  "git_bundle_created": false,
+  "zip_snapshots_created": false,
+  "limitation": "A local git clone was unavailable in this execution environment because the GitHub hostname could not be resolved. No Git bundle or ZIP was created. Every branch head and tree SHA is recorded for exact retrieval; original branches remain present.",
+  "sensitive_data_policy": "No credentials, keys, environment values, personal records or database dumps are included."
+}

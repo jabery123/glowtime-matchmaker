@@ -1,0 +1,252 @@
+{
+  "captured_at": "2026-12-29T18:17:00+03:30",
+  "repository": "jabery123/glowtime-matchmaker",
+  "comparison_base": {
+    "branch": "preview/salonos-orchid-integration",
+    "commit": "aff8c130a0a8bd733ace61d1e37e32ac4a411de5",
+    "tree": "72b687b5e980e33ba9bba2f09014d98890831d18"
+  },
+  "tags": [],
+  "branches": [
+    {
+      "name": "base44/phase1-booking-operations",
+      "sha": "c5ff6efdf6995830ea6675f5980e3c762e48ea15",
+      "tree": "3882277fec14a59bb653cdc0a58ff2c2656e707d",
+      "date": "2026-12-29T12:56:48Z",
+      "message": "docs: record successful booking operations CI",
+      "ahead": 18,
+      "behind": 5,
+      "pr": 16
+    },
+    {
+      "name": "base44/phase1-setup-operations",
+      "sha": "bceb5ce50e957c073768dd213aca8ff3f8ac95d4",
+      "tree": "e454698a4a113ad04777a2037a07f764f860c495",
+      "date": "2026-12-29T12:18:56Z",
+      "message": "fix(setup): ignore inactive lines and service offers",
+      "ahead": 9,
+      "behind": 5,
+      "pr": 15
+    },
+    {
+      "name": "base44/salonos-homepage",
+      "sha": "b3b2d255e940cd44d375d0ed653a360f928bb4a1",
+      "tree": "b8990babb3c8b3035077ee99067848e22ef3f0a3",
+      "date": "2026-12-26T18:33:38Z",
+      "message": "design(home): بسته انتقال صفحه اصلی SalonOS از Base44",
+      "ahead": 1,
+      "behind": 78,
+      "pr": null
+    },
+    {
+      "name": "chatgpt/salon-registration-management",
+      "sha": "4d15e7b448160b2fc5732382bed3668a9dd3398a",
+      "tree": "2e76e734d0db3af727cbce5b31aefa2ddb65a05c",
+      "date": "2026-12-18T21:22:19Z",
+      "message": "db: salon_public_details shows reviewed fields only when accepted; check-0012 anon tests per review state",
+      "ahead": 0,
+      "behind": 96,
+      "pr": 8
+    },
+    {
+      "name": "chatgpt-access-test-2026-12-16",
+      "sha": "39f2f1d708e928fdb7452563c2dba7533ed8be15",
+      "tree": "a857b679e74a29fe97acd4058f97564beee8e747",
+      "date": "2026-12-15T22:52:48Z",
+      "message": "test: remove temporary GitHub access test file",
+      "ahead": 2,
+      "behind": 145,
+      "pr": null
+    },
+    {
+      "name": "deploy/arvan-vps",
+      "sha": "3882ac1e0d6f9476498ed1c0581ba6a7efaf9f3f",
+      "tree": "44d6d50c11ed3f16d7da8acefb29f4dba0967dc2",
+      "date": "2026-12-26T08:43:53Z",
+      "message": "chore: remove temporary domain check workflow",
+      "ahead": 14,
+      "behind": 78,
+      "pr": 11
+    },
+    {
+      "name": "docs/ai-foundation-2026-12",
+      "sha": "12161e81b4e968947bc4ee6cd75842050e3ff800",
+      "tree": "358b559385c8b7a334e6f71eee3cb992f7af2b47",
+      "date": "2026-12-11T13:19:49Z",
+      "message": "Add project README",
+      "ahead": 0,
+      "behind": 150,
+      "pr": null
+    },
+    {
+      "name": "experiment/ai-comparison-archive",
+      "sha": "6ca3d6ff68607323b26c92c940b420677c2f6e13",
+      "tree": "adde020a680a934be4c91b49374879125adfd4dc",
+      "date": "2026-12-17T12:32:58Z",
+      "message": "docs(ai): document review archive and living project context",
+      "ahead": 13,
+      "behind": 144,
+      "pr": null
+    },
+    {
+      "name": "fix/mobile-identity-copy-and-docs",
+      "sha": "ba96d3eae876f64aa7eb53ee2d89bf12eb4f247b",
+      "tree": "1512d32abcfaf918b18b04b1891640ad3fed32c2",
+      "date": "2026-12-27T21:36:54Z",
+      "message": "docs: record verified staging migration 0018 status",
+      "ahead": 4,
+      "behind": 5,
+      "pr": 14
+    },
+    {
+      "name": "fix/public-duration-leak",
+      "sha": "c23dfc320b1ff45d1c9e57bc225890176158def9",
+      "tree": "a5b5a6b843bf3ae678eda8a59dc5b315bcfb026c",
+      "date": "2026-12-17T12:50:20Z",
+      "message": "Require task-scoped work and prior-log review from AI contributors",
+      "ahead": 0,
+      "behind": 129,
+      "pr": 1
+    },
+    {
+      "name": "hark/account-password-recovery",
+      "sha": "0ce46ed87bb8585464a11196e1cc9d843dfb7690",
+      "tree": "3268ca2831cea0d3ffd397fb0bfed8a6e4964e74",
+      "date": "2026-12-18T17:09:26Z",
+      "message": "fix(auth): reset form also opens for a fresh recovery-token session",
+      "ahead": 0,
+      "behind": 103,
+      "pr": 6
+    },
+    {
+      "name": "hark/customer-booking",
+      "sha": "1247b0f8609c747856708c820fedeeb9c9173616",
+      "tree": "a63b23e54066b370d1e86032d8fb236a76451815",
+      "date": "2026-12-18T15:34:13Z",
+      "message": "Cover auth event and session snapshot race conditions",
+      "ahead": 0,
+      "behind": 112,
+      "pr": 4
+    },
+    {
+      "name": "hark/membership-lifecycle",
+      "sha": "ff48f0447335762d3b1695fabdc064d5064191fb",
+      "tree": "409748c51ae14900c7c21bc9461c737f98415b3a",
+      "date": "2026-12-18T17:57:20Z",
+      "message": "db: 0011 history note only on removal; concurrency checks",
+      "ahead": 0,
+      "behind": 100,
+      "pr": 7
+    },
+    {
+      "name": "hark/phone-auth-role-panels",
+      "sha": "a60e119232c1a71045aee6b635382e59d8851499",
+      "tree": "a55000a40bda4c3b9796a33b385bbb708a590952",
+      "date": "2026-12-26T17:22:57Z",
+      "message": "fix(auth): refuse a sign-in mobile held by another account",
+      "ahead": 0,
+      "behind": 76,
+      "pr": 12
+    },
+    {
+      "name": "hark/registration-onboarding",
+      "sha": "6736d07ff5d90bb0486991bb978aff35727d5686",
+      "tree": "6c2cb6b055960d03f1ef5197f7e126de3bb41794",
+      "date": "2026-12-18T13:02:19Z",
+      "message": "ui: admin edit form and unified field reviews; tests; docs",
+      "ahead": 0,
+      "behind": 121,
+      "pr": 3
+    },
+    {
+      "name": "hark/salon-operating-schedule",
+      "sha": "bd59f4e3cc4c3add9595489400194fa3e4130a49",
+      "tree": "847fe904540261401b4a252eeab975a9ab6e5c42",
+      "date": "2026-12-18T13:44:44Z",
+      "message": "engine/app: clip specialist hours to salon open time",
+      "ahead": 0,
+      "behind": 110,
+      "pr": 5
+    },
+    {
+      "name": "hark/specialist-self-service",
+      "sha": "0a52e1ebd3e87a570d6e0880aeb1144d802f4086",
+      "tree": "f784fad8c3b5abe2958f5b11d6a22a4d9d001b82",
+      "date": "2026-12-17T16:55:03Z",
+      "message": "0006: specialists can read their own salon_members row",
+      "ahead": 0,
+      "behind": 126,
+      "pr": 2
+    },
+    {
+      "name": "hark/staging-migrations",
+      "sha": "edbfac712ebc6a12d9982b10cf91f715aa9b4e1b",
+      "tree": "2888d8081d0f2c5c99335724643398b30cdc855f",
+      "date": "2026-12-19T16:23:31Z",
+      "message": "db: port chain migrations onto main as 0009-0014, add 0015-0017",
+      "ahead": 0,
+      "behind": 140,
+      "pr": 9
+    },
+    {
+      "name": "integration/feature-stack-staging-0017",
+      "sha": "19e14eb8b36f8b546b9b91a4eb5ee8faefedfb59",
+      "tree": "ba2e6788977dbfffba24df9ed8191884a1c67aba",
+      "date": "2026-12-19T23:59:50Z",
+      "message": "ci: fix changed-file lint workflow and exclude generated types",
+      "ahead": 0,
+      "behind": 82,
+      "pr": 10
+    },
+    {
+      "name": "main",
+      "sha": "4244136a7de8c1ca63bf7e46339582428ca2bee8",
+      "tree": "8e024571c3496abdf6844aecb4e24c45e3ab9eb3",
+      "date": "2026-12-26T08:43:55Z",
+      "message": "ci: add manual Arvan domain diagnostics",
+      "ahead": 12,
+      "behind": 141,
+      "pr": null
+    },
+    {
+      "name": "mvp/launch-readiness",
+      "sha": "0cd9a3e9ac621bee794013ac75954df1e154edef",
+      "tree": "aa8c86396de8ec41bafee382be18170e077bfad7",
+      "date": "2026-12-20T02:51:38Z",
+      "message": "format: prettier on the new staging e2e scripts",
+      "ahead": 0,
+      "behind": 78,
+      "pr": 13
+    },
+    {
+      "name": "preview/salonos-orchid-integration",
+      "sha": "aff8c130a0a8bd733ace61d1e37e32ac4a411de5",
+      "tree": "72b687b5e980e33ba9bba2f09014d98890831d18",
+      "date": "2026-12-29T13:45:24Z",
+      "message": "docs: log scheduling precision product decision",
+      "ahead": 0,
+      "behind": 0,
+      "pr": 13
+    },
+    {
+      "name": "qa/staging-contract-ci-2026-12-20",
+      "sha": "9bfc6f12ab4cb6069ce071b83aa1c2d097794400",
+      "tree": "2d5ba6c18828524d46e797306c439059cb7969ac",
+      "date": "2026-12-20T00:16:40Z",
+      "message": "test: skip obsolete pre-auth PGlite harness",
+      "ahead": 4,
+      "behind": 82,
+      "pr": null
+    },
+    {
+      "name": "task/mobile-identity-otp-migration",
+      "sha": "615276db3c162c1e6307cfb295a4c7ae85981bc3",
+      "tree": "8f76128d9ee2e259d2c96bde06334428d1be690c",
+      "date": "2026-12-27T23:15:53Z",
+      "message": "test(auth): distinguish native phone and mixed OAuth identities",
+      "ahead": 19,
+      "behind": 5,
+      "pr": 14
+    }
+  ]
+}
