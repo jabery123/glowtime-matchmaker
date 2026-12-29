@@ -498,3 +498,13 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - هیچ کد اجرایی، Migration، Auth setting، داده Staging/Production، main یا deploy تغییر نکرد.
 - تست این مرحله: بررسی مستقیم Branch inventory و اسناد GitHub؛ تست مرورگری پنل مرکزی و credential اجرا نشده‌اند.
 - نقطه ادامه: اجرای پذیرش پنل مرکزی روی VPS؛ اول تأیید/تحویل امن دسترسی مدیر، سپس pending/approved salon flows، بعد تعیین دامنه و دسترسی مشتریان پلتفرم و مدیریت اعضا.
+
+## 2026-12-30 — تکمیل نیازمندی پنل مدیریت مرکزی و اتصال به سند مادر
+
+- سند مادر اولویت‌بندی و فازبندی دوباره بررسی شد: `docs/PRODUCT_DECISIONS_AND_ROADMAP.md`. ترتیب فازها بدون تغییر حفظ شد و اولویت‌های جاری در `docs/PROJECT_MASTER_PLAN.md` ثبت می‌شوند.
+- درخواست مالک برای افزودن پنل مدیریت مرکزی ثبت شد: ورود امن مالک، صف سالن‌های Pending، فهرست Approved/Active و مسیر دسترسی به مشتریان.
+- routeهای گزارش‌شده: `/admin`، `admin.salons.$salonId` و `/admin/fields`. وجود کد معادل پذیرش مرورگر نیست؛ فیلترها و عملیات واقعی باید روی Preview تأیید شوند.
+- credential ورود مدیر مرکزی از شواهد فعلی قابل اعلام نیست؛ از حدس username/password خودداری شد. تعیین حساب مجاز و تحویل امن آن در ADMIN-001 ثبت شد.
+- فهرست مشتریان سالن از فهرست سراسری مشتریان Platform Admin جدا شد؛ اولی نیاز Phase 1 با tenant isolation و دومی نیازمند تصمیم حریم خصوصی/دامنه و احتمالاً Phase 3 است.
+- وظایف ADMIN-001 تا ADMIN-005 به `docs/OPEN_ISSUES_AND_TASKS.md` افزوده شد.
+- هیچ کد اجرایی، Auth setting، Migration، داده Staging/Production یا Deploy در این مرحله تغییر نکرد.
