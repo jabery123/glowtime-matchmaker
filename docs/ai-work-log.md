@@ -369,3 +369,14 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - No tests or browser acceptance were run because application code was not changed.
 - Follow-up implementation work must separately plan mobile OTP, safe legacy-account migration, admin login, Setup dashboard and the Phase 1 operations.
 
+## 2026-12-29 — ChatGPT: تثبیت منطق Setup Dashboard در PR #15
+
+- شاخه کاری: base44/phase1-setup-operations؛ PR #15 به preview/salonos-orchid-integration.
+- وضعیت اولیه: یک commit جلوتر از شاخه پایه، بدون عقب‌ماندگی و بدون conflict گزارش‌شده؛ PR باز و Draft.
+- اصلاح شد: حداقل اطلاعات پایه (نام و شهر)، پوشش هر خدمت و متخصص در اتصال‌ها، اعتبار مثبت قیمت/مدت، شمارش weekdayهای متمایز، ساعت کاری هر متخصص، مرخصی اختیاری با وضعیت واقعی، شمارش ایستگاه فعال و عضویت فعال.
+- مسیرهای روزهای استثنایی و مرخصی به صفحه متخصصان و دسترسی‌ها هدایت شدند؛ work_days به‌عنوان برنامه تاریخ‌دار متخصص تفسیر می‌شود.
+- خطاهای query دیگر به صفر تبدیل نمی‌شوند؛ queryهای جدول‌های موجود با client تایپ‌شده اجرا و خطاها propagate می‌شوند.
+- تکمیل تنظیمات از تأیید مدیر مرکزی و فعال‌بودن سالن جدا شد؛ درصد ۱۰۰ دیگر به معنی «آماده پذیرش رزرو» نیست.
+- تست‌های واحد برای این حالت‌ها افزوده/گسترش داده شدند.
+- اعتبارسنجی اجرایی: هنوز اجرا نشده؛ محیط این نشست امکان clone مخزن و اجرای Bun/Vitest را نداشت. برای commit اولیه PR15 نیز GitHub Actions run و commit status ثبت نشده بود. بنابراین تست‌ها، TypeScript، ESLint و Build همچنان نیازمند اجرای واقعی‌اند.
+- هیچ Migration، تغییر Staging/Production، Merge یا Deploy انجام نشد؛ پیشنهاد 0019 بدون تغییر و اجرا باقی ماند.
