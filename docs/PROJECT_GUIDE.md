@@ -242,8 +242,7 @@ Pure TypeScript, no I/O. Public API:
 Rules:
 
 1. A specialist does one thing at a time; their cleanup time after a service is also blocked.
-2. A service must fit inside the specialist's working window and start on the salon's time grid
-   (`slot_step_min`, 15 minutes in the demo).
+2. **Current implementation limitation:** starts are still aligned to the salon's `slot_step_min` (15/30 minutes). This is not the desired final behavior. The approved target is one-minute precision; the grid must not reject an otherwise valid start.
 3. Two services of the same customer overlap only when **all** of these hold: the salon has
    `parallel_enabled`, both services have `allows_parallel`, they are on different zones,
    and neither specialist is excluded (`allows_parallel = false`). Otherwise they run one after another.
@@ -252,7 +251,7 @@ Rules:
 6. Hours set for a single date (`dayWindows`, table `work_days`) replace that specialist's weekly windows
    on that date only; time off stays a busy interval (via `get_busy_intervals`).
 
-Search: for each day, starting anchors advance by the salon's configured `slot_step_min` (15 or 30 minutes); the engine does not round a 15-minute salon up to 30. At each anchor every ordering of up to six chosen services (up to 720 permutations) is placed greedily, once preferring the earliest finish and once preferring the lowest price. Duplicates are removed by signature. Six is a technical ceiling because permutation search grows factorially. The public catalog also returns `customer_cancel_min_before`; the final booking dialog shows the account-cancellation cutoff, and guest bookings are directed to contact the salon for cancellation.
+Search (current behavior, pending correction): for each day, starting anchors advance by the salon's configured `slot_step_min` (15 or 30 minutes). This can leave avoidable idle time after a specialist's cleanup interval. Approved target: one-minute start precision, with the next booking allowed exactly at the prior item's `busy_end`. At each anchor every ordering of up to six chosen services (up to 720 permutations) is placed greedily, once preferring the earliest finish and once preferring the lowest price. Duplicates are removed by signature. Six is a technical ceiling because permutation search grows factorially. The public catalog also returns `customer_cancel_min_before`; the final booking dialog shows the account-cancellation cutoff, and guest bookings are directed to contact the salon for cancellation.
 
 Ranking: soonest = earliest day, then earliest end, then price; cheapest = lowest total;
 shortest = smallest span. The list is then filled with other days and parts of the day
