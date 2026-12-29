@@ -307,7 +307,7 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 - URL Preview: `http://server-a9401436-fa2e-4274-98b0-3e0876880a51.ir-thr-ba1.arvancompute.ir/`. پاسخ health check محلی HTTP 200 و Nginx فعال گزارش شده؛ HTTPS هنوز فعال نشده است.
 - HEADهای GitHub در زمان ثبت: `integration/salonos-complete-baseline=5a145546`، `release/salonos-phase1-handover=a10e75ee`، `preview/salonos-orchid-integration=f1bc3bb6`. این سه ref را هم‌معنا فرض نکنید؛ قبل از هر ارتقا compare و CI بررسی شود. `main` دست‌نخورده است.
 - هیچ Migration، تغییر Auth/SMS، تغییر داده Staging یا Production در استقرار انجام نشد.
-- ترتیب ادامه باید از تصمیمات مادر `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` و اولویت‌های این سند پیروی کند؛ Phase 0 و Phase 1 قبل از Phase 2/3 بسته شوند. پنل مدیریت مرکزی در بخش 11 و وظایف ADMIN-001 تا ADMIN-004 در `docs/OPEN_ISSUES_AND_TASKS.md` قرار دارد.
+- ترتیب ادامه باید از تصمیمات مادر `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` و اولویت‌های این سند پیروی کند؛ Phase 0 و Phase 1 قبل از Phase 2/3 بسته شوند. پنل مدیریت مرکزی در بخش 11 و وظایف ADM-001 تا ADM-005 در `docs/OPEN_ISSUES_AND_TASKS.md` قرار دارد.
 - برای آغاز کار بعدی: ابتدا credential امن مدیر مرکزی را تعیین/تحویل و مسیر مرورگری `/admin` را بررسی کنید؛ سپس صف pending، فهرست سالن‌های فعال و عملیات بازبینی را بپذیرید؛ فهرست سراسری مشتریان یک قابلیت تکمیل‌نشده مستقل است و نباید با CRM هر سالن در Phase 3 اشتباه شود.
 
 ## 13. تکمیل نقشه راه بر اساس سند مادر و پنل مدیریت مرکزی — 2026-12-30
