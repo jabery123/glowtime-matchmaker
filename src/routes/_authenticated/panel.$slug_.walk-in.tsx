@@ -346,7 +346,9 @@ function WalkInPage() {
             {selected.end !== null && " تا " + clock(selected.end)}
             {selected.end !== null && " · " + minutesText(selected.end - selected.start)}
           </p>
-          <p className="mt-1 text-sm">{name || "نام مشتری"} · <span dir="ltr">{normalizePhone(phone)}</span></p>
+          <p className="mt-1 text-sm">
+            {name || "نام مشتری"} · <span dir="ltr">{normalizePhone(phone)}</span>
+          </p>
           <p className="mt-1 text-sm font-bold">{toman(selected.total)}</p>
           <Button type="button" className="mt-3 w-full rounded-full" onClick={submit}>
             تأیید نهایی
