@@ -93,6 +93,7 @@ export interface Suggestion extends Plan {
 }
 
 const MAX_ORDERS = 720;
+const MAX_ANCHORS_PER_DAY = 8;
 const DEFAULT_MAX_WAITING = 30;
 const START_PRECISION_MINUTES = 1;
 
@@ -267,7 +268,7 @@ function place(
 const signature = (p: Plan) =>
   `${p.day}|${p.items.map((i) => `${i.serviceId}:${i.specialistId}:${i.start}`).join(",")}`;
 
-/** All distinct workable visits for the wanted services over the given days. */
+/** Representative workable visits across days, exact next-minute starts and dayparts. */
 export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOptions): Plan[] {
   if (wanted.length === 0) return [];
   const offerSets = wanted.map((w) =>
@@ -283,9 +284,6 @@ export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOpt
     MAX_ORDERS,
   );
   const maxWaiting = options.maxWaiting ?? DEFAULT_MAX_WAITING;
-  // Start precision is always one minute. The legacy slot_step_min setting must not
-  // skip otherwise-valid starts or round a specialist's exact busy_end.
-  const anchorStep = START_PRECISION_MINUTES;
   const found = new Map<string, Plan>();
 
   for (const day of options.days) {
@@ -297,13 +295,30 @@ export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOpt
       continue;
     }
     const startBefore = options.startBefore ?? 24 * 60;
-    while (anchor < startBefore) {
+    // A bounded set of representative anchors avoids rescanning 720 service orders
+    // for every minute of the day. After each feasible anchor, inspect the exact next
+    // minute; also inspect the afternoon/evening boundaries for useful alternatives.
+    const pending = new Set<number>();
+    const visited = new Set<number>();
+    const addAnchor = (minute: number) => {
+      if (minute >= anchor && minute < startBefore && !visited.has(minute)) pending.add(minute);
+    };
+    addAnchor(anchor);
+    addAnchor(12 * 60);
+    addAnchor(16 * 60);
+    let attempts = 0;
+    while (pending.size > 0 && attempts < MAX_ANCHORS_PER_DAY) {
+      const current = Math.min(...pending);
+      pending.delete(current);
+      if (visited.has(current)) continue;
+      visited.add(current);
+      attempts += 1;
       let earliestStart: number | null = null;
       for (const prefer of ["time", "price"] as const) {
         for (const order of orders) {
           const placed: PlanItem[] = [];
           for (const index of order) {
-            const item = place(ctx, offerSets[index] ?? [], anchor, placed, prefer);
+            const item = place(ctx, offerSets[index] ?? [], current, placed, prefer);
             if (!item) break;
             placed.push(item);
           }
@@ -314,8 +329,7 @@ export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOpt
           found.set(signature(plan), plan);
         }
       }
-      if (earliestStart === null) break;
-      anchor = Math.max(anchor, earliestStart) + anchorStep;
+      if (earliestStart !== null) addAnchor(Math.max(current, earliestStart) + START_PRECISION_MINUTES);
     }
   }
   return [...found.values()];

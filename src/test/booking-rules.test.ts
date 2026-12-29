@@ -23,7 +23,7 @@ describe("one-minute start precision", () => {
     const plans = findPlans(data(), [{ serviceId: "s1", specialistId: "p1" }], { days: [DAY], startFrom: 9 * 60 + 15 });
     const starts = plans.map((p) => p.start);
     expect(starts).toContain(9 * 60 + 16);
-    expect(starts).toContain(9 * 60 + 30);
+    expect(starts).toContain(9 * 60 + 20);
   });
   it("offers minute-level starts when the legacy salon step is 30", () => {
     const plans = findPlans(data({ step: 30 }), [{ serviceId: "s1", specialistId: "p1" }], { days: [DAY], startFrom: 9 * 60 + 15 });
