@@ -7,6 +7,7 @@ This archive is an immutable-reference inventory captured from GitHub on 2026-12
 - `branch-inventory.md`: all 24 branches, dates, SHA pointers, ahead/behind counts, PR links and value.
 - `pull-request-inventory.md`: all 16 PRs, status, scope, file/commit counts and validation evidence.
 - `commit-inventory.md`: branch divergence counts and key commit anchors.
+- `commit-history.json`: 249 unique full commit records, parent/tree SHAs, messages, authors, dates and source branches.
 - `migration-inventory.md`: current 0000–0018 chain, Staging evidence, numbering conflicts and Git blob SHAs.
 - `feature-inventory.md`: capability status and integration disposition.
 - `historical-decisions.md`: owner decisions and conflicts between old documents and current instructions.

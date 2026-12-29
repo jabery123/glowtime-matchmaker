@@ -1,0 +1,3748 @@
+{
+  "repository": "jabery123/glowtime-matchmaker",
+  "captured_on": "2026-12-29",
+  "baseline_branch": "preview/salonos-orchid-integration",
+  "baseline_commit": "aff8c130a0a8bd733ace61d1e37e32ac4a411de5",
+  "unique_commit_records": 249,
+  "notes": "All commits reachable from the preview baseline plus all commits unique to divergent original branch heads at capture time; records are deduplicated by SHA. Integration/archive branches were created after the capture and are not included.",
+  "commits": [
+    {
+      "sha": "5f535adc1f898fea1b0f7fd2c4d0865b87566f40",
+      "message": "template: tanstack_start_ts_current-b8b54c32cabf",
+      "author": "Lovable",
+      "author_date": "2026-12-01T09:29:15Z",
+      "committer": "Lovable",
+      "committer_date": "2026-12-01T09:29:15Z",
+      "tree_sha": "b52d6a0c27a908df0cb3a5689fe89acf76bde629",
+      "parents": [],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "334d40cc87b521a0d1c2cb23d48b2b2d33121d9b",
+      "message": "Add smart booking engine with parallel services and customer booking page for a demo salon",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-09T12:31:09Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-09T12:31:09Z",
+      "tree_sha": "2b12108bf3a1c662796c7716fcf0ff2096906d80",
+      "parents": [
+        "5f535adc1f898fea1b0f7fd2c4d0865b87566f40"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "c57049755f55233a7ee9486710d0e43dab9d0de8",
+      "message": "Add smart booking engine with parallel services and customer booking page for a demo salon\n\nAdds the project north star (.lovable/north-star/north-star.md).",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-09T12:31:30Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-09T12:31:30Z",
+      "tree_sha": "cbec225f206e447cc8055266f80242c7d9b57622",
+      "parents": [
+        "334d40cc87b521a0d1c2cb23d48b2b2d33121d9b"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "9f4e3be4cd930645ab7f455e10fa246040ec02e8",
+      "message": "Roadmap: simultaneous services optional per salon, service and specialist",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-09T12:47:01Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-09T12:47:01Z",
+      "tree_sha": "7ea103beb24b69f9291eeda38fd54295b4322bfd",
+      "parents": [
+        "c57049755f55233a7ee9486710d0e43dab9d0de8"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "08f9c3f807da588cf0a41480d6ad767517687614",
+      "message": "Booking follows each salon's choices for simultaneous services and showing durations",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-09T12:51:21Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-09T12:51:21Z",
+      "tree_sha": "7b070ae2a334d9903735a61cba17d2b4d2cdd0c1",
+      "parents": [
+        "9f4e3be4cd930645ab7f455e10fa246040ec02e8"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "67fce373b93040626074160029ae5541640a9620",
+      "message": "اضافه صفحه تنظیمات + راهنمای گیت‌هاب",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-10T11:30:28Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-10T11:30:28Z",
+      "tree_sha": "1a923d3224a89ac91f6cf2e32e4a7494ba5c9eea",
+      "parents": [
+        "08f9c3f807da588cf0a41480d6ad767517687614"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "12161e81b4e968947bc4ee6cd75842050e3ff800",
+      "message": "Add project README",
+      "author": "Lovable",
+      "author_date": "2026-12-11T13:19:49Z",
+      "committer": "Lovable",
+      "committer_date": "2026-12-11T13:19:49Z",
+      "tree_sha": "358b559385c8b7a334e6f71eee3cb992f7af2b47",
+      "parents": [
+        "67fce373b93040626074160029ae5541640a9620"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "1b2f1b37f79cd4eb4ce28a461056e579974300cd",
+      "message": "Work in progress",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-12T18:23:13Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-12T18:23:13Z",
+      "tree_sha": "9cc2a484f21f6f49a644b4203b03b0bdf0445a84",
+      "parents": [
+        "12161e81b4e968947bc4ee6cd75842050e3ff800"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "91569a7f35ec611788e0c50c31d10a84b6eed626",
+      "message": "Add project guide for other developers and AI models (docs/PROJECT_GUIDE.md), link it from README, update roadmap\n\nCo-authored-by: jabery123 <46906195+jabery123@users.noreply.github.com>",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-12T18:24:52Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-12T18:24:52Z",
+      "tree_sha": "637b973449e62d22e169404bbc41bdded9ded0ae",
+      "parents": [
+        "1b2f1b37f79cd4eb4ce28a461056e579974300cd"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "ea99a025620c2fe6c9f442bc7775d01599aec6ad",
+      "message": "مشکل ورود را رفع کردم\n\nCo-authored-by: jabery123 <46906195+jabery123@users.noreply.github.com>",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-12T18:39:20Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-12T18:39:20Z",
+      "tree_sha": "8442817b017eebae2dbd1f8c86c917a883397216",
+      "parents": [
+        "91569a7f35ec611788e0c50c31d10a84b6eed626"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "249ff4db5f716f8a03de4887c6ffa98b0d21d416",
+      "message": "Add back-to-salons button on the booking page and a daily visits screen with status changes for salon managers\n\nCo-authored-by: jabery123 <46906195+jabery123@users.noreply.github.com>",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-14T18:36:58Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-14T18:36:58Z",
+      "tree_sha": "98d351c622fb3c5f8b4d47ca86add3da7c87660b",
+      "parents": [
+        "ea99a025620c2fe6c9f442bc7775d01599aec6ad"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "1b0b0888c358e0742508dd00e228b36759225964",
+      "message": "Salon panel: edit each specialist's duration, cleanup and price per service\n\nCo-authored-by: jabery123 <46906195+jabery123@users.noreply.github.com>",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-15T15:05:23Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-15T15:05:23Z",
+      "tree_sha": "a857b679e74a29fe97acd4058f97564beee8e747",
+      "parents": [
+        "249ff4db5f716f8a03de4887c6ffa98b0d21d416"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "f89a0ef915d7c38370e4c5c524c5d9cd37b0940c",
+      "message": "test: verify ChatGPT GitHub write access",
+      "author": "jabery123",
+      "author_date": "2026-12-15T22:52:44Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-15T22:52:44Z",
+      "tree_sha": "b17aa56c91b9e24d324b44c9fe7f153e5e1442f1",
+      "parents": [
+        "1b0b0888c358e0742508dd00e228b36759225964"
+      ],
+      "sources": [
+        "chatgpt-access-test-2026-12-16"
+      ]
+    },
+    {
+      "sha": "39f2f1d708e928fdb7452563c2dba7533ed8be15",
+      "message": "test: remove temporary GitHub access test file",
+      "author": "jabery123",
+      "author_date": "2026-12-15T22:52:48Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-15T22:52:48Z",
+      "tree_sha": "a857b679e74a29fe97acd4058f97564beee8e747",
+      "parents": [
+        "f89a0ef915d7c38370e4c5c524c5d9cd37b0940c"
+      ],
+      "sources": [
+        "chatgpt-access-test-2026-12-16"
+      ]
+    },
+    {
+      "sha": "d53692ae1c365df637e5f724d639d7a68f1d0f36",
+      "message": "نقشه راه توسعه سیستم ثبت شد\n\nCo-authored-by: jabery123 <46906195+jabery123@users.noreply.github.com>",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-16T01:27:41Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-16T01:27:41Z",
+      "tree_sha": "67845650514b34a560f79084e4528006921fec4b",
+      "parents": [
+        "1b0b0888c358e0742508dd00e228b36759225964"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "b5d012593308a8ecc8bfacc5584225bcaca12c00",
+      "message": "Add AI experiment archive structure",
+      "author": "jabery123",
+      "author_date": "2026-12-16T16:28:21Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-16T16:28:21Z",
+      "tree_sha": "7737b6d0d8e1cd0b3b5231537d2bb42cae52b7e1",
+      "parents": [
+        "d53692ae1c365df637e5f724d639d7a68f1d0f36"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "92c597a99814118ad6de679d408a4475de61280e",
+      "message": "Initialize base44 experiment archive",
+      "author": "jabery123",
+      "author_date": "2026-12-16T16:28:25Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-16T16:28:25Z",
+      "tree_sha": "4f4a14c182f88be1239537b5f24c7801e8069217",
+      "parents": [
+        "b5d012593308a8ecc8bfacc5584225bcaca12c00"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "e0f656cefc58c8c7520e58eaec6096046e8bd518",
+      "message": "Initialize lovable experiment archive",
+      "author": "jabery123",
+      "author_date": "2026-12-16T16:28:27Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-16T16:28:27Z",
+      "tree_sha": "c9626bb7a79b4e7009d09f60c0bb8cb5d6dae267",
+      "parents": [
+        "92c597a99814118ad6de679d408a4475de61280e"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "3160bdea4710b44f79edcea086e8d82fae3faf10",
+      "message": "Initialize chatgpt experiment archive",
+      "author": "jabery123",
+      "author_date": "2026-12-16T16:28:29Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-16T16:28:29Z",
+      "tree_sha": "c9ce0bc4f45114b52d5b81be013e15bcaab4e6c3",
+      "parents": [
+        "e0f656cefc58c8c7520e58eaec6096046e8bd518"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "2cfb51fcc6764c38af39f1077d86f44cbaf85f68",
+      "message": "Initialize claude experiment archive",
+      "author": "jabery123",
+      "author_date": "2026-12-16T16:28:31Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-16T16:28:31Z",
+      "tree_sha": "4b000c594f90161bc8181310e63bd5bed6d884a0",
+      "parents": [
+        "3160bdea4710b44f79edcea086e8d82fae3faf10"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "3d2b5510443af237c3453902fb0a4664a17f949d",
+      "message": "docs(ai): add report.md",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:32:09Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:32:09Z",
+      "tree_sha": "11e3fd115da1c18ec459c3aceeb6e2f1dc7b731f",
+      "parents": [
+        "2cfb51fcc6764c38af39f1077d86f44cbaf85f68"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "42c2c053eb092ebccc9ae8a1e2c2775a0a467722",
+      "message": "docs(ai): add report.md",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:32:12Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:32:12Z",
+      "tree_sha": "be14f99da4348078c82a109b64bcdfd29482591f",
+      "parents": [
+        "3d2b5510443af237c3453902fb0a4664a17f949d"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "b7e1209137abeebba3c5e0799ff5b58e2d7969df",
+      "message": "docs(ai): add PROJECT_CONTEXT.fa.md",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:32:14Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:32:14Z",
+      "tree_sha": "043ebc832c929010cb4361dd9ec5c3db3a04fdd6",
+      "parents": [
+        "42c2c053eb092ebccc9ae8a1e2c2775a0a467722"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "10c6a5ee5da5e13c69d407dcbff6d7745a342c3e",
+      "message": "docs(ai): add FINDINGS_REGISTER.fa.md",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:32:17Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:32:17Z",
+      "tree_sha": "8f37dc5759ff913162b0fa8b97799f2b71fefbf1",
+      "parents": [
+        "b7e1209137abeebba3c5e0799ff5b58e2d7969df"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "783d5a0ccca64ef8d6d025e9d98e56a9b2e9414a",
+      "message": "docs(ai): add OPERATING_PROMPT.fa.md",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:32:20Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:32:20Z",
+      "tree_sha": "ea03f5fbce9a0d3537b96b11e7e683811f952d96",
+      "parents": [
+        "10c6a5ee5da5e13c69d407dcbff6d7745a342c3e"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "19cc7afc8e1ba3c79a120a1cfff98802d6b08451",
+      "message": "docs(ai): add CHANGELOG.md",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:32:22Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:32:22Z",
+      "tree_sha": "e1f03b11dade717da3c16ee0c4757afeae72ca94",
+      "parents": [
+        "783d5a0ccca64ef8d6d025e9d98e56a9b2e9414a"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "1dfd4a9d61018f7ed62c5801505956c842ea3878",
+      "message": "docs(ai): confirm booking status transition mismatch",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:32:51Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:32:51Z",
+      "tree_sha": "20ed993f461354e7f8f381138124a728e46a2c97",
+      "parents": [
+        "19cc7afc8e1ba3c79a120a1cfff98802d6b08451"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "6ca3d6ff68607323b26c92c940b420677c2f6e13",
+      "message": "docs(ai): document review archive and living project context",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:32:58Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:32:58Z",
+      "tree_sha": "adde020a680a934be4c91b49374879125adfd4dc",
+      "parents": [
+        "1dfd4a9d61018f7ed62c5801505956c842ea3878"
+      ],
+      "sources": [
+        "experiment/ai-comparison-archive"
+      ]
+    },
+    {
+      "sha": "a56b24774ee9a44a36e123b3b7d3fd4fb539c94c",
+      "message": "Add customer-safe booking suggestion projection",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:47:51Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:47:51Z",
+      "tree_sha": "22de456de1c6cf1314560f6c31e64bd41490a994",
+      "parents": [
+        "d53692ae1c365df637e5f724d639d7a68f1d0f36"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "4ac81c1a2fad628eeb89ddbc06e14883103d53bf",
+      "message": "Test private scheduling details are removed from public suggestions",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:47:53Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:47:53Z",
+      "tree_sha": "f6e3ec615f322696ff6c047ef3574f76fcd5e855",
+      "parents": [
+        "a56b24774ee9a44a36e123b3b7d3fd4fb539c94c"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "471a03a39f631b4a52b98e94215727f6d24f5b60",
+      "message": "Filter private scheduling details from public suggestions",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:48:19Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:48:19Z",
+      "tree_sha": "a559a66782c5c1d4e09ffcb536688a7017b4cce1",
+      "parents": [
+        "4ac81c1a2fad628eeb89ddbc06e14883103d53bf"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "71836e1909ad45fc666d12f588b77396c3817739",
+      "message": "Render customer-safe booking suggestion data",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:48:21Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:48:21Z",
+      "tree_sha": "e5bdc02c879bcc55a2ff2898fa29149edc0c096e",
+      "parents": [
+        "471a03a39f631b4a52b98e94215727f6d24f5b60"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "e4ce3cf5211e2f89d7524f84a8304be8f8b7afd9",
+      "message": "Document customer-safe booking suggestion response",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:48:30Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:48:30Z",
+      "tree_sha": "6990a72deb802944b26ae3c981b1904e5a89f5a7",
+      "parents": [
+        "71836e1909ad45fc666d12f588b77396c3817739"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "653cdf270da0fd42906b1ce17bd8948ca8c06609",
+      "message": "Type the customer-safe suggestion response",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:48:41Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:48:41Z",
+      "tree_sha": "8f425a4e705de66f78a94ef3704578313828b78f",
+      "parents": [
+        "e4ce3cf5211e2f89d7524f84a8304be8f8b7afd9"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "946ad87e5667c04fa1118a9206d36754bc068e3e",
+      "message": "Import the public suggestion response type",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:48:45Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:48:45Z",
+      "tree_sha": "a51efb0e8bc72c9c3495bb1f80ed810cadd49a63",
+      "parents": [
+        "653cdf270da0fd42906b1ce17bd8948ca8c06609"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "0ea658ae1fbcbbbea6249b4a394012f968bde72b",
+      "message": "Hide aggregate duration signals when durations are private",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:49:27Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:49:27Z",
+      "tree_sha": "93c2bffb80e1e2cdfc8f3ec11f7bb67947a0f90f",
+      "parents": [
+        "946ad87e5667c04fa1118a9206d36754bc068e3e"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "1c10faa869d9c8aa553e2252b0234ab8e3dbd9cf",
+      "message": "Cover aggregate duration and ranking privacy",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:49:29Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:49:29Z",
+      "tree_sha": "db35ea18a0736d334e3276aef684f2e43d5d4069",
+      "parents": [
+        "0ea658ae1fbcbbbea6249b4a394012f968bde72b"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "16d26adec52e241f5147b9d0bef48f45995babd2",
+      "message": "Avoid displaying aggregate duration when hidden",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:49:31Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:49:31Z",
+      "tree_sha": "5d713200e07407eec833877d2b2ab6eaf85b31ec",
+      "parents": [
+        "1c10faa869d9c8aa553e2252b0234ab8e3dbd9cf"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "f08456bb2f4ad0855e79a01d9052b20f8c4ac6b2",
+      "message": "Clarify hidden aggregate duration behavior",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:49:33Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:49:33Z",
+      "tree_sha": "39b08a9fd56910bf660baeb30d41559e963293fb",
+      "parents": [
+        "16d26adec52e241f5147b9d0bef48f45995babd2"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "1724dd9a2e366408f38370baa00d0f020760bb98",
+      "message": "Guard duration rendering when public end time is hidden",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:49:45Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:49:45Z",
+      "tree_sha": "9d95d82138cc783cc35aef52f3eeaf1170c4cde8",
+      "parents": [
+        "f08456bb2f4ad0855e79a01d9052b20f8c4ac6b2"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "3e5480eb277117c0bf2d26bceb596b923069804f",
+      "message": "Clarify the public suggestion privacy contract",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:49:47Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:49:47Z",
+      "tree_sha": "becf1c482205fe320d931e8567ac3a0b048059be",
+      "parents": [
+        "1724dd9a2e366408f38370baa00d0f020760bb98"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "ea0757493c3e4d5eda33b0518b715011ee6e5a83",
+      "message": "Add persistent AI development hand-off log",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:50:18Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:50:18Z",
+      "tree_sha": "a17bdc11a15e0568f6b6f14075501576f3ece7b2",
+      "parents": [
+        "3e5480eb277117c0bf2d26bceb596b923069804f"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "c23dfc320b1ff45d1c9e57bc225890176158def9",
+      "message": "Require task-scoped work and prior-log review from AI contributors",
+      "author": "jabery123",
+      "author_date": "2026-12-17T12:50:20Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-17T12:50:20Z",
+      "tree_sha": "a5b5a6b843bf3ae678eda8a59dc5b315bcfb026c",
+      "parents": [
+        "ea0757493c3e4d5eda33b0518b715011ee6e5a83"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "f2c519149c46febaa74c50c0d6cb8ceb98b2d4a5",
+      "message": "Specialist self-service v2: transactional hours/service functions, same-salon triggers, station checks (schema proposal 0006, not applied)",
+      "author": "Hark",
+      "author_date": "2026-12-17T15:39:05Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-17T15:39:05Z",
+      "tree_sha": "c82f9ac9f0ff71bcdae689cdb1ec682093d9f5fa",
+      "parents": [
+        "c23dfc320b1ff45d1c9e57bc225890176158def9"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "48c88a8d1c634cd8a1af9cd2c1f378d07f185452",
+      "message": "docs: record push and draft PR #2 in ai-work-log",
+      "author": "Hark",
+      "author_date": "2026-12-17T16:14:12Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-17T16:14:12Z",
+      "tree_sha": "23375ea228c00c7fab196e29b7de62c6ce56729e",
+      "parents": [
+        "f2c519149c46febaa74c50c0d6cb8ceb98b2d4a5"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "0a52e1ebd3e87a570d6e0880aeb1144d802f4086",
+      "message": "0006: specialists can read their own salon_members row (fix from PR #2 review) + checks and tests",
+      "author": "Hark",
+      "author_date": "2026-12-17T16:55:03Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-17T16:55:03Z",
+      "tree_sha": "f784fad8c3b5abe2958f5b11d6a22a4d9d001b82",
+      "parents": [
+        "48c88a8d1c634cd8a1af9cd2c1f378d07f185452"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "5a62a7ed7fbb9d5f134e4e7c6a63cc6382049c9f",
+      "message": "Restrict public work hours to active salons and specialists\n\nCo-authored-by: jabery123 <46906195+jabery123@users.noreply.github.com>",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-17T16:56:45Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-17T16:56:45Z",
+      "tree_sha": "92fe14529a89ca81849f085514ece52cad65b55a",
+      "parents": [
+        "d53692ae1c365df637e5f724d639d7a68f1d0f36"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "9c73302279aaeff6d9a4ea8f67792969ff8fa774",
+      "message": "Integrate Hark specialist settings in isolated draft and record validation gaps\n\nCo-authored-by: jabery123 <46906195+jabery123@users.noreply.github.com>",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-17T17:49:33Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-17T17:49:33Z",
+      "tree_sha": "46516e59989fad636bf943cd7e7af0d1284a717c",
+      "parents": [
+        "5a62a7ed7fbb9d5f134e4e7c6a63cc6382049c9f"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "877cdb58070c884c247f65b30fecd12025009f19",
+      "message": "db: 0007 registration, membership by user id, salon approval, review, audit, private files; move 0006 into drizzle/migrations; check-0007 (PGlite)",
+      "author": "Hark",
+      "author_date": "2026-12-17T19:03:14Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-17T19:03:14Z",
+      "tree_sha": "a71e6f318eec036e1ba804081a33c5c653363c74",
+      "parents": [
+        "0a52e1ebd3e87a570d6e0880aeb1144d802f4086"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "41849f283e9ca8941fe1acda00caf3a53fdeddc5",
+      "message": "server: registration, onboarding, invitations, admin review and customer booking functions; listMySalons/salonAccess read memberships by user id and status",
+      "author": "Hark",
+      "author_date": "2026-12-17T19:08:23Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-17T19:08:23Z",
+      "tree_sha": "9bfb159af325243ae521c01c02985494a224d15a",
+      "parents": [
+        "877cdb58070c884c247f65b30fecd12025009f19"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "39a675dc405e61f75a0fc3cf44b91d5a1475fc9c",
+      "message": "ui: email sign-up, account page, salon registration and onboarding, central admin review; tests and docs",
+      "author": "Hark",
+      "author_date": "2026-12-17T19:16:10Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-17T19:16:10Z",
+      "tree_sha": "b6e0e145cf71eb98975271c41373f7ad811c75d9",
+      "parents": [
+        "41849f283e9ca8941fe1acda00caf3a53fdeddc5"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "7f4d8a045fa75aa0d8da0974c3523c3da4d8de9f",
+      "message": "Sync Database migrations and types",
+      "author": "gpt-engineer-app[bot]",
+      "author_date": "2026-12-18T09:51:47Z",
+      "committer": "gpt-engineer-app[bot]",
+      "committer_date": "2026-12-18T09:51:47Z",
+      "tree_sha": "c6b8e19d33ecd3512c04a4db56b7064a1174752c",
+      "parents": [
+        "9c73302279aaeff6d9a4ea8f67792969ff8fa774"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "c13ec94034b2ca2d92c6306804bbd795215c767f",
+      "message": "db: 0008 review rules (test flags, owner fields, verified mobile, one review per field, audited admin edit) + check-0008; pin check-0007 to 0007",
+      "author": "Hark",
+      "author_date": "2026-12-18T13:02:18Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T13:02:18Z",
+      "tree_sha": "a15ec1d47abf68b95ce603dd6412f63d6da88738",
+      "parents": [
+        "39a675dc405e61f75a0fc3cf44b91d5a1475fc9c"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "6736d07ff5d90bb0486991bb978aff35727d5686",
+      "message": "ui: admin edit form and unified field reviews; tests; docs",
+      "author": "Hark",
+      "author_date": "2026-12-18T13:02:19Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T13:02:19Z",
+      "tree_sha": "6c2cb6b055960d03f1ef5197f7e126de3bb41794",
+      "parents": [
+        "c13ec94034b2ca2d92c6306804bbd795215c767f"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "15eb1520aedd8e27bba2fdad63acd177ed21ce89",
+      "message": "app: book from the customer account, /bookings page with cancel, guest booking kept unlinked; tests and docs",
+      "author": "Hark",
+      "author_date": "2026-12-18T13:19:18Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T13:19:18Z",
+      "tree_sha": "d0fbc849c71d924fbf10766ffc26e5a03697a834",
+      "parents": [
+        "91840f80255309cd3fd935b9a6d1f9ba7b46e4cd"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "91840f80255309cd3fd935b9a6d1f9ba7b46e4cd",
+      "message": "db: 0009 customer bookings (account booking from profile, my_bookings, cancel under salon rule) + check-0009",
+      "author": "Hark",
+      "author_date": "2026-12-18T13:19:18Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T13:19:18Z",
+      "tree_sha": "b09a2fb2f631fee825bf71a240e4a64b44dae176",
+      "parents": [
+        "6736d07ff5d90bb0486991bb978aff35727d5686"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "062fbe79587bb1729d0962ded6691b6bc8260a15",
+      "message": "booking: signed-in customer whose account fails to load gets an error with retry, never guest mode; tests",
+      "author": "Hark",
+      "author_date": "2026-12-18T13:29:12Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T13:29:12Z",
+      "tree_sha": "8486ab8119824ef992bc7e01d2713cf976226ebf",
+      "parents": [
+        "15eb1520aedd8e27bba2fdad63acd177ed21ce89"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "bd59f4e3cc4c3add9595489400194fa3e4130a49",
+      "message": "engine/app: clip specialist hours to salon open time; salon hours and holidays screen (Persian, RTL, Jalali); tests and docs",
+      "author": "Hark",
+      "author_date": "2026-12-18T13:44:44Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T15:42:29Z",
+      "tree_sha": "847fe904540261401b4a252eeab975a9ab6e5c42",
+      "parents": [
+        "5e7050cef2788f482b16448ce4d7deaf7f325db8"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "5e7050cef2788f482b16448ce4d7deaf7f325db8",
+      "message": "db: 0010 salon operating hours and holidays (manager-only, RLS, booking guard, specialist hours inside salon hours) + check-0010",
+      "author": "Hark",
+      "author_date": "2026-12-18T13:44:44Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T15:42:29Z",
+      "tree_sha": "59c07d75bb59a44a8e16c32332fdbdb59453412f",
+      "parents": [
+        "1247b0f8609c747856708c820fedeeb9c9173616"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "e44078dddcd9120bd8026d6964173fe4e9ab6c30",
+      "message": "Prevent signed-in booking from falling back to guest",
+      "author": "jabery123",
+      "author_date": "2026-12-18T13:55:37Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T13:55:37Z",
+      "tree_sha": "041d96e52506c53622d865553d10ad23683f6a74",
+      "parents": [
+        "062fbe79587bb1729d0962ded6691b6bc8260a15"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "3d45c576d37bb693da4183ca7b51e5aa934db12d",
+      "message": "Test unavailable account and auth states cannot become guest bookings",
+      "author": "jabery123",
+      "author_date": "2026-12-18T13:55:48Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T13:55:48Z",
+      "tree_sha": "e462658bb5c1b052db014d3ff9b7d237f134b2d4",
+      "parents": [
+        "e44078dddcd9120bd8026d6964173fe4e9ab6c30"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "0fc28972549e97525cee01b65f6b0cdf2702e924",
+      "message": "Require confirmed signed-out auth state before guest mode",
+      "author": "jabery123",
+      "author_date": "2026-12-18T13:56:13Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T13:56:13Z",
+      "tree_sha": "3b8f5ad3f3c20e8bb94f6d264b7b216d5df78a4c",
+      "parents": [
+        "3d45c576d37bb693da4183ca7b51e5aa934db12d"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "e42ff391ea47693a51f2cde8989e69cc7e72d557",
+      "message": "style: prettier line wrap in useBookingAccount (lint fix only)",
+      "author": "Hark",
+      "author_date": "2026-12-18T14:02:38Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T14:02:38Z",
+      "tree_sha": "be773f243f159e64e2baf90b11137f7748231df5",
+      "parents": [
+        "0fc28972549e97525cee01b65f6b0cdf2702e924"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "f28baa1638449ac63a6eacb7a45b83e8fc41e29c",
+      "message": "Prevent stale session snapshot overriding auth events",
+      "author": "jabery123",
+      "author_date": "2026-12-18T15:34:02Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T15:34:02Z",
+      "tree_sha": "57358900d3190e143e191f9a692a900db7fe97c0",
+      "parents": [
+        "e42ff391ea47693a51f2cde8989e69cc7e72d557"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "1247b0f8609c747856708c820fedeeb9c9173616",
+      "message": "Cover auth event and session snapshot race conditions",
+      "author": "jabery123",
+      "author_date": "2026-12-18T15:34:13Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T15:34:13Z",
+      "tree_sha": "a63b23e54066b370d1e86032d8fb236a76451815",
+      "parents": [
+        "f28baa1638449ac63a6eacb7a45b83e8fc41e29c"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "6776be2386594c4d5792edabe800865bb31d930a",
+      "message": "auth: forgot password, reset from email link, change password in account (Supabase Auth, Persian RTL); tests and docs",
+      "author": "Hark",
+      "author_date": "2026-12-18T16:53:03Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T16:53:03Z",
+      "tree_sha": "a95dad8f6d616218cb9fc5624b1c374fe8ae3900",
+      "parents": [
+        "bd59f4e3cc4c3add9595489400194fa3e4130a49"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "f5fc57bb5f4354b99f86404d0e0fe7403b7278cd",
+      "message": "fix(auth): require recovery event before password reset",
+      "author": "jabery123",
+      "author_date": "2026-12-18T16:59:48Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T16:59:48Z",
+      "tree_sha": "25ca3f9a3223b28e031ecc642b4f8e70c5cd6c35",
+      "parents": [
+        "6776be2386594c4d5792edabe800865bb31d930a"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "f07bd8c0bb67304749139f4d802b60d3c3f8c6c6",
+      "message": "test(auth): reject ordinary session on invalid recovery code",
+      "author": "jabery123",
+      "author_date": "2026-12-18T16:59:52Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T16:59:52Z",
+      "tree_sha": "7d90505594457ee111d1fe46f0be92b1d16c7074",
+      "parents": [
+        "f5fc57bb5f4354b99f86404d0e0fe7403b7278cd"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "3cafc941e6f027fc2fe7f27930a0e89dc2afb54b",
+      "message": "fix(auth): report session revocation failures accurately",
+      "author": "jabery123",
+      "author_date": "2026-12-18T17:00:13Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T17:00:13Z",
+      "tree_sha": "2150db52b731b93bd0c8fc0b671d828feb67106c",
+      "parents": [
+        "f07bd8c0bb67304749139f4d802b60d3c3f8c6c6"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "cf816ff0c3c72eb285fd88d4140faeee96785eee",
+      "message": "test(auth): cover failed session revocation feedback",
+      "author": "jabery123",
+      "author_date": "2026-12-18T17:00:20Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T17:00:20Z",
+      "tree_sha": "4d032d0da12bfe041bc237c83d1ba31fe8fa6b89",
+      "parents": [
+        "3cafc941e6f027fc2fe7f27930a0e89dc2afb54b"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "adbfcacbc518a09af5837a7dbd26e09dc7a798ca",
+      "message": "docs(auth): document email password recovery flows",
+      "author": "jabery123",
+      "author_date": "2026-12-18T17:00:33Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T17:00:33Z",
+      "tree_sha": "7171870dd501e4c87b517a79fb48c69c7ff2289e",
+      "parents": [
+        "cf816ff0c3c72eb285fd88d4140faeee96785eee"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "0ce46ed87bb8585464a11196e1cc9d843dfb7690",
+      "message": "fix(auth): reset form also opens for a fresh recovery-token session (event can fire before the page subscribes); forged links still refused; tests",
+      "author": "Hark",
+      "author_date": "2026-12-18T17:09:26Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T17:09:26Z",
+      "tree_sha": "3268ca2831cea0d3ffd397fb0bfed8a6e4964e74",
+      "parents": [
+        "adbfcacbc518a09af5837a7dbd26e09dc7a798ca"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "a5da25f58357fca6c3fdb2cbeb5768eff8abf49f",
+      "message": "app: people screen (invite, cancel, roles, remove/leave, history); staff page uses 0011 functions; tests and docs",
+      "author": "Hark",
+      "author_date": "2026-12-18T17:20:28Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T17:20:28Z",
+      "tree_sha": "4c19c0c9669851ee8a71a6db408346b24764c867",
+      "parents": [
+        "26f5367a24c98c87e8a4a3971c510974230b9ea6"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "26f5367a24c98c87e8a4a3971c510974230b9ea6",
+      "message": "db: 0011 membership lifecycle (cancel, one live row, member history, last-owner guard, functions only) + check-0011",
+      "author": "Hark",
+      "author_date": "2026-12-18T17:20:28Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T17:20:28Z",
+      "tree_sha": "f9ba79c69bb87ef5ab8ed2174647676e55fe11fc",
+      "parents": [
+        "0ce46ed87bb8585464a11196e1cc9d843dfb7690"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "ff48f0447335762d3b1695fabdc064d5064191fb",
+      "message": "db: 0011 history note only on removal (no forged notes); check-0011 adds re-invite after cancel, privilege checks and --pg real PostgreSQL concurrency checks",
+      "author": "Hark",
+      "author_date": "2026-12-18T17:57:20Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-18T17:57:20Z",
+      "tree_sha": "409748c51ae14900c7c21bc9461c737f98415b3a",
+      "parents": [
+        "a5da25f58357fca6c3fdb2cbeb5768eff8abf49f"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "fc6f3c337ff3ab84498fb32193c8e60f1cadcc39",
+      "message": "docs: 0012 in PROJECT_GUIDE and the work log with run results\n\nCo-authored-by: Perplexity <noreply@perplexity.ai>",
+      "author": "jabery123",
+      "author_date": "2026-12-18T21:13:43Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T21:13:43Z",
+      "tree_sha": "255eddcbe44349041b9c105e3116b6c6c565eb83",
+      "parents": [
+        "89fa5724ad295a59c596c430abe48722ad1dc61d"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "89fa5724ad295a59c596c430abe48722ad1dc61d",
+      "message": "app: /admin/fields screen, shared field rules and phone fixture, value checks in the owner form and saveOnboarding\n\nNeeds migration 0012 applied with it.\n\nCo-authored-by: Perplexity <noreply@perplexity.ai>",
+      "author": "jabery123",
+      "author_date": "2026-12-18T21:13:43Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T21:13:43Z",
+      "tree_sha": "784ef0b08d5325387e04c07c4bfa5d552139012c",
+      "parents": [
+        "9e7fa42e42c2d404133913370fc3f1a17bcd1b42"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "9e7fa42e42c2d404133913370fc3f1a17bcd1b42",
+      "message": "db: 0012 registration field management (admin-only functions, reason check, locks, 60 active fields, value kinds, phone normalisation); check-0012 with --pg concurrency checks\n\nNot applied to any database.\n\nCo-authored-by: Perplexity <noreply@perplexity.ai>",
+      "author": "jabery123",
+      "author_date": "2026-12-18T21:13:43Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T21:13:43Z",
+      "tree_sha": "ac3faafca9d081502efab733fbf1630b8ea8e2d2",
+      "parents": [
+        "ff48f0447335762d3b1695fabdc064d5064191fb"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "4d15e7b448160b2fc5732382bed3668a9dd3398a",
+      "message": "db: salon_public_details shows reviewed fields only when accepted; check-0012 anon tests per review state\n\n0012 still not applied to any database.\n\nCo-authored-by: Perplexity <noreply@perplexity.ai>",
+      "author": "jabery123",
+      "author_date": "2026-12-18T21:22:19Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-18T21:22:19Z",
+      "tree_sha": "2e76e734d0db3af727cbce5b31aefa2ddb65a05c",
+      "parents": [
+        "fc6f3c337ff3ab84498fb32193c8e60f1cadcc39"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "edbfac712ebc6a12d9982b10cf91f715aa9b4e1b",
+      "message": "db: port chain migrations onto main as 0009-0014, add 0015-0017 Supabase privilege and bucket fixes; real staging integration checks",
+      "author": "Hark",
+      "author_date": "2026-12-19T16:23:31Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-19T16:23:31Z",
+      "tree_sha": "2888d8081d0f2c5c99335724643398b30cdc855f",
+      "parents": [
+        "7f4d8a045fa75aa0d8da0974c3523c3da4d8de9f"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "e44b1176df3a934197f197bdc9983ffef21d38cb",
+      "message": "integrate PRs #1-#8 feature code onto the PR #9 migration path (0000-0017); typed client, types.ts from schema 0017, casts removed",
+      "author": "Hark",
+      "author_date": "2026-12-19T22:14:11Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-19T22:14:11Z",
+      "tree_sha": "6e5515c25be55646cce232ec536a109d45c63efa",
+      "parents": [
+        "edbfac712ebc6a12d9982b10cf91f715aa9b4e1b",
+        "4d15e7b448160b2fc5732382bed3668a9dd3398a"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "2165882acf66429befc0697f71b35c0cfd8e58a5",
+      "message": "cleanup: typed salon column access, one manager-invite path, remove missing-migration fallbacks, check scripts on the 0000-0017 numbering",
+      "author": "Hark",
+      "author_date": "2026-12-19T22:28:32Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-19T22:28:32Z",
+      "tree_sha": "7b02d2b77091126730f920fa0c523027b749f2c2",
+      "parents": [
+        "e44b1176df3a934197f197bdc9983ffef21d38cb"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "7aedc197bae56570af94f4361ea222e9ee28d24c",
+      "message": "format: prettier on the four files ESLint reported (no code change)",
+      "author": "Hark",
+      "author_date": "2026-12-19T22:28:33Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-19T22:28:33Z",
+      "tree_sha": "df0fff6e1c6b3bf209e061368c0a767eea1a35a3",
+      "parents": [
+        "2165882acf66429befc0697f71b35c0cfd8e58a5"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "b6489075d0b1b2ff870e2284e30b351dbbfa91c4",
+      "message": "fix(registration): fail closed on unknown salon status",
+      "author": "jabery123",
+      "author_date": "2026-12-19T23:41:54Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-19T23:41:54Z",
+      "tree_sha": "673c8c476c4222f99a74bc4f54dd74ca4d64a7a1",
+      "parents": [
+        "7aedc197bae56570af94f4361ea222e9ee28d24c"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "93e278076f0183c29c0c725dbdf8c5750d77ff29",
+      "message": "test(registration): reject unknown salon statuses",
+      "author": "jabery123",
+      "author_date": "2026-12-19T23:42:30Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-19T23:42:30Z",
+      "tree_sha": "fb3bb3c32953c5ee0ca8c7fd693622ec90243a28",
+      "parents": [
+        "b6489075d0b1b2ff870e2284e30b351dbbfa91c4"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "6cbe4e5efb352a7f558d3d68cd1af859f0c51e6e",
+      "message": "ci: run quality checks on integration branch",
+      "author": "jabery123",
+      "author_date": "2026-12-19T23:46:40Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-19T23:46:40Z",
+      "tree_sha": "22e55441e1a8790615fa520b0bcf33ff8ebddb05",
+      "parents": [
+        "93e278076f0183c29c0c725dbdf8c5750d77ff29"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "733b933b505fc9db5821e47febe733bdf133d239",
+      "message": "ci: lint only files changed in integration PR",
+      "author": "jabery123",
+      "author_date": "2026-12-19T23:52:14Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-19T23:52:14Z",
+      "tree_sha": "eef4fa86627790a594cf1f13d33e36e7fdfb0bd0",
+      "parents": [
+        "6cbe4e5efb352a7f558d3d68cd1af859f0c51e6e"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "93b685fed71e410b253b1082f51d6e851282e975",
+      "message": "ci: lint changed files without reformatting legacy baseline",
+      "author": "jabery123",
+      "author_date": "2026-12-19T23:52:55Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-19T23:52:55Z",
+      "tree_sha": "ebbc89a5164c4f24b6346b8b124d5e2d6d3a4f54",
+      "parents": [
+        "733b933b505fc9db5821e47febe733bdf133d239"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "979c19ab0017af6d3d385729623afe5a463db138",
+      "message": "ci: exclude generated Supabase types from formatting lint",
+      "author": "jabery123",
+      "author_date": "2026-12-19T23:59:01Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-19T23:59:01Z",
+      "tree_sha": "9ee9ec9996e6858843c6bcfb490bbef484c6b06c",
+      "parents": [
+        "93b685fed71e410b253b1082f51d6e851282e975"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "19e14eb8b36f8b546b9b91a4eb5ee8faefedfb59",
+      "message": "ci: fix changed-file lint workflow and exclude generated types",
+      "author": "jabery123",
+      "author_date": "2026-12-19T23:59:50Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-19T23:59:50Z",
+      "tree_sha": "ba2e6788977dbfffba24df9ed8191884a1c67aba",
+      "parents": [
+        "979c19ab0017af6d3d385729623afe5a463db138"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "6fe21b4a53599015157fa59cb7377396adf7aba0",
+      "message": "ci: automate PGlite schema contract checks",
+      "author": "jabery123",
+      "author_date": "2026-12-20T00:05:40Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-20T00:05:40Z",
+      "tree_sha": "c00f5b9373713852bd0a0832cb8195420f1526dc",
+      "parents": [
+        "19e14eb8b36f8b546b9b91a4eb5ee8faefedfb59"
+      ],
+      "sources": [
+        "qa/staging-contract-ci-2026-12-20"
+      ]
+    },
+    {
+      "sha": "979bacc204d5aff3dffb11fd34cc04876d24f9b2",
+      "message": "ci: include PGlite migration and RLS contract checks",
+      "author": "jabery123",
+      "author_date": "2026-12-20T00:05:54Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-20T00:05:54Z",
+      "tree_sha": "93132112634059642d79abd1150044578249093e",
+      "parents": [
+        "6fe21b4a53599015157fa59cb7377396adf7aba0"
+      ],
+      "sources": [
+        "qa/staging-contract-ci-2026-12-20"
+      ]
+    },
+    {
+      "sha": "dedbedc5008f22e2201e6b39959734c7690b7c04",
+      "message": "ci: consolidate schema checks into branch CI",
+      "author": "jabery123",
+      "author_date": "2026-12-20T00:05:56Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-20T00:05:56Z",
+      "tree_sha": "4901c4b66c14fee78da28ff3e5af021bcfb49cd3",
+      "parents": [
+        "979bacc204d5aff3dffb11fd34cc04876d24f9b2"
+      ],
+      "sources": [
+        "qa/staging-contract-ci-2026-12-20"
+      ]
+    },
+    {
+      "sha": "9bfc6f12ab4cb6069ce071b83aa1c2d097794400",
+      "message": "test: skip obsolete pre-auth PGlite harness",
+      "author": "jabery123",
+      "author_date": "2026-12-20T00:16:40Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-20T00:16:40Z",
+      "tree_sha": "2d5ba6c18828524d46e797306c439059cb7969ac",
+      "parents": [
+        "dedbedc5008f22e2201e6b39959734c7690b7c04"
+      ],
+      "sources": [
+        "qa/staging-contract-ci-2026-12-20"
+      ]
+    },
+    {
+      "sha": "4c0a362e815a2af04ff2761c237c2c91de39a364",
+      "message": "MVP launch readiness: Persian labels, Jalali dates, settings navigation, upload button, lint autofix",
+      "author": "jabery123",
+      "author_date": "2026-12-20T01:53:41Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-20T01:53:41Z",
+      "tree_sha": "deaf8bcebce704ce2bf8c1f7f6957e736ce42d66",
+      "parents": [
+        "19e14eb8b36f8b546b9b91a4eb5ee8faefedfb59"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "b79398dcaebd02b72707a37c1f08bb8ee2e583aa",
+      "message": "fix(dates): show Jalali registration dates on the Tehran day, keep Persian timestamps right-to-left",
+      "author": "Hark",
+      "author_date": "2026-12-20T02:46:06Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-20T02:46:06Z",
+      "tree_sha": "33c9cec83fed37f1ab987c4444bc9ddda002fbda",
+      "parents": [
+        "4c0a362e815a2af04ff2761c237c2c91de39a364"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "9a616acaf99730b00a79e2a114214f729592583c",
+      "message": "test(staging): real browser checks for booking and password reset; CI on mvp/launch-readiness; docs",
+      "author": "Hark",
+      "author_date": "2026-12-20T02:49:58Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-20T02:49:58Z",
+      "tree_sha": "0e092e4e19b9a399d6f6336c52f580b92f14819e",
+      "parents": [
+        "b79398dcaebd02b72707a37c1f08bb8ee2e583aa"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "0cd9a3e9ac621bee794013ac75954df1e154edef",
+      "message": "format: prettier on the new staging e2e scripts (no code change)",
+      "author": "Hark",
+      "author_date": "2026-12-20T02:51:38Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-20T02:51:38Z",
+      "tree_sha": "aa8c86396de8ec41bafee382be18170e077bfad7",
+      "parents": [
+        "9a616acaf99730b00a79e2a114214f729592583c"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "4f3fae2d6c233df9a7ee417a2f0af11011085dc7",
+      "message": "Configure Nitro for standalone Node VPS deployment",
+      "author": "jabery123",
+      "author_date": "2026-12-26T06:26:49Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T06:26:49Z",
+      "tree_sha": "ea2139e3dfeea971ac44563d91e2bb463e494993",
+      "parents": [
+        "0cd9a3e9ac621bee794013ac75954df1e154edef"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "da0efc2f4e60066f12542f1aa03a5d1078b42377",
+      "message": "Add Arvan VPS Docker deployment",
+      "author": "jabery123",
+      "author_date": "2026-12-26T06:26:54Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T06:26:54Z",
+      "tree_sha": "b603b91fe92bfca47a7bc6dd92d3b8339b8139f2",
+      "parents": [
+        "4f3fae2d6c233df9a7ee417a2f0af11011085dc7"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "52d3202baf6d9d6a1648ba2963933dedf62e2859",
+      "message": "Add Arvan VPS Docker deployment",
+      "author": "jabery123",
+      "author_date": "2026-12-26T06:26:56Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T06:26:56Z",
+      "tree_sha": "6668bb52100e6b7370816946c55c20d746cb8dc4",
+      "parents": [
+        "da0efc2f4e60066f12542f1aa03a5d1078b42377"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "e308c4864898bfdc68d1f76f6e1d9ccb45644a14",
+      "message": "Add Arvan VPS Docker deployment",
+      "author": "jabery123",
+      "author_date": "2026-12-26T06:26:57Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T06:26:57Z",
+      "tree_sha": "b0435cdd20637d69443f56dae9b543bdd7bbd901",
+      "parents": [
+        "52d3202baf6d9d6a1648ba2963933dedf62e2859"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "96b12d13fcd6505a9799934d9e4e46ba3b8090dd",
+      "message": "Add Arvan VPS Docker deployment",
+      "author": "jabery123",
+      "author_date": "2026-12-26T06:26:59Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T06:26:59Z",
+      "tree_sha": "8e3a37fab572e3227f5b0aca65ee0b308264318d",
+      "parents": [
+        "e308c4864898bfdc68d1f76f6e1d9ccb45644a14"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "a04f6f6cfbb01499ffdddfa7899ce2f6263e98a7",
+      "message": "Provision staging environment during VPS deployment",
+      "author": "jabery123",
+      "author_date": "2026-12-26T06:27:12Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T06:27:12Z",
+      "tree_sha": "d47f208fedf79531646e3702392dd9eb8ee7409a",
+      "parents": [
+        "96b12d13fcd6505a9799934d9e4e46ba3b8090dd"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "afe0ba21798997a7db635470f45b931ebce5e8a4",
+      "message": "ci: add safe SalonOS VPS preflight workflow",
+      "author": "jabery123",
+      "author_date": "2026-12-26T07:37:19Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T07:37:19Z",
+      "tree_sha": "67c6a94a465cc925c7b6f718b690ccfb693701db",
+      "parents": [
+        "7f4d8a045fa75aa0d8da0974c3523c3da4d8de9f"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "e1685f97ad6ac74bb2977447e58ade467f1b0787",
+      "message": "fix: avoid shell variable escaping in preflight checks",
+      "author": "jabery123",
+      "author_date": "2026-12-26T07:37:25Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T07:37:25Z",
+      "tree_sha": "67c6a94a465cc925c7b6f718b690ccfb693701db",
+      "parents": [
+        "afe0ba21798997a7db635470f45b931ebce5e8a4"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "aa987d6cd9c352c0d288fbce1e5889d1cfc8f15d",
+      "message": "fix: correct preflight env name checks",
+      "author": "jabery123",
+      "author_date": "2026-12-26T07:37:30Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T07:37:30Z",
+      "tree_sha": "6a179bca614fdb0e80ee0e10ca37831cf9ccd26f",
+      "parents": [
+        "e1685f97ad6ac74bb2977447e58ade467f1b0787"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "fc6d66dc7ec4171a37886282e460573006fb740f",
+      "message": "fix: preserve newline parsing in preflight checks",
+      "author": "jabery123",
+      "author_date": "2026-12-26T07:37:37Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T07:37:37Z",
+      "tree_sha": "f54a1f1b539a9dd61e11f2d8275b94e810f50d63",
+      "parents": [
+        "aa987d6cd9c352c0d288fbce1e5889d1cfc8f15d"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "c7c82e8138a318534aa49b1a855af29b35598dd3",
+      "message": "chore: ignore VPS production environment file",
+      "author": "jabery123",
+      "author_date": "2026-12-26T07:37:53Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T07:37:53Z",
+      "tree_sha": "26576ebc814de148bb0cc546b019c908c522ceb6",
+      "parents": [
+        "a04f6f6cfbb01499ffdddfa7899ce2f6263e98a7"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "7c5ca45ce5c41286abb8bbfc63cd7449871707b9",
+      "message": "ci: support passphrase-protected VPS SSH key",
+      "author": "jabery123",
+      "author_date": "2026-12-26T07:43:09Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T07:43:09Z",
+      "tree_sha": "8603384eda636975308b914f1dc1b2a911371fae",
+      "parents": [
+        "fc6d66dc7ec4171a37886282e460573006fb740f"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "f4c8e74f4a2b70aec57ada6f25207ecb26c36b9f",
+      "message": "Make SSH preflight report account safely and continue checks",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:01:12Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:01:12Z",
+      "tree_sha": "258684756a176420ae2ab9742965b01f0cc918eb",
+      "parents": [
+        "7c5ca45ce5c41286abb8bbfc63cd7449871707b9"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "142af5f0d8a1ba29d49d4f66910a18444d396a61",
+      "message": "Fix VPS preflight remote shell script",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:05:49Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:05:49Z",
+      "tree_sha": "91509bf520c96b3f6704df4e1173cc987fb42600",
+      "parents": [
+        "f4c8e74f4a2b70aec57ada6f25207ecb26c36b9f"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "866f1f1692ead00551add51f93c547b934b49edd",
+      "message": "Run VPS preflight automatically after workflow fix",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:05:54Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:05:54Z",
+      "tree_sha": "044f5d8bf9a87cbf40164fd7a07fee8826adf5f2",
+      "parents": [
+        "142af5f0d8a1ba29d49d4f66910a18444d396a61"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "77c9064e61330a6c916e13e0126a002f7e7b86ae",
+      "message": "chore: disable automatic preflight on main pushes",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:15:51Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:15:51Z",
+      "tree_sha": "91509bf520c96b3f6704df4e1173cc987fb42600",
+      "parents": [
+        "866f1f1692ead00551add51f93c547b934b49edd"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "37137297d6452457452d9877ee52a463f02dd1ba",
+      "message": "chore: inspect VPS ownership and Docker permissions",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:16:55Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:16:55Z",
+      "tree_sha": "2f6edb231ec7a617b2626a335d8723d6eeaf5a8a",
+      "parents": [
+        "77c9064e61330a6c916e13e0126a002f7e7b86ae"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "9e79c73d9027167ff19613a8bfa7993779555a00",
+      "message": "chore: keep VPS diagnostics manual only",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:17:05Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:17:05Z",
+      "tree_sha": "308356dde44f78323a941c7918dd8ad1fe0130fd",
+      "parents": [
+        "37137297d6452457452d9877ee52a463f02dd1ba"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "f0d83177c92c0c1ad1287eca9b6c6f500b1c1196",
+      "message": "ops: enable verified Arvan deployment",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:33:39Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:33:39Z",
+      "tree_sha": "ad24464ef6a38f20ff947701d86aaa61acef9955",
+      "parents": [
+        "c7c82e8138a318534aa49b1a855af29b35598dd3"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "4da7ff41c1d69dbbabb623fc05d8aa5d8f8f0cdf",
+      "message": "ops: keep Arvan deployment manual after launch trigger",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:33:47Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:33:47Z",
+      "tree_sha": "a799318bc2c3053dce09a8b5ed684db54215755c",
+      "parents": [
+        "f0d83177c92c0c1ad1287eca9b6c6f500b1c1196"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "7b63fc7875458d911755b55689a10588231ab08b",
+      "message": "chore: add temporary Arvan domain connectivity check",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:43:10Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:43:10Z",
+      "tree_sha": "ab2d55ab7ea347bcb05e1ce7c87b1e816d8fa547",
+      "parents": [
+        "4da7ff41c1d69dbbabb623fc05d8aa5d8f8f0cdf"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "c4c0f62943b2195107b18fc67953e00e59f4c411",
+      "message": "ci: inspect Arvan test domain after deployment",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:43:23Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:43:23Z",
+      "tree_sha": "0e5fd33aaa6d4ed924937f2ec086d36460d973fd",
+      "parents": [
+        "7b63fc7875458d911755b55689a10588231ab08b"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "3110bb9fcb97d30243f639a36a32e32e6334debc",
+      "message": "ci: enable domain verification workflow trigger",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:43:32Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:43:32Z",
+      "tree_sha": "2e69a384cb00c841ebc604a6ed895d6a1cf2f2ec",
+      "parents": [
+        "c4c0f62943b2195107b18fc67953e00e59f4c411"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "5d3480e87655ee8c754725c394f95b53eebb435f",
+      "message": "ci: restore manual-only deployment workflow",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:43:51Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:43:51Z",
+      "tree_sha": "5150f3ede2c7e4ac126b009ecd0ea6a3ac377083",
+      "parents": [
+        "3110bb9fcb97d30243f639a36a32e32e6334debc"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "3882ac1e0d6f9476498ed1c0581ba6a7efaf9f3f",
+      "message": "chore: remove temporary domain check workflow",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:43:53Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:43:53Z",
+      "tree_sha": "44d6d50c11ed3f16d7da8acefb29f4dba0967dc2",
+      "parents": [
+        "5d3480e87655ee8c754725c394f95b53eebb435f"
+      ],
+      "sources": [
+        "deploy/arvan-vps"
+      ]
+    },
+    {
+      "sha": "4244136a7de8c1ca63bf7e46339582428ca2bee8",
+      "message": "ci: add manual Arvan domain diagnostics",
+      "author": "jabery123",
+      "author_date": "2026-12-26T08:43:55Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T08:43:55Z",
+      "tree_sha": "8e024571c3496abdf6844aecb4e24c45e3ab9eb3",
+      "parents": [
+        "9e79c73d9027167ff19613a8bfa7993779555a00"
+      ],
+      "sources": [
+        "main"
+      ]
+    },
+    {
+      "sha": "007f1107c6ebb0f8a6fc3ad9d48a615cd5047787",
+      "message": "feat(auth): mobile + password sign-in/sign-up, role workspaces, receptionist front desk (0018 written, not applied)",
+      "author": "Hark",
+      "author_date": "2026-12-26T17:09:07Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-26T17:09:07Z",
+      "tree_sha": "d6dba0676ff2e606fc8685a7521d8a15a0c00e06",
+      "parents": [
+        "0cd9a3e9ac621bee794013ac75954df1e154edef"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "a60e119232c1a71045aee6b635382e59d8851499",
+      "message": "fix(auth): refuse a sign-in mobile held by another account; layout polish; e2e + design doc + screenshots",
+      "author": "Hark",
+      "author_date": "2026-12-26T17:22:57Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-26T17:22:57Z",
+      "tree_sha": "a55000a40bda4c3b9796a33b385bbb708a590952",
+      "parents": [
+        "007f1107c6ebb0f8a6fc3ad9d48a615cd5047787"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "b3b2d255e940cd44d375d0ed653a360f928bb4a1",
+      "message": "design(home): بسته انتقال صفحه اصلی SalonOS از Base44\n\n۱۸ فایل در handoff/salonos-homepage/ با README فارسی، قرارداد داده و پیشنهاد مایگریشن.\nهیچ فایل موجودی تغییر نکرده و هیچ مایگریشنی اجرا نشده است.",
+      "author": "jabery123",
+      "author_date": "2026-12-26T18:33:38Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T18:33:38Z",
+      "tree_sha": "b8990babb3c8b3035077ee99067848e22ef3f0a3",
+      "parents": [
+        "0cd9a3e9ac621bee794013ac75954df1e154edef"
+      ],
+      "sources": [
+        "base44/salonos-homepage"
+      ]
+    },
+    {
+      "sha": "e87eac3783d13a570164d75429398cfd0345ddbe",
+      "message": "feat: integrate Orchid Glow auth and SalonOS homepage preview",
+      "author": "jabery123",
+      "author_date": "2026-12-26T18:56:16Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T18:56:16Z",
+      "tree_sha": "0a4a58d007ed71ff55df688514fdc1cfe7edbbf5",
+      "parents": [
+        "a60e119232c1a71045aee6b635382e59d8851499"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "50dc5ee041a59c21714abd3b239d3c389eb0f2cc",
+      "message": "fix: add TypeScript declarations for homepage JSX components",
+      "author": "jabery123",
+      "author_date": "2026-12-26T18:57:34Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T18:57:34Z",
+      "tree_sha": "ea968e2904806f62712ede051e6748a017bbfab9",
+      "parents": [
+        "e87eac3783d13a570164d75429398cfd0345ddbe"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "c93701adabfbad089bba0f31852b9e388fe21659",
+      "message": "fix: make homepage module declarations ambient",
+      "author": "jabery123",
+      "author_date": "2026-12-26T18:57:43Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T18:57:43Z",
+      "tree_sha": "57caf53797d3e171b5198935b02453043e61c0d9",
+      "parents": [
+        "50dc5ee041a59c21714abd3b239d3c389eb0f2cc"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "faffa02228a94b7961c45461ce94029fdb231dbf",
+      "message": "fix: satisfy prettier on integrated homepage",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:01:05Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:01:05Z",
+      "tree_sha": "8e729618e43e5bcd1665aa255a74b109de6d00bd",
+      "parents": [
+        "c93701adabfbad089bba0f31852b9e388fe21659"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "47ed9c9dc11fffc0729b7de183f50a06c8f624f4",
+      "message": "deploy: force a fresh preview image build",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:01:07Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:01:07Z",
+      "tree_sha": "4278beded542a2278322ea523db5491b1d549000",
+      "parents": [
+        "faffa02228a94b7961c45461ce94029fdb231dbf"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "15600d478135648340bd09435ff8e7228950476d",
+      "message": "docs: remove obsolete Lovable migration ownership rule",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:01:10Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:01:10Z",
+      "tree_sha": "36bdbbef6b00fdad25c5abfa58cbcce1d683d816",
+      "parents": [
+        "47ed9c9dc11fffc0729b7de183f50a06c8f624f4"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "1bb16fd57eae1791eacd0262da5350ff77379153",
+      "message": "docs: record staging migration 0018 status",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:01:12Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:01:12Z",
+      "tree_sha": "615dccb649a44d7cfc5a0d8b5bbf2e1215c7164b",
+      "parents": [
+        "15600d478135648340bd09435ff8e7228950476d"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "1ff98081466ce60f04791a8559b74dccf683a8c9",
+      "message": "fix: use canonical staging Supabase values for browser build",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:17:37Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:17:37Z",
+      "tree_sha": "5978d06d01f12481669fa445912e36758cf07ce4",
+      "parents": [
+        "1bb16fd57eae1791eacd0262da5350ff77379153"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "a5b0bda1bac7b2f82daeb71476cd9bc6da49ccc1",
+      "message": "build: reject missing or truncated Supabase browser key",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:17:39Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:17:39Z",
+      "tree_sha": "2cbb50b67a81ea483a062edd5e3cb21c858abc90",
+      "parents": [
+        "1ff98081466ce60f04791a8559b74dccf683a8c9"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "e6627bf04802888482b03ab8df75ba13a602aef9",
+      "message": "deploy: validate staging Supabase config before building",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:17:41Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:17:41Z",
+      "tree_sha": "f85d756568268bed4f94cf7ab517f288a6c78604",
+      "parents": [
+        "a5b0bda1bac7b2f82daeb71476cd9bc6da49ccc1"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "165c06dc50f86db7db86ae0dec60833d1b0f48a6",
+      "message": "auth: create phone accounts with minimum credentials",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:19:09Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:19:09Z",
+      "tree_sha": "7a38a99c5c9b6d4669177bee48c54ab80b783670",
+      "parents": [
+        "e6627bf04802888482b03ab8df75ba13a602aef9"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "3b48964c790460ff02e6eb9f008f81a9bb4f2950",
+      "message": "auth: show actionable Supabase configuration errors",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:19:11Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:19:11Z",
+      "tree_sha": "780b9d9ed2e6ee7072904e29695396869917811e",
+      "parents": [
+        "165c06dc50f86db7db86ae0dec60833d1b0f48a6"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "8f6f86cebe60426a98e88da660f53159b866b4a4",
+      "message": "auth: remove obsolete required profile name from signup",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:19:15Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:19:15Z",
+      "tree_sha": "07d46b83b5514a79c41765a7cab7a23b2fea60f9",
+      "parents": [
+        "3b48964c790460ff02e6eb9f008f81a9bb4f2950"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "6e9a78683c02c7b6b199e8c488eec92f0ce03bb1",
+      "message": "test: assert minimal phone-only account signup",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:20:24Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:20:24Z",
+      "tree_sha": "49979abc397b7c4171b70f9fd13323f1118b42e1",
+      "parents": [
+        "8f6f86cebe60426a98e88da660f53159b866b4a4"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "5d60180a38cd1d4ba3ec935e277ece8276b5b552",
+      "message": "media: add licensed demo salon and specialist portfolio images",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:21:41Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:21:41Z",
+      "tree_sha": "005eb4ef552c43de32cf101550423f3d48e38d6b",
+      "parents": [
+        "6e9a78683c02c7b6b199e8c488eec92f0ce03bb1"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "cd2855841fb84ae7f6d5bfb14d036bf8305530ad",
+      "message": "fix: parse demo salon image variant from slug",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:21:47Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:21:47Z",
+      "tree_sha": "401b785e1f2095d7f3f4b987f91a61c98bda1a3c",
+      "parents": [
+        "5d60180a38cd1d4ba3ec935e277ece8276b5b552"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "60f0c02ae10fedaf3f547cfe81a8d6b225c046bc",
+      "message": "ui: show salon cover photos in homepage cards",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:21:51Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:21:51Z",
+      "tree_sha": "3618d676356eacd3a0cb0ff49598d95c35099661",
+      "parents": [
+        "cd2855841fb84ae7f6d5bfb14d036bf8305530ad"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "07f9cc7ff8f54646bcdac0a40d156d6fcc485df6",
+      "message": "ui: add salon cover and specialist portfolio demo galleries",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:22:00Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:22:00Z",
+      "tree_sha": "47d0c4bba13deb0ace998ef5a81756d1377a8b10",
+      "parents": [
+        "60f0c02ae10fedaf3f547cfe81a8d6b225c046bc"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "d848c36d1ec460d5c51a5d9c0be04bd3c59b7e4f",
+      "message": "style: format minimal signup helper text",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:22:16Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:22:16Z",
+      "tree_sha": "866734fee62ba00d2176e3a8f49ec4c959bb43f0",
+      "parents": [
+        "07f9cc7ff8f54646bcdac0a40d156d6fcc485df6"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "83bc28bebf0d10fd4bf28e87ad50f49a7f0f9e72",
+      "message": "ci: validate staging publishable key before deployment",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:22:35Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:22:35Z",
+      "tree_sha": "502049a3378cb9662fc048c77dda92a63a19f1d6",
+      "parents": [
+        "d848c36d1ec460d5c51a5d9c0be04bd3c59b7e4f"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "643d03b316d1f8b5335356ff4a9fa630a787cadb",
+      "message": "ui: label demo salon imagery clearly",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:22:40Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:22:40Z",
+      "tree_sha": "f12fbdb03b02cbe27112a7678f3dad22c77289be",
+      "parents": [
+        "83bc28bebf0d10fd4bf28e87ad50f49a7f0f9e72"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "ec420fd8a4f118ec767af6db20003166cdd46a52",
+      "message": "ci: read staging url from protected env for key preflight",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:22:52Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:22:52Z",
+      "tree_sha": "622bb1f8e71f63b04cc7385ed09ca90887f00412",
+      "parents": [
+        "643d03b316d1f8b5335356ff4a9fa630a787cadb"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "4192ffd6c7634f41e7ea2dc540b84969d5dd0a21",
+      "message": "ui: display all city-filtered demo salons",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:23:29Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:23:29Z",
+      "tree_sha": "8d08ef9bea415dc042184daf0971d7276a3a1295",
+      "parents": [
+        "ec420fd8a4f118ec767af6db20003166cdd46a52"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "920aa323f299a707cce58dce2be599877890a30a",
+      "message": "fix: use indexed access for portfolio zone map",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:23:45Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:23:45Z",
+      "tree_sha": "f590b4862d005cd820fc502468a235c24d3b92c5",
+      "parents": [
+        "4192ffd6c7634f41e7ea2dc540b84969d5dd0a21"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "5fd7d36adc8899749c011100373b1c6f6c36be35",
+      "message": "fix: preserve project reference when parsing staging URL",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:24:00Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:24:00Z",
+      "tree_sha": "e64fd0d759bd55ea5878743c8c5f79461d73a3bb",
+      "parents": [
+        "920aa323f299a707cce58dce2be599877890a30a"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "9d6ca9a5bd122a07f34ce8857f66cecf664e505b",
+      "message": "fix: strip only carriage returns from staging env values",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:24:10Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:24:10Z",
+      "tree_sha": "4684514426e8e840aa662a4a1c42ac07cc27e4f5",
+      "parents": [
+        "5fd7d36adc8899749c011100373b1c6f6c36be35"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "70be3495e09d784c17bc9db564664c7923116a83",
+      "message": "ci: validate Supabase Auth key from GitHub runner before VPS deploy",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:25:06Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:25:06Z",
+      "tree_sha": "b6b26a23ad4881c670d82ae3fa67ad56214c9bf2",
+      "parents": [
+        "9d6ca9a5bd122a07f34ce8857f66cecf664e505b"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "db0a0e0ae425208fa011c90a51768ba9fef664c3",
+      "message": "deploy: validate Supabase Auth key on GitHub runner and keep VPS build isolated",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:25:20Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:25:20Z",
+      "tree_sha": "6975952f5956579dbdbe35faf72ec953ae8e7917",
+      "parents": [
+        "70be3495e09d784c17bc9db564664c7923116a83"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "87d808450b181a06e4eb215a1d262754f3f9d96c",
+      "message": "fix: normalize shell escapes in deployment workflow",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:25:29Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:25:29Z",
+      "tree_sha": "a4f448229f25b9e455f58b2b9cc98820d9691301",
+      "parents": [
+        "db0a0e0ae425208fa011c90a51768ba9fef664c3"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "d88466b89893cc82c826c1dbe0a98c7ecf4eb9b9",
+      "message": "style: format specialist demo gallery",
+      "author": "jabery123",
+      "author_date": "2026-12-26T19:26:14Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T19:26:14Z",
+      "tree_sha": "48bcc89adbef183e983279dd9e5a9bc039b275e3",
+      "parents": [
+        "87d808450b181a06e4eb215a1d262754f3f9d96c"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "cd1c0431d590111c70b40ac5474f8da93398ab38",
+      "message": "test: align mobile signup e2e with profile onboarding",
+      "author": "jabery123",
+      "author_date": "2026-12-26T20:25:03Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T20:25:03Z",
+      "tree_sha": "183f5617bb9ed8230ca91811dc8a7ce8d3e6a2f6",
+      "parents": [
+        "d88466b89893cc82c826c1dbe0a98c7ecf4eb9b9"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "3586e7b47694dafbef9cebeafbeb472d68b12bae",
+      "message": "test: restrict E2E cleanup to owned salon",
+      "author": "jabery123",
+      "author_date": "2026-12-26T20:51:40Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T20:51:40Z",
+      "tree_sha": "a4092b4e8195acf66eab4a9f62ac242d6d985ff2",
+      "parents": [
+        "cd1c0431d590111c70b40ac5474f8da93398ab38"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "0452b5e1bac10658870daa708ffd2101825b68de",
+      "message": "docs: document safe manual staging role E2E",
+      "author": "jabery123",
+      "author_date": "2026-12-26T20:51:46Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T20:51:46Z",
+      "tree_sha": "503b4157f31587397aa0379e460db991c3f66ddc",
+      "parents": [
+        "3586e7b47694dafbef9cebeafbeb472d68b12bae"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "128906d381f25f6154b38e0b84aa2dbf2240090f",
+      "message": "fix: separate salon registration from customer panel and route booking to directory",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:00Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:00Z",
+      "tree_sha": "b27ccd8cd6678eb532f04163b58a0b9ca7deac29",
+      "parents": [
+        "0452b5e1bac10658870daa708ffd2101825b68de"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "bc9e65421539f84da80224f32301ae572aae64b9",
+      "message": "fix: route repeat booking from account history to salon directory",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:03Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:03Z",
+      "tree_sha": "ac1d55865aa50e7791a45b51197a7bcdf53d144c",
+      "parents": [
+        "128906d381f25f6154b38e0b84aa2dbf2240090f"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "0a1484ba549ee60b21d110a62537d4bee269c32c",
+      "message": "feat: add dedicated salon directory for customer booking",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:05Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:05Z",
+      "tree_sha": "db845fa628595fcbe77e82b8da3e4c755ca28a47",
+      "parents": [
+        "bc9e65421539f84da80224f32301ae572aae64b9"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "69041755c59c3dd7e1ec85a78037c29bf1a29b91",
+      "message": "feat: add dedicated salon registration entry route",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:06Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:06Z",
+      "tree_sha": "79c9b3421fa737f9e84f9e290dde5e92755559ac",
+      "parents": [
+        "0a1484ba549ee60b21d110a62537d4bee269c32c"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "bd687a071998b943ef3d03efd2d51836ec42da07",
+      "message": "fix: preserve salon registration intent through authentication",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:27Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:27Z",
+      "tree_sha": "9a1649b851f8cdc262b72d78fe5f7f9d7e6caba3",
+      "parents": [
+        "69041755c59c3dd7e1ec85a78037c29bf1a29b91"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "6a6eca893a5147d7b1a83e7a0b7187d82b71a7e0",
+      "message": "fix: route salon registration from the public site menu",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:30Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:30Z",
+      "tree_sha": "741fb5f5973aadbbe6eacc894304154f37d824ca",
+      "parents": [
+        "bd687a071998b943ef3d03efd2d51836ec42da07"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "cada35dadf78cb4ad2d5c8bd8b5744a36673c1ce",
+      "message": "fix: use dedicated salon registration entry from salon CTA",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:32Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:32Z",
+      "tree_sha": "630fdc17f4b8e7c56322689b0ccd26d0220cb185",
+      "parents": [
+        "6a6eca893a5147d7b1a83e7a0b7187d82b71a7e0"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "501de8069ade10433e92c79a04bb7912c913ad45",
+      "message": "fix: route final CTA to salon directory and registration",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:34Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:34Z",
+      "tree_sha": "77fcf60fe2aa6acaae46fd549b274526f33c8c0b",
+      "parents": [
+        "cada35dadf78cb4ad2d5c8bd8b5744a36673c1ce"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "2411aee6b90bfcc0be0b245b2d9b02648adaab9a",
+      "message": "fix: link all salons to the dedicated directory",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:37Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:37Z",
+      "tree_sha": "77fcf60fe2aa6acaae46fd549b274526f33c8c0b",
+      "parents": [
+        "501de8069ade10433e92c79a04bb7912c913ad45"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "d92b90d46dde31f8b43c70690a6506b081670553",
+      "message": "fix: send salon discovery CTA to dedicated directory",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:53Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:53Z",
+      "tree_sha": "e8684ebf225f6807dac85abcb4a58894d3881eff",
+      "parents": [
+        "2411aee6b90bfcc0be0b245b2d9b02648adaab9a"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "abf3cdc945325f3bb6db99803ad4d7a96834e3f6",
+      "message": "fix: link all salons to the dedicated directory",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:56Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:56Z",
+      "tree_sha": "d799629015bf1a84f133346fdda411677173f61c",
+      "parents": [
+        "d92b90d46dde31f8b43c70690a6506b081670553"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "726d0e481d8cc31e955e8b658c1587e37b47e7f8",
+      "message": "chore: clean unused salon registration action from customer panel",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:09:58Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:09:58Z",
+      "tree_sha": "d799629015bf1a84f133346fdda411677173f61c",
+      "parents": [
+        "abf3cdc945325f3bb6db99803ad4d7a96834e3f6"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "616ed430fea4ce0885c72bf427bf2ebcd466bd1b",
+      "message": "docs: record customer directory and separate salon registration flow",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:10:01Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:10:01Z",
+      "tree_sha": "32371797efec12972f747b4d7abccbb71d8ff9c3",
+      "parents": [
+        "726d0e481d8cc31e955e8b658c1587e37b47e7f8"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "ba2b93a85a8ba25f8a73a87d7501034dc97f0657",
+      "message": "docs: record customer navigation fix and deferred media phase",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:10:04Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:10:04Z",
+      "tree_sha": "ccf657f6f7369c54f349403ab48776525e4e8f8f",
+      "parents": [
+        "616ed430fea4ce0885c72bf427bf2ebcd466bd1b"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "09adf3e6cb530c67f3ec44cf31e02ee6c21d4838",
+      "message": "revert: keep navigation within existing typed routes",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:11:12Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:11:12Z",
+      "tree_sha": "50d2a8a51a91faa575352ec69d449c4bc053d095",
+      "parents": [
+        "ba2b93a85a8ba25f8a73a87d7501034dc97f0657"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "1545f54533e3a4dd512c019559c8d34b941a3c1c",
+      "message": "revert: keep navigation within existing typed routes",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:11:14Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:11:14Z",
+      "tree_sha": "6efe4ca6c0836577ca549c50cc39977b142f9e81",
+      "parents": [
+        "09adf3e6cb530c67f3ec44cf31e02ee6c21d4838"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "c8820c03cb73169e4c9af2e1a4cbffb68fcc192a",
+      "message": "fix: open salon selection inside authenticated booking area",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:11:16Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:11:16Z",
+      "tree_sha": "33c2c1f1f8a39ff225c3b9842f03ec54e3278bdc",
+      "parents": [
+        "1545f54533e3a4dd512c019559c8d34b941a3c1c"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "c8494e0772cf9085686fe5ff03c0ce022f733960",
+      "message": "feat: add salon selection mode within authenticated bookings route",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:11:19Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:11:19Z",
+      "tree_sha": "7e2583efc1f93617725a782c97bb18d96fb4a80d",
+      "parents": [
+        "c8820c03cb73169e4c9af2e1a4cbffb68fcc192a"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "40beab61e7108af9d4f9d12a08209443eccda3f6",
+      "message": "fix: keep salon registration as a separate public menu action",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:11:29Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:11:29Z",
+      "tree_sha": "78ffb27595191b1dcdcb167ec75e63d72da6c04c",
+      "parents": [
+        "c8494e0772cf9085686fe5ff03c0ce022f733960"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "4cfacc175ec39bfe50cd5476954faee2923dde20",
+      "message": "fix: route salon CTA through dedicated registration intent",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:11:32Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:11:32Z",
+      "tree_sha": "145b0196173a88731be00e939a7cef86ff9c381c",
+      "parents": [
+        "40beab61e7108af9d4f9d12a08209443eccda3f6"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "81f12efae38baf76fa9def64a1dc851396095329",
+      "message": "fix: route salon CTA through dedicated registration intent",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:11:35Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:11:35Z",
+      "tree_sha": "61baa8a42e69c2f04808caa4e53873ad91b265aa",
+      "parents": [
+        "4cfacc175ec39bfe50cd5476954faee2923dde20"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "e12c96df340c4e892b8c3a76d4220d134aa31cf5",
+      "message": "revert: keep featured salon anchor on homepage",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:11:37Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:11:37Z",
+      "tree_sha": "bb44f40b2fbb1ba4ce79b15d97c8b280d312cb81",
+      "parents": [
+        "81f12efae38baf76fa9def64a1dc851396095329"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "70b9429b38dedd1480c5860245ba809fea3a4638",
+      "message": "docs: clarify authenticated salon chooser and registration menu flow",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:11:40Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:11:40Z",
+      "tree_sha": "1f0933d996736129d166a069e3360bf03e8d1ea9",
+      "parents": [
+        "e12c96df340c4e892b8c3a76d4220d134aa31cf5"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "cbc6fc21aeff7669fef905d8e73423b24612dadc",
+      "message": "docs: correct customer navigation and registration entry notes",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:11:43Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:11:43Z",
+      "tree_sha": "6a0d7b0ea7a87572f87b1545bd6b0495a829832a",
+      "parents": [
+        "70b9429b38dedd1480c5860245ba809fea3a4638"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "3ba5d6c61d92f5ba9ffc6818e656c2840dbae663",
+      "message": "fix: keep auth redirect effect dependencies explicit",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:12:18Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:12:18Z",
+      "tree_sha": "1245b18882160698cea3929310e1b38bae5f57c4",
+      "parents": [
+        "cbc6fc21aeff7669fef905d8e73423b24612dadc"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "d7e3ef850bffb08b035d762caedeb56322910794",
+      "message": "fix: render typed salon links in authenticated booking chooser",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:12:36Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:12:36Z",
+      "tree_sha": "78e5c76d80af4a7a3a89c45019c25a695f2a885a",
+      "parents": [
+        "3ba5d6c61d92f5ba9ffc6818e656c2840dbae663"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "63b4493de94a6fa39ae00bc90c8ce843a05603ba",
+      "message": "fix: restore featured salon section anchor",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:13:06Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:13:06Z",
+      "tree_sha": "48ed5b1afef8d9047b670d946a5033dcb5d483e9",
+      "parents": [
+        "d7e3ef850bffb08b035d762caedeb56322910794"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "651a3c67d46c2ac4fe9109c1c1c98adc3399a8d0",
+      "message": "fix: keep auth return intent compatible with isolated route tests",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:14:12Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:14:12Z",
+      "tree_sha": "4f17a81c3acf759967ada292dc9fe21aedf4903b",
+      "parents": [
+        "63b4493de94a6fa39ae00bc90c8ce843a05603ba"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "873d0d9bd72177e2c0f9e8dde7f0175f6426890e",
+      "message": "style: format salon chooser description",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:15:03Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:15:03Z",
+      "tree_sha": "2b264088a1c58e597fb10e1de018e746ccb2381f",
+      "parents": [
+        "651a3c67d46c2ac4fe9109c1c1c98adc3399a8d0"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "65f02770e9f5c975191d0e23e4829f027f1fbfc8",
+      "message": "style: format customer panel workspace note",
+      "author": "jabery123",
+      "author_date": "2026-12-26T21:15:06Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-26T21:15:06Z",
+      "tree_sha": "f6ed0f8801b5e22e41604e97e178a0791dd0484c",
+      "parents": [
+        "873d0d9bd72177e2c0f9e8dde7f0175f6426890e"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "b29da0bea8ab77bbef01a4ba33c20dfc99828615",
+      "message": "docs: add SalonOS product decisions and phased roadmap",
+      "author": "jabery123",
+      "author_date": "2026-12-27T14:15:57Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T14:15:57Z",
+      "tree_sha": "1a578953ff659fa636d0a7d9c516e57aede54412",
+      "parents": [
+        "65f02770e9f5c975191d0e23e4829f027f1fbfc8"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "92ae8686f293349af80f6e64df541eb871031a46",
+      "message": "docs: establish canonical SalonOS roadmap and mobile identity policy",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:10:47Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:10:47Z",
+      "tree_sha": "61bf56e2f5cf889297c955c32499d0da1bd13af1",
+      "parents": [
+        "b29da0bea8ab77bbef01a4ba33c20dfc99828615"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "4cfe8b82457193c5e9fa80081ec0b828239c08df",
+      "message": "docs: establish canonical SalonOS roadmap and mobile identity policy",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:10:49Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:10:49Z",
+      "tree_sha": "a58bcf3c1fd475eea62058d80ad00065fad1b1b8",
+      "parents": [
+        "92ae8686f293349af80f6e64df541eb871031a46"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "4f28e9196c0d09e19d1c1850ba69c686b63dd543",
+      "message": "docs: establish canonical SalonOS roadmap and mobile identity policy",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:10:52Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:10:52Z",
+      "tree_sha": "47defc9882fc495f8a5c1bf8fa1a442f86e00c6f",
+      "parents": [
+        "4cfe8b82457193c5e9fa80081ec0b828239c08df"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "d638763690635b2c71f7638243124c4a6a9a61a6",
+      "message": "docs: establish canonical SalonOS roadmap and mobile identity policy",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:10:54Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:10:54Z",
+      "tree_sha": "11733c10eb2c7b9d0393fd9a3fd60f74a87e5604",
+      "parents": [
+        "4f28e9196c0d09e19d1c1850ba69c686b63dd543"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "c6c5f9beaa70cbc779236d7b0c0af8e70c7398da",
+      "message": "docs: establish canonical SalonOS roadmap and mobile identity policy",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:10:57Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:10:57Z",
+      "tree_sha": "a405172c63d532a0ea688806924c818888567566",
+      "parents": [
+        "d638763690635b2c71f7638243124c4a6a9a61a6"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "cd7ab6a1144ccffc051315856c18628f6f69811c",
+      "message": "docs: add detailed Phase 1 foundation specification",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:11:00Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:11:00Z",
+      "tree_sha": "c4b50d9a5ef1e49ec8caa4590fe625da0afe88de",
+      "parents": [
+        "c6c5f9beaa70cbc779236d7b0c0af8e70c7398da"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "1eadfe1df99e0d9ad778b1f0ca8a33181c538516",
+      "message": "docs: mark legacy email identity paths deprecated",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:11:29Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:11:29Z",
+      "tree_sha": "e3554c5cf2cdf58cf467cc2ba571ca9f89d50862",
+      "parents": [
+        "cd7ab6a1144ccffc051315856c18628f6f69811c"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "51466669dc44e191422800505634991826d09635",
+      "message": "fix: use account-based salon access message",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:36:07Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:36:07Z",
+      "tree_sha": "621d52e7375c6272bb97843115a2297b2761fe40",
+      "parents": [
+        "1eadfe1df99e0d9ad778b1f0ca8a33181c538516"
+      ],
+      "sources": [
+        "fix/mobile-identity-copy-and-docs",
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "673452df2770c48364208998488371441af560fd",
+      "message": "docs: clarify phase 1 mobile OTP requirement",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:36:09Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:36:09Z",
+      "tree_sha": "6106ffb52e676b84da7c83d6ff3a19825b7479fb",
+      "parents": [
+        "51466669dc44e191422800505634991826d09635"
+      ],
+      "sources": [
+        "fix/mobile-identity-copy-and-docs",
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "d44e4d91ab6e8f8c925e6c24426e7f5bb1bc9bb8",
+      "message": "docs: record small phase 1 clarity fixes",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:36:11Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:36:11Z",
+      "tree_sha": "349103ead5502562c2f20c81da5554ce8878fdcd",
+      "parents": [
+        "673452df2770c48364208998488371441af560fd"
+      ],
+      "sources": [
+        "fix/mobile-identity-copy-and-docs",
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "ba96d3eae876f64aa7eb53ee2d89bf12eb4f247b",
+      "message": "docs: record verified staging migration 0018 status",
+      "author": "jabery123",
+      "author_date": "2026-12-27T21:36:54Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T21:36:54Z",
+      "tree_sha": "1512d32abcfaf918b18b04b1891640ad3fed32c2",
+      "parents": [
+        "d44e4d91ab6e8f8c925e6c24426e7f5bb1bc9bb8"
+      ],
+      "sources": [
+        "fix/mobile-identity-copy-and-docs",
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "81fe6e105525a122c57e58faed84ce011fe30968",
+      "message": "feat(auth): verified-mobile identity with OTP, legacy account move, mobile invitations, admin sign-in (0019, not applied)",
+      "author": "Hark",
+      "author_date": "2026-12-27T22:30:36Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-27T22:30:36Z",
+      "tree_sha": "f0e8ce0eb8b858ec90ecd63d237c67058d7c5b4b",
+      "parents": [
+        "ba96d3eae876f64aa7eb53ee2d89bf12eb4f247b"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "61c6dca0b8f7a3469a0f11bbdbc5dd0017972c9c",
+      "message": "fix(auth): review fixes - retire email/OAuth sign-in after the move, phone-only account creation hook, confirmed-email membership linking, HMAC OTP guard with shared quota and atomic attempts, role-based profiles_guard, server-side audited admin sign-in (0019 still not applied)",
+      "author": "Hark",
+      "author_date": "2026-12-27T22:57:34Z",
+      "committer": "Hark",
+      "committer_date": "2026-12-27T22:57:34Z",
+      "tree_sha": "ee9028a3068b3c3f5613ddf44870644fbfef4fb0",
+      "parents": [
+        "81fe6e105525a122c57e58faed84ce011fe30968"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "7f47ba915940c3384e9c560ccf97e4e51efdaff7",
+      "message": "fix(auth): enforce trusted mobile identity and safe migration",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:13:10Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:13:10Z",
+      "tree_sha": "a0c575662c6082c752887264fd6b6540ff3c5324",
+      "parents": [
+        "61c6dca0b8f7a3469a0f11bbdbc5dd0017972c9c"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "bd0a6b977f23c3b69b1fba74b6037fe9ff2f88c2",
+      "message": "fix(auth): enforce trusted mobile identity and safe migration",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:13:12Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:13:12Z",
+      "tree_sha": "25286161ffd094ba131685e55354e216d09fe7c2",
+      "parents": [
+        "7f47ba915940c3384e9c560ccf97e4e51efdaff7"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "c7f5c3f13c9ef7ff7555fe5fdef6704dc95eaa8b",
+      "message": "fix(auth): enforce trusted mobile identity and safe migration",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:13:15Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:13:15Z",
+      "tree_sha": "5cb0f0117dc7672359e9751f885d3c4ad6161c28",
+      "parents": [
+        "bd0a6b977f23c3b69b1fba74b6037fe9ff2f88c2"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "e082a231fa98b4ef7b440e819e3fb9b720842d9f",
+      "message": "fix(auth): enforce trusted mobile identity and safe migration",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:13:17Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:13:17Z",
+      "tree_sha": "44eb073106c2078c7fee79ed3bc0af23d15ca265",
+      "parents": [
+        "c7f5c3f13c9ef7ff7555fe5fdef6704dc95eaa8b"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "f6d85d180f4f366204388fe2f339201564f891eb",
+      "message": "fix(auth): enforce trusted mobile identity and safe migration",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:13:18Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:13:18Z",
+      "tree_sha": "7301a66838f8a5654e105d29824c68496ee1f981",
+      "parents": [
+        "e082a231fa98b4ef7b440e819e3fb9b720842d9f"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "4831f1d020a3aeb0dd9fc6b32620d58a3a6682f7",
+      "message": "fix(auth): enforce trusted mobile identity and safe migration",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:13:20Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:13:20Z",
+      "tree_sha": "94754078081757b6cdc119475fa16cc804b7f03c",
+      "parents": [
+        "f6d85d180f4f366204388fe2f339201564f891eb"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "0315176a787879ad58db96fcd1c9902cd29f3112",
+      "message": "fix(auth): enforce trusted mobile identity and safe migration",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:13:23Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:13:23Z",
+      "tree_sha": "be96fb515c6febc93ad124a3eeb53326e6a7783f",
+      "parents": [
+        "4831f1d020a3aeb0dd9fc6b32620d58a3a6682f7"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "93f6609d3437172f60bef0a355f560a51b5a8541",
+      "message": "fix(auth): enforce trusted mobile identity and safe migration",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:13:25Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:13:25Z",
+      "tree_sha": "908588edc47fc54df3ab5d7377f11a7186171792",
+      "parents": [
+        "0315176a787879ad58db96fcd1c9902cd29f3112"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "29e44a456fbbd6d24d68edb9ccc6c40a3cd03cc0",
+      "message": "fix(auth): bind mobile signup provenance to Auth app metadata",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:14:18Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:14:18Z",
+      "tree_sha": "a631e81e596996286dde4acf9a6985fefdd12657",
+      "parents": [
+        "93f6609d3437172f60bef0a355f560a51b5a8541"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "88ad324e0c84add3ed58b8c47907339d9c2bc7ce",
+      "message": "test(auth): cover trusted mobile signup provenance",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:14:21Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:14:21Z",
+      "tree_sha": "dd900cf35d5c14ae5e491571325495c2bd5613f0",
+      "parents": [
+        "29e44a456fbbd6d24d68edb9ccc6c40a3cd03cc0"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "cc55af0efc1757a433f9971ff692fbe2c1f34ca8",
+      "message": "docs(auth): clarify trusted mobile invitation linking",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:15:05Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:15:05Z",
+      "tree_sha": "759ac5b5e5cae0d635d4828941de8c284186a2a1",
+      "parents": [
+        "88ad324e0c84add3ed58b8c47907339d9c2bc7ce"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "0a5db5149836c569bfdb2a365b39a5755f9efe9d",
+      "message": "fix(auth): keep mixed OAuth and phone accounts in legacy migration",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:15:50Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:15:50Z",
+      "tree_sha": "babcb528beabdc8c0983c62d229e2e36382653c3",
+      "parents": [
+        "cc55af0efc1757a433f9971ff692fbe2c1f34ca8"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "615276db3c162c1e6307cfb295a4c7ae85981bc3",
+      "message": "test(auth): distinguish native phone and mixed OAuth identities",
+      "author": "jabery123",
+      "author_date": "2026-12-27T23:15:53Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-27T23:15:53Z",
+      "tree_sha": "8f76128d9ee2e259d2c96bde06334428d1be690c",
+      "parents": [
+        "0a5db5149836c569bfdb2a365b39a5755f9efe9d"
+      ],
+      "sources": [
+        "task/mobile-identity-otp-migration"
+      ]
+    },
+    {
+      "sha": "1032f6da69c5cfe562efd49af61cb4c24127a1a2",
+      "message": "feat(panel): داشبورد واقعی راه‌اندازی سالن (Phase 1)\n\nموتور خالص setup-status از ردیف‌های واقعی درصد، وضعیت، علت و وابستگی مراحل را می‌سازد.\nبارگذار با کلاینت کاربر و بررسی my_salon_role اجرا می‌شود. داشبورد بالای تنظیمات سالن نمایش داده می‌شود.\nافزوده: setup-status.ts، setup.server.ts، setup.functions.ts، SetupDashboard.tsx، تست، سند و پیشنهاد 0019 (اجرا نشده).",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:02:31Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:02:31Z",
+      "tree_sha": "30e6b1ef1bc0655eb639c969d96986154d75c8a7",
+      "parents": [
+        "1eadfe1df99e0d9ad778b1f0ca8a33181c538516"
+      ],
+      "sources": [
+        "base44/phase1-setup-operations"
+      ]
+    },
+    {
+      "sha": "a6be4ee327bbbf5c2d4c120b2f8576d23911fba4",
+      "message": "fix(setup): correct setup readiness calculations",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:18:07Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:18:07Z",
+      "tree_sha": "ba75946f80c2491eda571bba465fc27c4e918611",
+      "parents": [
+        "1032f6da69c5cfe562efd49af61cb4c24127a1a2"
+      ],
+      "sources": [
+        "base44/phase1-setup-operations"
+      ]
+    },
+    {
+      "sha": "e3298de59b9913212cde0e10a70ffdea7324adf4",
+      "message": "fix(setup): use accurate active tenant counts",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:18:09Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:18:09Z",
+      "tree_sha": "597ee8070e8c5bc42e73f17846e692252de15ca0",
+      "parents": [
+        "a6be4ee327bbbf5c2d4c120b2f8576d23911fba4"
+      ],
+      "sources": [
+        "base44/phase1-setup-operations"
+      ]
+    },
+    {
+      "sha": "421cb40c0a266aa7a017300642a9704fe1ea5f92",
+      "message": "fix(setup): distinguish setup completion from salon approval",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:18:11Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:18:11Z",
+      "tree_sha": "be0d587d2f75d60e5b48465e08415d2745b1eb51",
+      "parents": [
+        "e3298de59b9913212cde0e10a70ffdea7324adf4"
+      ],
+      "sources": [
+        "base44/phase1-setup-operations"
+      ]
+    },
+    {
+      "sha": "3021776b55fb8dd0ca57f56dcb5d2bdb36495bbd",
+      "message": "test(setup): cover real setup and approval edge cases",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:18:13Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:18:13Z",
+      "tree_sha": "59da4c40ac1ccbf237f9ee602647c8a1db3bb17a",
+      "parents": [
+        "421cb40c0a266aa7a017300642a9704fe1ea5f92"
+      ],
+      "sources": [
+        "base44/phase1-setup-operations"
+      ]
+    },
+    {
+      "sha": "4e46ef38726b962f54a4fde0915ac22b45de7544",
+      "message": "docs(setup): document verified setup calculations",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:18:36Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:18:36Z",
+      "tree_sha": "5bc34b386712ee5bd614286c9f03633f2bfa75d7",
+      "parents": [
+        "3021776b55fb8dd0ca57f56dcb5d2bdb36495bbd"
+      ],
+      "sources": [
+        "base44/phase1-setup-operations"
+      ]
+    },
+    {
+      "sha": "00422e2ffe9906a4bee7eac598cd6ea54a2cb165",
+      "message": "docs(guide): document setup dashboard rules",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:18:39Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:18:39Z",
+      "tree_sha": "0ddfc85e85510d685748b2dda1eaa73f8ae46858",
+      "parents": [
+        "4e46ef38726b962f54a4fde0915ac22b45de7544"
+      ],
+      "sources": [
+        "base44/phase1-setup-operations"
+      ]
+    },
+    {
+      "sha": "e8ffca3b203298641f8f521e25b45ef8764db88a",
+      "message": "docs(log): record setup dashboard corrections",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:18:42Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:18:42Z",
+      "tree_sha": "a91dbd8d54606d077c0eb6f0fd354e0117d6cf0d",
+      "parents": [
+        "00422e2ffe9906a4bee7eac598cd6ea54a2cb165"
+      ],
+      "sources": [
+        "base44/phase1-setup-operations"
+      ]
+    },
+    {
+      "sha": "bceb5ce50e957c073768dd213aca8ff3f8ac95d4",
+      "message": "fix(setup): ignore inactive lines and service offers",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:18:56Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:18:56Z",
+      "tree_sha": "e454698a4a113ad04777a2037a07f764f860c495",
+      "parents": [
+        "e8ffca3b203298641f8f521e25b45ef8764db88a"
+      ],
+      "sources": [
+        "base44/phase1-setup-operations"
+      ]
+    },
+    {
+      "sha": "c82fcd1558a6680ebbddf60cfafc3b179d8f28f2",
+      "message": "feat(booking): تأیید نهایی، سقف خدمات، گام ۱۵ دقیقه و ثبت نوبت پذیرش\n\n- پنجره تأیید پیش از ثبت در BookingFlow؛ باز شدن پنجره رزروی ایجاد نمی‌کند\n- سقف پنج خدمت به MAX_SERVICES=6 و بودجه جایگشت موتور 720\n- anchorStep دقیقاً گام سالن؛ 15 دقیقه واقعاً پیدا می‌شود و 30 دست‌نخورده است\n- createDeskBooking با بررسی نقش سرور و همان create_booking\n- صفحه /panel/$slug/walk-in و تست‌های booking-rules",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:38:48Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:38:48Z",
+      "tree_sha": "4787cfb143e8af4789e91665d793a8e1dda45d2c",
+      "parents": [
+        "1eadfe1df99e0d9ad778b1f0ca8a33181c538516"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "fd06f7d032851fb8bb63181976b3966f22017824",
+      "message": "fix(booking): خلاصه نوبت پذیرش وقتی سالن مدت خدمات را پنهان می‌کند",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:39:06Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:39:06Z",
+      "tree_sha": "517f6fa69f2c1804443a82ed336ef81ee51fefc9",
+      "parents": [
+        "c82fcd1558a6680ebbddf60cfafc3b179d8f28f2"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "2b1084690c3df03908d5482380927997a704b2a6",
+      "message": "fix: complete booking limits, confirmations and desk access",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:49:44Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:49:44Z",
+      "tree_sha": "514e94bfab4b3ee30137353378b81da6fa44d651",
+      "parents": [
+        "fd06f7d032851fb8bb63181976b3966f22017824"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "35ce1054263c30dcc73678a62909f5743239f9b1",
+      "message": "fix: wrap account confirmation details in fragment",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:50:26Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:50:26Z",
+      "tree_sha": "5b4a421d83536d073c367f99837bede1726fe468",
+      "parents": [
+        "2b1084690c3df03908d5482380927997a704b2a6"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "2838f424ffec65fb39846f4fee53b3fe1c9ce72a",
+      "message": "fix: always show booking start times in confirmation",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:50:46Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:50:46Z",
+      "tree_sha": "8474fa1b0a388ba4599a733812a58074972a3a83",
+      "parents": [
+        "35ce1054263c30dcc73678a62909f5743239f9b1"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "c62e2ecc852ad5508786f6ecbbd2d6d6a1a1e899",
+      "message": "fix: use shared six-service limit in all booking validators",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:51:49Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:51:49Z",
+      "tree_sha": "5ad1406126ce3486e0ca05780e44c212381d058f",
+      "parents": [
+        "2838f424ffec65fb39846f4fee53b3fe1c9ce72a"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "7f86e8270ba5900e9929f07bffb0761c2aea835c",
+      "message": "fix: narrow front desk booking error messages",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:51:51Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:51:51Z",
+      "tree_sha": "f7d5a25e332019822e8cf7adb1daaf9b42f07d04",
+      "parents": [
+        "c62e2ecc852ad5508786f6ecbbd2d6d6a1a1e899"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "e7fb601723f450d37447bb7c51a827d8878ec0f8",
+      "message": "fix: show the salon cancellation policy before booking",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:52:19Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:52:19Z",
+      "tree_sha": "f580e79be8d3f8f2ad2c328a5ba069dfba547713",
+      "parents": [
+        "7f86e8270ba5900e9929f07bffb0761c2aea835c"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "663bda88899cc0228a26af0e9083b5eb4e5c3661",
+      "message": "fix: show the salon cancellation policy before booking",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:52:21Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:52:21Z",
+      "tree_sha": "1110a7939ec36e64c9804cd159adefb67742a149",
+      "parents": [
+        "e7fb601723f450d37447bb7c51a827d8878ec0f8"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "dfcb3f2f0138de1e0974f260e9746a2cd5995c5d",
+      "message": "fix: show the salon cancellation policy before booking",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:52:23Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:52:23Z",
+      "tree_sha": "e4c2b6224f7d941003671253e7c4a09835738eb6",
+      "parents": [
+        "663bda88899cc0228a26af0e9083b5eb4e5c3661"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "ec66f11a3504567cc9db520535bbbf068fe1aa05",
+      "message": "docs: record booking confirmation and cancellation policy",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:52:53Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:52:53Z",
+      "tree_sha": "a69ed594fec23622d4aa0be6fcbdb6d11ed45cb6",
+      "parents": [
+        "dfcb3f2f0138de1e0974f260e9746a2cd5995c5d"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "d94880cf58a407dba1033a340ab40e8b1887ff45",
+      "message": "fix: provide a typed fallback for desk booking errors",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:53:49Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:53:49Z",
+      "tree_sha": "b09d16dbaea2a7a0bea910a97d8d162b06d62d48",
+      "parents": [
+        "ec66f11a3504567cc9db520535bbbf068fe1aa05"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "cbba28e7471af756a08f1514e11a38e880a5d9ed",
+      "message": "style: format booking confirmation JSX",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:55:03Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:55:03Z",
+      "tree_sha": "6863055c661a0e35d8f4a3246bbff120cc5492c1",
+      "parents": [
+        "d94880cf58a407dba1033a340ab40e8b1887ff45"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "15801cfdb040e0dd046c31aca99f163d6ccc5da1",
+      "message": "style: format front desk route JSX",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:55:06Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:55:06Z",
+      "tree_sha": "c4e9d77122547bf2b4a29b08e2b875b444bd6233",
+      "parents": [
+        "cbba28e7471af756a08f1514e11a38e880a5d9ed"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "8048aeb56a7fd0333d6bcf5e7385406634458b2e",
+      "message": "style: format booking rule tests",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:55:09Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:55:09Z",
+      "tree_sha": "67680b77658bf764cb9fc38dcc612740338e2716",
+      "parents": [
+        "15801cfdb040e0dd046c31aca99f163d6ccc5da1"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "60abb7ddc5658e113d330e98ab75e3e31d2390a5",
+      "message": "ci: lint feature changes against their target branch",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:55:11Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:55:11Z",
+      "tree_sha": "566d96e2ea0749cd519ed850cad4101737af1da2",
+      "parents": [
+        "8048aeb56a7fd0333d6bcf5e7385406634458b2e"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "308739e762916a8aff4ec4aa8f566944590e1bf0",
+      "message": "style: format front desk customer summary",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:55:29Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:55:29Z",
+      "tree_sha": "0e33b7ce2d2c28393b74525a34b626efb5b220df",
+      "parents": [
+        "60abb7ddc5658e113d330e98ab75e3e31d2390a5"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "c5ff6efdf6995830ea6675f5980e3c762e48ea15",
+      "message": "docs: record successful booking operations CI",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:56:48Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T12:56:48Z",
+      "tree_sha": "3882277fec14a59bb653cdc0a58ff2c2656e707d",
+      "parents": [
+        "308739e762916a8aff4ec4aa8f566944590e1bf0"
+      ],
+      "sources": [
+        "base44/phase1-booking-operations"
+      ]
+    },
+    {
+      "sha": "b6fe55464887d7f9eb999bec4eaa53edb1e11f7e",
+      "message": "Phase 1: booking confirmation and front-desk operations\n\nComplete final customer confirmation, six-service booking validation, salon time-grid scheduling and authorized walk-in/phone booking.\n\nIncludes cancellation cutoff disclosure, per-service prices, front-desk navigation, regression tests and project documentation.\n\nValidated by GitHub Actions: 24 test files / 249 tests, production build, TypeScript and changed-file ESLint all passed.",
+      "author": "jabery123",
+      "author_date": "2026-12-29T12:57:51Z",
+      "committer": "GitHub",
+      "committer_date": "2026-12-29T12:57:51Z",
+      "tree_sha": "3882277fec14a59bb653cdc0a58ff2c2656e707d",
+      "parents": [
+        "1eadfe1df99e0d9ad778b1f0ca8a33181c538516"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "d73b64e9a2134bb7a609aa088ab7ace772e8c193",
+      "message": "docs: record one-minute booking scheduling requirement",
+      "author": "jabery123",
+      "author_date": "2026-12-29T13:45:17Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T13:45:17Z",
+      "tree_sha": "d2f63620a4b5a38a853044577533348afc01ff2b",
+      "parents": [
+        "b6fe55464887d7f9eb999bec4eaa53edb1e11f7e"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "1d1db8ebf2f5eb129c155ac4be841b855e4d9dbe",
+      "message": "docs: approve one-minute scheduling precision decision",
+      "author": "jabery123",
+      "author_date": "2026-12-29T13:45:19Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T13:45:19Z",
+      "tree_sha": "f58f74430e495d3d810a35d384c7e3a969e00fa5",
+      "parents": [
+        "d73b64e9a2134bb7a609aa088ab7ace772e8c193"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "14322921f807ea595e919ed7f55013dba7822f8d",
+      "message": "docs: clarify scheduling engine target behavior",
+      "author": "jabery123",
+      "author_date": "2026-12-29T13:45:21Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T13:45:21Z",
+      "tree_sha": "e9d63608728877544807abd321889ecf510a133d",
+      "parents": [
+        "1d1db8ebf2f5eb129c155ac4be841b855e4d9dbe"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    },
+    {
+      "sha": "aff8c130a0a8bd733ace61d1e37e32ac4a411de5",
+      "message": "docs: log scheduling precision product decision",
+      "author": "jabery123",
+      "author_date": "2026-12-29T13:45:24Z",
+      "committer": "jabery123",
+      "committer_date": "2026-12-29T13:45:24Z",
+      "tree_sha": "72b687b5e980e33ba9bba2f09014d98890831d18",
+      "parents": [
+        "14322921f807ea595e919ed7f55013dba7822f8d"
+      ],
+      "sources": [
+        "preview/salonos-orchid-integration"
+      ]
+    }
+  ]
+}

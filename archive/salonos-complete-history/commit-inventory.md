@@ -35,3 +35,8 @@ All other branch heads are ancestors of preview or identical to it (zero unique 
 - `ba96d3eae876f64aa7eb53ee2d89bf12eb4f247b`: read-only Staging 0018 verification documentation.
 - `615276db3c162c1e6307cfb295a4c7ae85981bc3`: latest mobile identity/OTP candidate.
 - `bceb5ce50e957c073768dd213aca8ff3f8ac95d4`: latest setup dashboard candidate.
+
+
+## Full commit records
+
+`commit-history.json` now contains **249 unique commit records** captured from GitHub: every commit reachable from the 2026-12-29 preview baseline plus the commit sets unique to the ten divergent original branch heads. Records include full SHA, tree SHA, parent SHAs, author/committer, dates, message and branch-source labels. Records are deduplicated by commit SHA. The archive/integration branches were created after this capture and are not part of the original 24-branch inventory.

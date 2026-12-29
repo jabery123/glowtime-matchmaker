@@ -15,5 +15,9 @@
   "git_bundle_created": false,
   "zip_snapshots_created": false,
   "limitation": "A local git clone was unavailable in this execution environment because the GitHub hostname could not be resolved. No Git bundle or ZIP was created. Every branch head and tree SHA is recorded for exact retrieval; original branches remain present.",
-  "sensitive_data_policy": "No credentials, keys, environment values, personal records or database dumps are included."
+  "sensitive_data_policy": "No credentials, keys, environment values, personal records or database dumps are included.",
+  "commit_record_count": 249,
+  "commit_history_file": "archive/salonos-complete-history/commit-history.json",
+  "commit_history_scope": "all commits reachable from the preview baseline plus all original branch-only commits at capture time; deduplicated by SHA",
+  "full_commit_sha_index": true
 }
