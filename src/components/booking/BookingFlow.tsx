@@ -508,16 +508,18 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                                 <dd className="font-bold">{toman(selected.total)}</dd>
                               </div>
                               {account.mode === "account" ? (
-                                <div className="flex items-center justify-between">
-                                  <dt className="text-muted-foreground">مشتری</dt>
-                                  <dd className="font-bold">{account.fullName}</dd>
-                                </div>
-                                <div className="flex items-center justify-between">
-                                  <dt className="text-muted-foreground">موبایل</dt>
-                                  <dd className="font-bold" dir="ltr">
-                                    {normalizePhone(account.phone ?? "")}
-                                  </dd>
-                                </div>
+                                <>
+                                  <div className="flex items-center justify-between">
+                                    <dt className="text-muted-foreground">مشتری</dt>
+                                    <dd className="font-bold">{account.fullName}</dd>
+                                  </div>
+                                  <div className="flex items-center justify-between">
+                                    <dt className="text-muted-foreground">موبایل</dt>
+                                    <dd className="font-bold" dir="ltr">
+                                      {normalizePhone(account.phone ?? "")}
+                                    </dd>
+                                  </div>
+                                </>
                               ) : (
                                 <>
                                   <div className="flex items-center justify-between">
