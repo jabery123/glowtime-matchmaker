@@ -3,9 +3,9 @@
 > **تنها مرجع معتبر وضعیت، اولویت‌ها و برنامه اجرایی پروژه.**
 > آخرین به‌روزرسانی: 2026-12-29
 > شاخه کاری: `integration/salonos-complete-baseline`
-> کد تأییدشده: `e3e540dfc08f6881aa84a8024f23fa6cca582887` · CI: `52552435056`
+> کد تأییدشده: `fbb412f0025f3ff97b8617411c424d584ada53f8` · CI: `52553118022`
 > مبنای اولیه: `preview/salonos-orchid-integration` در `aff8c130a0a8bd733ace61d1e37e32ac4a411de5`
-> آرشیو تاریخچه: `archive/salonos-complete-history`
+> آرشیو تاریخچه: `archive/salonos-complete-history` · آخرین Commit آرشیو: `ffe2bfed4254dcea11b685b3c7d41bfb2141fadc` · 249 Commit record
 
 ## 1. محصول و معماری فعلی
 
@@ -168,6 +168,7 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 2. تست مرورگر و tenant isolation؛ اجرای تست‌های Staging که داده می‌نویسند تا مجوز جداگانه متوقف بماند.
 3. طراحی و اجرای concurrency test در محیط ایزوله.
 4. پس از تأیید مالک، طراحی Migration برای DB trigger busy_end و بررسی امنیت جدول Drizzle.
+5. Git Bundle/ZIP آفلاین هنوز ساخته نشده است؛ آرشیو فعلی شامل SHA/Tree و 249 رکورد Commit قابل بازیابی از GitHub است.
 5. ادامه بررسی full commit history و تهیه Git Bundle/ZIP در محیط دارای Git/DNS.
 
-**آخرین به‌روزرسانی:** 2026-12-29 · **کد تأییدشده:** `e3e540dfc08f6881aa84a8024f23fa6cca582887`.
+**آخرین به‌روزرسانی:** 2026-12-29 · **کد تأییدشده:** `fbb412f0025f3ff97b8617411c424d584ada53f8`.

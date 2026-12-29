@@ -9,6 +9,7 @@
 - راهنمای فنی: `docs/PROJECT_GUIDE.md`
 - قوانین همکاری و امنیت: `AGENTS.md`
 - دفتر فعالیت‌ها: `docs/ai-work-log.md`
+- آرشیو تاریخچه Git: `archive/salonos-complete-history` (24 شاخه اولیه، 16 PR، 249 رکورد Commit)
 
 GitHub منبع حقیقت کد، Migrationها و مستندات است. توسعه و استقرار Preview مستقل از حساب Lovable انجام می‌شود؛ هرگونه تغییر محیطی یا دیتابیسی تابع مجوز صریح مالک است.
 

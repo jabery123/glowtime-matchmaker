@@ -401,3 +401,13 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Integration branch commits: `320a2c0c9a1534e64c280fe34bcbc35746ae2095`, `d635150df1763135f46bc2503b7c000cfcec9a0e`, `873c6ee8a2f29257502a9602c1769a5b86df6d94`, `f462fe10221e471148cbf4564db80739d1d92f58`, `b13c728a6fc793b67f1d12bfca2ae2fa9e71070c`, `b8faa7b778d65ae934bf9085375665af2a6f5cfe`, `37ea270e5c4c2164c4d2f251f26e05dede477a15`, `e3e540dfc08f6881aa84a8024f23fa6cca582887`.
 - Integration CI run `52552435056` on `e3e540d` **passed**: 25 test files, 263 tests passed; production build passed; TypeScript passed; changed-file ESLint passed. This verifies code/build quality only, not live browser or Staging write journeys.
 - Setup dashboard and one-minute scheduling/cleanup logic are now Verified at code/CI level. Remaining: browser journey, tenant isolation, DB concurrency, resource capacity, database trigger parity and security review.
+
+
+## 2026-12-29 — Archive commit index completed and integration baseline verified
+
+- Archive branch `archive/salonos-complete-history` updated to `ffe2bfed4254dcea11b685b3c7d41bfb2141fadc`.
+- Added `commit-history.json` with 249 unique commit records: all commits reachable from the original preview baseline plus branch-only commits from the ten divergent original branch heads. Each record includes SHA, tree, parents, author/committer, timestamps, message and source branch labels.
+- The archive now has complete branch-head/tree inventory, PR inventory, migration inventory and full commit-level index for the 24 original branches. Git Bundle and ZIP snapshots remain unavailable because the local environment cannot resolve GitHub; this limitation is explicit in the manifest. No refs were deleted or rewritten.
+- Integration branch documentation baseline committed at `fbb412f0025f3ff97b8617411c424d584ada53f8`; GitHub Actions run `52553118022` passed: 25 test files, 263 tests, production build, TypeScript and changed-file ESLint.
+- Verified in code/CI only: setup dashboard from PR #15 and one-minute scheduling, specialist/service cleanup, exact busy_end boundary and work-window cleanup checks. Browser acceptance, Staging write journeys, tenant isolation and live concurrency remain unverified.
+- No Staging/Production migration, data write, Auth setting change, Production deployment or main merge was performed.

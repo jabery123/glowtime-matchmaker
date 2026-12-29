@@ -4,9 +4,9 @@
 
 | ID | عنوان | فاز | اولویت | وضعیت | وابستگی | ابزار مناسب | معیار پذیرش | PR / Commit |
 |---|---|---|---|---|---|---|---|---|
-| ARC-001 | موجودی 24 شاخه، 16 PR، Migrationها و snapshot SHAها | 0 | P0 | Verified | دسترسی GitHub | ChatGPT/GitHub | تمام refها و tree SHAها در آرشیو ثبت باشند | archive / 85b02f3 |
+| ARC-001 | موجودی 24 شاخه، 16 PR، Migrationها و snapshot SHAها | 0 | P0 | Verified | دسترسی GitHub | ChatGPT/GitHub | تمام refها و tree SHAها در آرشیو ثبت باشند | archive / ffe2bfed |
 | ARC-002 | ساخت Git Bundle یا ZIP آفلاین کامل | 0 | P2 | Blocked | محیط دارای Git و DNS دسترس‌پذیر | Git / ChatGPT Work | bundle با git bundle verify یا ZIPهای SHAدار بازیابی‌پذیر | فعلاً انجام نشده |
-| ARC-003 | فهرست کامل Commitهای قابل دسترسی و شاخه‌ای | 0 | P1 | In Progress | compare API یا Git clone | ChatGPT/GitHub | SHA، پیام، تاریخ و parent تمام commitها در JSON ثبت شود | commit-inventory.md فعلی |
+| ARC-003 | فهرست کامل Commitهای قابل دسترسی و شاخه‌ای | 0 | P1 | Verified | GitHub compare API | ChatGPT/GitHub | SHA، پیام، تاریخ، tree، parent و منبع تمام commitها در JSON ثبت شود | commit-history.json / 249 records |
 | ARC-004 | تطبیق SHA-256 فایل‌های migration با hashهای Drizzle | 0 | P1 | In Progress | دسترسی خواندنی Staging و فایل‌های SQL | ChatGPT/Hark | هر 19 فایل با ردیف ledger تطبیق و اختلاف صفر/مستند شود | journal 0000–0018 |
 | STG-001 | موجودی خواندنی Staging و وضعیت Migration 0018 | 0 | P0 | Verified | Supabase read-only | ChatGPT/Supabase | 19 ردیف Drizzle و catalog با شواهد ثبت شود | 2026-12-29 |
 | SET-001 | داشبورد Setup و معیارهای تکمیل | 1 | P0 | Verified | CI integration | ChatGPT/Base44 | Vitest/TS/Build/ESLint موفق؛ browser جداگانه pending | PR #15 / e3e540d |
