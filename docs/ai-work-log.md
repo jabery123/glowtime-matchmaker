@@ -460,3 +460,16 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Branch CI run `52631560633` موفق: 25 test files / 263 tests، Production build، TypeScript و ESLint.
 - URL فعلی: `http://server-a9401436-fa2e-4274-98b0-3e0876880a51.ir-thr-ba1.arvancompute.ir/`; HTTPS هنوز فعال نشده است.
 - هیچ Migration، Auth config، داده Production یا تغییر Production انجام نشد.
+
+
+## 2026-12-30 — ثبت نیازمندی پنل مدیریت مرکزی
+
+- هدف: پاسخ عملیاتی به محل ورود مدیر مرکزی، سالن‌های در انتظار تأیید، سالن‌های تأییدشده و دسترسی به مشتریان.
+- شاخه: `release/salonos-phase1-handover`.
+- بررسی کد: `src/routes/_authenticated/admin.index.tsx`، `src/routes/_authenticated/admin.fields.tsx` و مسیر جزئیات `/admin/salons/$salonId`.
+- نتیجه: داشبورد مرکزی با شمارنده و فیلتر وضعیت، جست‌وجوی سالن، صفحه جزئیات و مدیریت فیلدهای ثبت‌نام موجود است. فیلتر pending پیش‌فرض است و approved با فیلتر «فعال» نمایش داده می‌شود.
+- ورود: شناسه حساب مدیر موبایل است؛ رمز یا شماره واقعی مدیر در اسناد/کد تأیید نشده. تحویل credential امن باید از تنظیم provision/allowlist سمت سرور انجام شود؛ از درج secret در Git خودداری شد.
+- مشتریان: مسیر فهرست سراسری مشتریان مدیر پلتفرم در کد تأیید نشد. CRM سالن در Phase 3 است؛ دسترسی مشتریان هر سالن باید tenant-scoped بماند.
+- اسناد تغییرکرده: `docs/PROJECT_MASTER_PLAN.md`، `roadmap.md`، `docs/OPEN_ISSUES_AND_TASKS.md`، `docs/ai-work-log.md`.
+- تست: بررسی ایستا و مستقیم فایل‌های route؛ تست مرورگری credential و workflow مدیر اجرا نشده است.
+- موارد باقی‌مانده: ADMIN-001 تا ADMIN-004.
