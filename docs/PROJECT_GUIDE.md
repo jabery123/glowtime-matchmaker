@@ -252,7 +252,7 @@ Rules:
 6. Hours set for a single date (`dayWindows`, table `work_days`) replace that specialist's weekly windows
    on that date only; time off stays a busy interval (via `get_busy_intervals`).
 
-Search: for each day, starting anchors advance by the salon's configured `slot_step_min` (15 or 30 minutes); the engine does not round a 15-minute salon up to 30. At each anchor every ordering of up to six chosen services (up to 720 permutations) is placed greedily, once preferring the earliest finish and once preferring the lowest price. Duplicates are removed by signature. Six is a technical ceiling because permutation search grows factorially.
+Search: for each day, starting anchors advance by the salon's configured `slot_step_min` (15 or 30 minutes); the engine does not round a 15-minute salon up to 30. At each anchor every ordering of up to six chosen services (up to 720 permutations) is placed greedily, once preferring the earliest finish and once preferring the lowest price. Duplicates are removed by signature. Six is a technical ceiling because permutation search grows factorially. The public catalog also returns `customer_cancel_min_before`; the final booking dialog shows the account-cancellation cutoff, and guest bookings are directed to contact the salon for cancellation.
 
 Ranking: soonest = earliest day, then earliest end, then price; cheapest = lowest total;
 shortest = smallest span. The list is then filled with other days and parts of the day
