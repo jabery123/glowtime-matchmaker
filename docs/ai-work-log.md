@@ -473,3 +473,14 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - اسناد تغییرکرده: `docs/PROJECT_MASTER_PLAN.md`، `roadmap.md`، `docs/OPEN_ISSUES_AND_TASKS.md`، `docs/ai-work-log.md`.
 - تست: بررسی ایستا و مستقیم فایل‌های route؛ تست مرورگری credential و workflow مدیر اجرا نشده است.
 - موارد باقی‌مانده: ADMIN-001 تا ADMIN-004.
+
+
+## 2026-12-30 — ثبت نیازمندی جامع پنل مدیریت مرکزی
+
+- هدف: روشن‌کردن ورود مدیر مرکزی، صف سالن‌های منتظر تأیید، فهرست سالن‌های تأییدشده و دسترسی مجاز به مشتریان.
+- شاخه: `release/salonos-phase1-handover`.
+- تغییرات: `docs/PROJECT_MASTER_PLAN.md`، `docs/OPEN_ISSUES_AND_TASKS.md`، `docs/ai-work-log.md`.
+- مبنای اولویت: `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` و `docs/phases/phase-01-foundation.md`؛ ترتیب Phase 0 تا Phase 3 حفظ شد.
+- نتیجه: ADM-001 تا ADM-005 تعریف شدند. credential مدیر مرکزی از شواهد فعلی قابل تأیید نیست؛ هیچ username/password حدسی یا پیش‌فرض اعلام نشد و هیچ حسابی ساخته نشد.
+- تست: فقط بررسی اسناد و وضعیت شاخه؛ تست مرورگر/credential انجام نشده.
+- ادامه: در چت بعد ابتدا ADM-001 و ADM-002 با بررسی کد و مرورگر روی VPS تعیین تکلیف شوند؛ سپس ADM-003 و ADM-004.
