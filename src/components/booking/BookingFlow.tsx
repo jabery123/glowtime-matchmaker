@@ -506,6 +506,14 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                                 <dt className="text-muted-foreground">مجموع</dt>
                                 <dd className="font-bold">{toman(selected.total)}</dd>
                               </div>
+                              <div className="flex items-center justify-between gap-3">
+                                <dt className="text-muted-foreground">مهلت لغو از حساب</dt>
+                                <dd className="text-end font-bold">
+                                  {catalog.salon.customerCancelMinBefore === 0
+                                    ? "تا زمان شروع نوبت"
+                                    : `${minutesText(catalog.salon.customerCancelMinBefore)} پیش از شروع`}
+                                </dd>
+                              </div>
                               {account.mode === "account" ? (
                                 <>
                                   <div className="flex items-center justify-between">
@@ -537,6 +545,8 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
 
                             <p className="mt-3 text-xs leading-6 text-muted-foreground">
                               تا وقتی «تأیید و ثبت نوبت» را نزنید، نوبتی ثبت نمی‌شود.
+                              {account.mode === "guest" &&
+                                " برای لغو یا تغییر رزرو مهمان با سالن هماهنگ کنید."}
                             </p>
 
                             <div className="mt-4 grid grid-cols-2 gap-2">
