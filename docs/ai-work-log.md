@@ -419,3 +419,15 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - This commit updated the single master plan, task register, technical guide, README and historical roadmap references after the archive commit index reached 249 records.
 - Documentation commit CI run `52553762391` passed. Code verification remains `fbb412f0025f3ff97b8617411c424d584ada53f8` (25 test files / 263 tests, build, TypeScript and ESLint passed).
 - No schema migration, Staging data write, Auth change, Production change, main merge or Production deployment.
+
+
+## 2026-12-29 — Staging API integration test and credential incident
+
+- Branch: `integration/salonos-complete-baseline`; code checkpoint: `bdf6aaf1a278103fe9ebe33fe5573191590bbbab`.
+- Branch CI run `52560310438` passed: 25 test files / 263 tests, production build, TypeScript and changed-file ESLint.
+- Staging API suite in run `52560310655`: **68 passed, 0 failed, 2 skipped**. The skips were email signup and recovery-email delivery because custom SMTP is not configured. Covered Auth password/session behavior, anon/RLS restrictions, salon registration/review, role/membership lifecycle, RPC permissions, tenant isolation, Storage access and upload restrictions.
+- Test cleanup reported success. A read-only post-run check confirmed Auth users stayed at 28 and salons at 61; exact test salon rows, test Auth users, test Storage object and test platform-admin row were all zero. Original phone registration-field values/metadata were restored by the script.
+- The full browser portion did not run: the Auth settings preflight incorrectly treated `external.phone` as an object although it is a boolean. No Auth setting was changed. The settings parser has been corrected. The phone-role and booking browser scripts also need `STAGING_DATABASE_URL`, which was not present in the current Actions environment.
+- **Security incident:** the workflow copied derived Staging credentials to `GITHUB_ENV` without registering them for log masking; the Staging secret API key appeared in the public Actions log. Stop using that key. Owner action required: rotate/revoke the Staging secret key, update GitHub Actions secret `SALONOS_ENV`, delete run `52560310655` logs, and redeploy the Arvan Preview after updating the secret (the deploy workflow consumes the same `SALONOS_ENV`). No key value is recorded here.
+- The Staging E2E workflow is now manual-only, requires an explicit `staging_secret_rotated` confirmation, masks derived credentials and supports a separate `STAGING_DATABASE_URL` secret. Do not run it until the owner confirms key rotation.
+- No migration, Auth configuration, Production data, main branch or Production deployment was changed.

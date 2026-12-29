@@ -1,16 +1,13 @@
 name: Staging browser E2E
 
 on:
-  push:
-    branches:
-      - integration/salonos-complete-baseline
-    paths:
-      - "src/**"
-      - "scripts/staging/e2e/**"
-      - ".github/workflows/staging-e2e.yml"
-      - "package.json"
-      - "bun.lock"
-      - "bun.lockb"
+  workflow_dispatch:
+    inputs:
+      staging_secret_rotated:
+        description: "Confirm the Staging secret key was rotated and SALONOS_ENV was updated"
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -21,6 +18,7 @@ concurrency:
 
 jobs:
   browser:
+    if: ${{ inputs.staging_secret_rotated == true }}
     name: Staging Auth and role browser checks
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -52,6 +50,7 @@ jobs:
         id: staging
         env:
           SALONOS_ENV: ${{ secrets.SALONOS_ENV }}
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: |
           set -euo pipefail
           if [ -z "$SALONOS_ENV" ]; then
@@ -69,10 +68,13 @@ jobs:
           const url = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
           const anon = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY;
           const service = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SECRET_KEY;
-          const database = env.STAGING_DATABASE_URL || env.DATABASE_URL || env.LOVABLE_DB_MIGRATION_URL || env.SUPABASE_DB_URL || env.POSTGRES_URL;
+          const database = process.env.STAGING_DATABASE_URL || env.STAGING_DATABASE_URL || env.DATABASE_URL || env.LOVABLE_DB_MIGRATION_URL || env.SUPABASE_DB_URL || env.POSTGRES_URL;
           if (!url || new URL(url).hostname !== ref + ".supabase.co") throw new Error("SALONOS_ENV does not point to the approved Staging project.");
           if (!anon || !service) throw new Error("Staging publishable/service credentials are missing from SALONOS_ENV.");
           if (database && !database.includes(ref)) throw new Error("Database URL does not identify the approved Staging project.");
+          for (const secret of [url, anon, service, database].filter(Boolean)) {
+            process.stdout.write("::add-mask::" + secret + "\n");
+          }
           const values = {
             SUPABASE_URL: url,
             VITE_SUPABASE_URL: url,
@@ -106,8 +108,8 @@ jobs:
         run: |
           set -euo pipefail
           settings="$(curl -fsS -H "apikey: $STAGING_ANON_KEY" "$STAGING_SUPABASE_URL/auth/v1/settings")"
-          enabled="$(printf '%s' "$settings" | jq -r '.external.phone.enabled // false')"
-          confirm="$(printf '%s' "$settings" | jq -r '.external.phone.confirm // true')"
+          enabled="$(printf '%s' "$settings" | jq -r '(.external.phone // .external_phone_enabled // false) | if type == "boolean" then . else false end')"
+          confirm="$(printf '%s' "$settings" | jq -r '(.phone_autoconfirm // .sms_autoconfirm // (if (.external.phone | type) == "object" then .external.phone.confirm else null end) // true)'"
           echo "phone_enabled=$enabled" >> "$GITHUB_OUTPUT"
           echo "phone_confirm=$confirm" >> "$GITHUB_OUTPUT"
           echo "Staging phone provider enabled: $enabled; phone confirmation required: $confirm"

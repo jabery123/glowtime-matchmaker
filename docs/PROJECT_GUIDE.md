@@ -404,7 +404,7 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 
 ## 12. Current implementation snapshot — 2026-12-29
 
-- Integration code verification commit: `fbb412f0025f3ff97b8617411c424d584ada53f8`; GitHub Actions run `52553118022` passed all jobs (25 files / 263 tests, build, TypeScript, ESLint). Documentation baseline commit: `ac642b0d3ba0a5990a5522ed8bd0a45ff6f48ca1`; docs CI run `52553762391` passed.
+- Integration code verification commit: `bdf6aaf1a278103fe9ebe33fe5573191590bbbab`; GitHub Actions run `52560310438` passed (25 files / 263 tests, build, TypeScript, ESLint). Staging API suite run `52560310655`: 68 pass, 0 fail, 2 SMTP skips; cleanup verified. Browser checks are blocked pending Staging secret rotation. Documentation baseline commit: `ac642b0d3ba0a5990a5522ed8bd0a45ff6f48ca1`; docs CI run `52553762391` passed.
 - Staging `hafrlbsrjbusxciaidjb` is ACTIVE_HEALTHY. Drizzle has 19 rows matching journal 0000–0018; migration 0018 is present. No migration was executed during this review.
 - Read-only Staging catalog: 23 public tables (all RLS enabled), 73 policies, 76 public functions and 16 triggers.
 - Staging `booking_requires_verified_phone=false`; create_booking and create_customer_booking execute only as service_role, and booking_items has a GiST exclusion constraint on specialist + [start_min,busy_end_min). This supports atomic specialist-overlap protection; current database concurrency tests remain pending.
