@@ -5,7 +5,15 @@ import { ChevronRight, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { getSalonSettings, updateSalonSetting } from "@/lib/panel.functions";
+import { getSalonSetup } from "@/lib/setup.functions";
+import SetupDashboard from "@/components/panel/SetupDashboard";
 import type { SettingsChange } from "@/lib/panel.server";
+
+const setupQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["panel", "setup", slug],
+    queryFn: () => getSalonSetup({ data: { slug } }),
+  });
 
 const settingsQuery = (slug: string) =>
   queryOptions({
@@ -14,7 +22,11 @@ const settingsQuery = (slug: string) =>
   });
 
 export const Route = createFileRoute("/_authenticated/panel/$slug")({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(settingsQuery(params.slug)),
+  loader: ({ context, params }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(settingsQuery(params.slug)),
+      context.queryClient.ensureQueryData(setupQuery(params.slug)),
+    ]),
   head: () => ({
     meta: [
       { title: "تنظیمات سالن | SalonOS" },
@@ -102,6 +114,7 @@ function ToggleRow(props: {
 function SettingsPage() {
   const { slug } = Route.useParams();
   const { data: settings } = useSuspenseQuery(settingsQuery(slug));
+  const { data: setup } = useSuspenseQuery(setupQuery(slug));
   const queryClient = useQueryClient();
   const save = useServerFn(updateSalonSetting);
   const mutation = useMutation({
@@ -187,6 +200,8 @@ function SettingsPage() {
           <ExternalLink className="size-4" />
         </Link>
       </div>
+
+      {setup && <SetupDashboard plan={setup} slug={slug} />}
 
       <section className="mt-8 rounded-2xl border bg-card px-5">
         <div className="divide-y">
