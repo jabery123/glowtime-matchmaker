@@ -325,8 +325,9 @@ function WalkInPage() {
         <div className="mt-6 rounded-2xl border bg-card p-4">
           <p className="font-bold">خلاصه نوبت</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {jalaliLong(selected.day)} · {clock(selected.start)} تا {clock(selected.end)} ·{" "}
-            {minutesText(selected.end - selected.start)}
+            {jalaliLong(selected.day)} · {clock(selected.start)}
+            {selected.end !== null && " تا " + clock(selected.end)}
+            {selected.end !== null && " · " + minutesText(selected.end - selected.start)}
           </p>
           <p className="mt-1 text-sm">{name || "نام مشتری"} · <span dir="ltr">{normalizePhone(phone)}</span></p>
           <p className="mt-1 text-sm font-bold">{toman(selected.total)}</p>
