@@ -74,3 +74,15 @@
 | ADM-002 | پذیرش کامل پنل سالن‌های منتظر و تأییدشده | 0/1 | P0 | In Progress | ADM-001 و Staging browser access | ChatGPT/Hark | pending_review در فیلتر پیش‌فرض؛ approved در فیلتر فعال؛ جزئیات، مالک/اعضا، مدارک، تصمیم/دلیل، audit و refresh صحیح | /admin; /admin/salons/:salonId; PR #3/#8/#13 |
 | ADM-003 | طراحی و ساخت فهرست مرکزی مشتریان | 3 (پیش‌نیاز پایه در 1) | P1 | Pending Approval | تصمیم دامنه دسترسی مدیر مرکزی در برابر مدیر سالن؛ سیاست حریم خصوصی | ChatGPT معماری؛ Lovable در صورت UI مستقل بزرگ | جست‌وجوی مشتری، پروفایل و سوابق مجاز؛ هیچ نشت داده بین سالن‌ها؛ audit دسترسی حساس | فعلاً مسیر مرکزی موجود نیست |
 | ADM-004 | راهنمای عملیاتی مالک برای پنل مرکزی | 0/1 | P1 | Pending Approval | تکمیل ADM-001 و ADM-002 | ChatGPT | URL ورود، روش احراز هویت، مسیر صف تأیید، فهرست سالن فعال و مشتریان، راه امن بازیابی رمز؛ بدون درج secret | docs/PROJECT_MASTER_PLAN.md |
+
+## پنل مدیریت مرکزی سایت — وظایف افزوده‌شده در 2026-12-30
+
+| ID | عنوان | فاز | اولویت | وضعیت | وابستگی | ابزار مناسب | معیار پذیرش | PR / Commit |
+|---|---|---|---|---|---|---|---|---|
+| ADMIN-001 | تحویل دسترسی امن مدیر مرکزی و تعیین شناسه/شماره ورود مالک | 0 | P0 | Blocked | بررسی حساب provision شده و Auth؛ دسترسی خواندنی Staging | ChatGPT + مالک | مالک با حساب مجاز وارد شود؛ شناسه و روش تعیین/بازیابی رمز امن تحویل شود؛ هیچ credential در Git نباشد | مسیر `/admin`؛ بررسی کد/Auth لازم |
+| ADMIN-002 | پذیرش مرورگری صف سالن‌های در انتظار تأیید | 0/1 | P0 | In Progress | ADMIN-001 و Preview browser | ChatGPT/Hark | سالن pending در `/admin` قابل مشاهده و بازشدن باشد؛ تصمیم تأیید/رد/تکمیل با audit ثبت شود | `admin.index`, `admin.salons.$salonId` |
+| ADMIN-003 | فهرست سالن‌های تأییدشده و فعال | 1 | P1 | Pending Approval | بررسی UI و وضعیت‌های واقعی سالن | ChatGPT | فهرست/فیلتر Approved/Active با نام، slug، شهر، مالک، تاریخ تأیید و وضعیت؛ جزئیات و audit | `admin.index`, `admin.salons.$salonId` |
+| ADMIN-004 | تعیین و تست دسترسی مشتریان هر سالن | 1 | P1 | Pending Approval | route inventory و ماتریس نقش/RLS | ChatGPT/Hark | owner/manager/receptionist فقط مشتریان همان salon_id را ببینند؛ تست دو سالن و audit موفق | بررسی routes و RLS |
+| ADMIN-005 | تصمیم و در صورت تصویب، فهرست سراسری مشتریان در Platform Admin | 3 یا عملیات پشتیبانی | P2 | Pending Approval | use case، حداقل‌سازی داده و حریم خصوصی | ChatGPT برای امنیت؛ Lovable برای UI | فقط داده لازم، جست‌وجو/فیلتر کنترل‌شده و audit؛ بدون گسترش ناخواسته CRM | route سراسری فعلاً تأیید نشده |
+
+یادداشت: routeهای `/admin`، `admin.salons.$salonId` و `/admin/fields` در اسناد/دفتر فعالیت گزارش شده‌اند؛ این امر محل دقیق فیلترهای Pending/Approved، اعتبار credential مدیر یا وجود فهرست مشتریان را اثبات نمی‌کند. هیچ username/password پیش‌فرضی نباید حدس زده شود.
