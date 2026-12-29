@@ -298,18 +298,21 @@ export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOpt
     // A bounded set of representative anchors avoids rescanning 720 service orders
     // for every minute of the day. After each feasible anchor, inspect the exact next
     // minute; also inspect the afternoon/evening boundaries for useful alternatives.
-    const pending = new Set<number>();
+    const pending: number[] = [];
     const visited = new Set<number>();
     const addAnchor = (minute: number) => {
-      if (minute >= anchor && minute < startBefore && !visited.has(minute)) pending.add(minute);
+      if (minute >= anchor && minute < startBefore && !visited.has(minute) && !pending.includes(minute)) {
+        pending.push(minute);
+      }
     };
+    // Check the first available time, then afternoon/evening, then exact next-minute alternatives.
     addAnchor(anchor);
     addAnchor(12 * 60);
     addAnchor(16 * 60);
     let attempts = 0;
-    while (pending.size > 0 && attempts < MAX_ANCHORS_PER_DAY) {
-      const current = Math.min(...pending);
-      pending.delete(current);
+    while (pending.length > 0 && attempts < MAX_ANCHORS_PER_DAY) {
+      const current = pending.shift();
+      if (current === undefined) break;
       if (visited.has(current)) continue;
       visited.add(current);
       attempts += 1;
