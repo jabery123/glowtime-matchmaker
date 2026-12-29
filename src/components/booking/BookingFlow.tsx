@@ -466,11 +466,10 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                                   key={item.serviceId + "-" + item.start}
                                   className="flex items-start justify-between gap-3"
                                 >
-                                  {showDurations && item.end !== null && (
-                                    <span className="font-bold tabular-nums">
-                                      {clock(item.start)} تا {clock(item.end)}
-                                    </span>
-                                  )}
+                                  <span className="font-bold tabular-nums">
+                                    {clock(item.start)}
+                                    {showDurations && item.end !== null ? ` تا ${clock(item.end)}` : ""}
+                                  </span>
                                   <span className="min-w-0">
                                     <span className="block truncate">
                                       {serviceName.get(item.serviceId)}
