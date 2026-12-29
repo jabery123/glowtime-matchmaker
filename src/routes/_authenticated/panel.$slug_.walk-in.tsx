@@ -30,11 +30,13 @@ export const Route = createFileRoute("/_authenticated/panel/$slug/walk-in")({
   component: WalkInPage,
 });
 
+const FALLBACK_FAILURE = "ثبت نوبت انجام نشد. دوباره تلاش کنید.";
+
 const FAILURES: Record<string, string> = {
   taken: "این زمان همین حالا گرفته شد. زمان دیگری انتخاب کنید.",
   invalid: "این زمان دیگر قابل رزرو نیست. زمان دیگری انتخاب کنید.",
   forbidden: "ثبت نوبت برای این سالن مجاز نیست.",
-  failed: "ثبت نوبت انجام نشد. دوباره تلاش کنید.",
+  failed: FALLBACK_FAILURE,
 };
 
 function WalkInPage() {
@@ -97,11 +99,11 @@ function WalkInPage() {
         setName("");
         setPhone("");
       } else {
-        setError(FAILURES[result.reason] ?? FAILURES["failed"]);
+        setError(FAILURES[result.reason] ?? FALLBACK_FAILURE);
         setSelected(null);
       }
     },
-    onError: () => setError(FAILURES["failed"]),
+    onError: () => setError(FALLBACK_FAILURE),
   });
 
   const toggle = (serviceId: string) => {
