@@ -45,6 +45,7 @@ jobs:
         run: |
           node --check scripts/staging/e2e/phone-auth-roles.e2e.mjs
           node --check scripts/staging/e2e/password-reset.e2e.mjs
+          node --check scripts/staging/e2e/booking.e2e.mjs
 
       - name: Load and validate Staging-only secrets
         id: staging
@@ -133,6 +134,10 @@ jobs:
         if: steps.staging.outputs.ready == 'true' && steps.staging.outputs.db_ready == 'true' && steps.phone.outputs.phone_enabled == 'true' && steps.phone.outputs.phone_confirm == 'false'
         run: node scripts/staging/e2e/phone-auth-roles.e2e.mjs
 
+      - name: Test guest booking, capacity conflicts and cleanup boundaries
+        if: steps.staging.outputs.ready == 'true' && steps.staging.outputs.db_ready == 'true'
+        run: node scripts/staging/e2e/booking.e2e.mjs
+
       - name: Record skipped phone-auth checks
         if: steps.staging.outputs.ready == 'true' && (steps.staging.outputs.db_ready != 'true' || steps.phone.outputs.phone_enabled != 'true' || steps.phone.outputs.phone_confirm != 'false')
         run: |
@@ -156,5 +161,6 @@ jobs:
           path: |
             e2e-password-reset.json
             e2e-phone-auth-roles.json
+            e2e-booking.json
           if-no-files-found: ignore
           retention-days: 7

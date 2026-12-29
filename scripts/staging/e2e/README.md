@@ -1,6 +1,6 @@
 # Staging browser checks (real Supabase staging, real Chromium)
 
-Two scripts drive the app in Chromium (Playwright) against the **staging** project only
+Three scripts drive the app in Chromium (Playwright) against the **staging** project only
 (`hafrlbsrjbusxciaidjb`); `config.mjs` refuses any other project. Secrets come from env vars only.
 
 - `booking.e2e.mjs`: guest booking end to end (16 checks): free slots, confirmation code, row in the

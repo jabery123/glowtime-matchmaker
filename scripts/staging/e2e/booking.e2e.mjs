@@ -14,6 +14,9 @@ const db = new pg.Client({ connectionString: DATABASE_URL, ssl: { rejectUnauthor
 await db.connect();
 const q = (s, p = []) => db.query(s, p).then((r) => r.rows);
 const results = [];
+const run = Date.now().toString(36);
+const testName = (label) => `E2E ${run} ${label}`;
+const testReason = `E2E ${run}`;
 const ok = (name, pass, info = "") => {
   results.push({ name, pass, info });
   console.log(pass ? "PASS" : "FAIL", name, info);
@@ -24,12 +27,63 @@ const mins = (t) => {
   return h * 60 + m;
 };
 const fa = (s) => s.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
-const DAY1 = "2026-12-28",
-  DAY1_LABEL = "دوشنبه ۷ دی",
-  DAY2 = "2026-12-29",
-  DAY2_LABEL = "سه‌شنبه ۸ دی",
-  DAY3 = "2026-12-30",
-  DAY3_LABEL = "چهارشنبه ۹ دی";
+const dates = await q(
+  `select d::date::text as day, extract(dow from d)::int as dow
+     from generate_series(
+       (now() at time zone 'Asia/Tehran')::date + 1,
+       (now() at time zone 'Asia/Tehran')::date + 14,
+       interval '1 day'
+     ) as d
+    where exists (
+      select 1 from work_hours w
+       where w.salon_id=$1 and w.specialist_id=$2
+         and w.weekday=extract(dow from d)::int
+         and w.start_min <= 540 and w.end_min >= 575
+    )
+      and not exists (
+        select 1 from time_off t
+         where t.salon_id=$1 and t.specialist_id=$2 and t.day=d::date
+           and t.start_min < 575 and t.end_min > 540
+      )
+      and not exists (
+        select 1 from salon_closures c
+         where c.salon_id=$1 and d::date between c.start_day and c.end_day
+           and c.start_min < 575 and c.end_min > 540
+      )
+      and not exists (
+        select 1 from salon_hours sh
+         where sh.salon_id=$1 and sh.weekday=extract(dow from d)::int
+      )
+      and not exists (
+        select 1 from booking_items bi
+        join bookings b on b.id=bi.booking_id
+         where bi.salon_id=$1 and bi.specialist_id=$2 and bi.day=d::date
+           and bi.is_active and b.status <> 'cancelled'
+           and bi.start_min < 575 and bi.busy_end_min > 540
+      )
+    order by d
+    limit 3`,
+  [SALON, SP],
+);
+if (dates.length !== 3) throw new Error(`expected 3 free future work days; found ${dates.length}`);
+const [DAY1, DAY2, DAY3] = dates.map((d) => d.day);
+const DAY1_DOW = dates[0].dow;
+const dayLabel = (iso) => {
+  const parts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    timeZone: "Asia/Tehran",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).formatToParts(new Date(`${iso}T12:00:00+03:30`));
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.weekday} ${values.day} ${values.month}`;
+};
+const DAY1_LABEL = dayLabel(DAY1);
+const DAY2_LABEL = dayLabel(DAY2);
+const DAY3_LABEL = dayLabel(DAY3);
+const originalHours = await q(`select operating_hours_enabled from salons where id=$1`, [SALON]);
+if (originalHours.length !== 1) throw new Error("booking fixture salon is missing");
+let testSalonHoursId = null;
 const browser = await chromium.launch({ args: ["--disable-dev-shm-usage"], proxy: proxyOpt() });
 browser.on("disconnected", () => console.log("BROWSER DISCONNECTED"));
 async function open(tz = "Asia/Tehran") {
@@ -89,7 +143,6 @@ const count = async (d, start) =>
     )
   )[0].count;
 try {
-  await q("delete from bookings where customer_name like 'E2E %'");
   // T1 happy path (guest)
   let p = await open();
   await day(p, DAY1_LABEL);
@@ -100,13 +153,14 @@ try {
     s1.join(","),
   );
   await pick(p, fa("09:00"));
-  await fill(p, "E2E مهمان یک", "09120000001");
+  await fill(p, testName("مهمان یک"), "09120000001");
   await p.getByRole("button", { name: "ثبت نوبت" }).click();
   await p.waitForTimeout(5000);
   const t1 = await bodyText(p);
   const code = (t1.match(/کد پیگیری\s+([A-Z0-9]{6})/) || [])[1];
   const row = await q(
-    `select b.code,b.day::text d,b.status,b.customer_phone,bi.specialist_id,bi.start_min,bi.end_min from bookings b join booking_items bi on bi.booking_id=b.id where b.customer_name='E2E مهمان یک'`,
+    `select b.code,b.day::text d,b.status,b.customer_phone,bi.specialist_id,bi.start_min,bi.end_min,bi.busy_end_min from bookings b join booking_items bi on bi.booking_id=b.id where b.customer_name=$1`,
+    [testName("مهمان یک")],
   );
   ok(
     "T1b confirmation shown with booking code",
@@ -119,6 +173,7 @@ try {
       row[0].d === DAY1 &&
       row[0].start_min === 540 &&
       row[0].end_min === 570 &&
+      row[0].busy_end_min === 575 &&
       row[0].specialist_id === SP &&
       row[0].code === code,
     JSON.stringify(row[0] ?? {}),
@@ -128,6 +183,7 @@ try {
   await day(p2, DAY1_LABEL);
   const s2 = await slots(p2);
   ok("T2 occupied 09:00 not offered again", !s2.includes(fa("09:00")), s2.join(","));
+  ok("T2b next slot begins exactly at 09:35 after cleanup", s2[0] === fa("09:35"), s2[0] ?? "no slots");
   // T3 stale page race: two visitors pick 09:30, second submit must be refused
   const a = await open(),
     bb = await open();
@@ -137,8 +193,8 @@ try {
   if (!(await slots(bb)).includes(t3)) throw new Error("pages differ");
   await pick(a, t3);
   await pick(bb, t3);
-  await fill(a, "E2E مسابقه الف", "09120000002");
-  await fill(bb, "E2E مسابقه ب", "09120000003");
+  await fill(a, testName("مسابقه الف"), "09120000002");
+  await fill(bb, testName("مسابقه ب"), "09120000003");
   await a.getByRole("button", { name: "ثبت نوبت" }).click();
   await a.waitForTimeout(5000);
   await bb.getByRole("button", { name: "ثبت نوبت" }).click();
@@ -154,7 +210,7 @@ try {
   const d = await open();
   await day(d, DAY1_LABEL);
   await pick(d, (await slots(d))[0]);
-  await fill(d, "E2E دوبار", "09120000004");
+  await fill(d, testName("دوبار"), "09120000004");
   const btn = d.getByRole("button", { name: "ثبت نوبت" });
   await btn.evaluate((b) => {
     b.click();
@@ -162,17 +218,17 @@ try {
     b.click();
   });
   await d.waitForTimeout(6000);
-  const c4 = +(await q("select count(*) from bookings where customer_name='E2E دوبار'"))[0].count;
+  const c4 = +(await q("select count(*) from bookings where customer_name=$1", [testName("دوبار")]))[0].count;
   ok("T4 double submit creates a single booking", c4 === 1, `count=${c4}`);
   for (const c of browser.contexts()) await c.close();
   // T5 specialist leave: whole day off -> no slots; stale page submit refused
   const st = await open();
   await day(st, DAY2_LABEL);
   await pick(st, fa("09:00"));
-  await fill(st, "E2E مرخصی", "09120000005");
+  await fill(st, testName("مرخصی"), "09120000005");
   await q(
-    `insert into time_off(salon_id,specialist_id,day,start_min,end_min,reason) values($1,$2,$3,0,1440,'E2E')`,
-    [SALON, SP, DAY2],
+    `insert into time_off(salon_id,specialist_id,day,start_min,end_min,reason) values($1,$2,$3,0,1440,$4)`,
+    [SALON, SP, DAY2, testReason],
   );
   const lv = await open();
   await day(lv, DAY2_LABEL);
@@ -189,10 +245,10 @@ try {
   const sc = await open();
   await day(sc, DAY3_LABEL);
   await pick(sc, fa("09:00"));
-  await fill(sc, "E2E تعطیل", "09120000006");
+  await fill(sc, testName("تعطیل"), "09120000006");
   await q(
-    `insert into salon_closures(salon_id,start_day,end_day,start_min,end_min,reason) values($1,$2,$2,0,1440,'E2E')`,
-    [SALON, DAY3],
+    `insert into salon_closures(salon_id,start_day,end_day,start_min,end_min,reason) values($1,$2,$2,0,1440,$3)`,
+    [SALON, DAY3, testReason],
   );
   const cl = await open();
   await day(cl, DAY3_LABEL);
@@ -206,32 +262,31 @@ try {
     ((await bodyText(sc)).match(/[^\n]*(گرفته|نشد|ممکن نیست|زمان دیگری)[^\n]*/) || [""])[0],
   );
   // T7 salon operating hours: Monday 13:00-15:00 only
-  await q(`insert into salon_hours(salon_id,weekday,start_min,end_min) values($1,1,780,900)`, [
-    SALON,
-  ]);
+  const insertedSalonHours = await q(
+    `insert into salon_hours(salon_id,weekday,start_min,end_min) values($1,$2,780,900) returning id`,
+    [SALON, DAY1_DOW],
+  );
+  testSalonHoursId = insertedSalonHours[0]?.id;
   await q(`update salons set operating_hours_enabled=true where id=$1`, [SALON]);
   const oh = await open();
   await day(oh, DAY1_LABEL);
   const s7 = await slots(oh);
   const inHours = s7.length > 0 && s7.every((t) => t >= fa("13:00") && t < fa("15:00"));
   ok("T7 only slots inside salon hours (13:00-15:00) offered", inHours, s7.join(","));
-  await q(`update salons set operating_hours_enabled=false where id=$1`, [SALON]);
-  await q(
-    `delete from salon_hours where salon_id=$1 and weekday=1 and start_min=780 and end_min=900`,
-    [SALON],
-  );
+  await q(`update salons set operating_hours_enabled=$2 where id=$1`, [SALON, originalHours[0].operating_hours_enabled]);
+  if (testSalonHoursId) await q(`delete from salon_hours where id=$1 and salon_id=$2`, [testSalonHoursId, SALON]);
   // T8 network failure on submit
   const nf = await open();
   await day(nf, DAY1_LABEL);
   await pick(nf, (await slots(nf))[0]);
-  await fill(nf, "E2E شبکه", "09120000007");
+  await fill(nf, testName("شبکه"), "09120000007");
   await nf.route("**/_serverFn/**", (r) =>
     r.request().method() === "POST" ? r.abort("internetdisconnected") : r.continue(),
   );
   await nf.getByRole("button", { name: "ثبت نوبت" }).click();
   await nf.waitForTimeout(4000);
   const t8 = await bodyText(nf);
-  const c8 = +(await q("select count(*) from bookings where customer_name='E2E شبکه'"))[0].count;
+  const c8 = +(await q("select count(*) from bookings where customer_name=$1", [testName("شبکه")]))[0].count;
   const errShown = /(نشد|خطا|دوباره|اتصال)/.test(t8.slice(-2500));
   const noCode = !/کد پیگیری/.test(t8);
   ok(
@@ -244,7 +299,7 @@ try {
   await nf.waitForTimeout(5000);
   ok(
     "T8b retry after the network returns succeeds",
-    +(await q("select count(*) from bookings where customer_name='E2E شبکه'"))[0].count === 1,
+    +(await q("select count(*) from bookings where customer_name=$1", [testName("شبکه")]))[0].count === 1,
   );
   for (const c of browser.contexts()) await c.close();
   // T9 browser in another time zone sees Tehran times and books on the Tehran day
@@ -261,11 +316,12 @@ try {
   );
   const t9 = s9[0];
   await pick(la, t9);
-  await fill(la, "E2E لس‌آنجلس", "09120000008");
+  await fill(la, testName("لس‌آنجلس"), "09120000008");
   await la.getByRole("button", { name: "ثبت نوبت" }).click();
   await la.waitForTimeout(5000);
   const r9 = await q(
-    `select b.day::text d, bi.start_min from bookings b join booking_items bi on bi.booking_id=b.id where b.customer_name='E2E لس‌آنجلس'`,
+    `select b.day::text d, bi.start_min from bookings b join booking_items bi on bi.booking_id=b.id where b.customer_name=$1`,
+    [testName("لس‌آنجلس")],
   );
   ok(
     "T9b stored on the Tehran day at the Tehran time shown",
@@ -276,29 +332,25 @@ try {
   const iv = await open();
   await day(iv, DAY1_LABEL);
   await pick(iv, (await slots(iv))[0]);
-  await fill(iv, "E2E بد", "12345");
+  await fill(iv, testName("بد"), "12345");
   await iv.getByRole("button", { name: "ثبت نوبت" }).click();
   await iv.waitForTimeout(3000);
   ok(
     "T10 invalid mobile is refused",
-    +(await q("select count(*) from bookings where customer_name='E2E بد'"))[0].count === 0,
+    +(await q("select count(*) from bookings where customer_name=$1", [testName("بد")]))[0].count === 0,
     ((await bodyText(iv)).match(/[^\n]*موبایل[^\n]*/g) || []).slice(-1)[0],
   );
 } catch (e) {
   ok("script error", false, String(e).slice(0, 300));
 } finally {
-  await q("delete from time_off where reason='E2E' and salon_id=$1", [SALON]);
-  await q("delete from salon_closures where reason='E2E' and salon_id=$1", [SALON]);
-  await q(`update salons set operating_hours_enabled=false where id=$1`, [SALON]);
-  await q(`delete from salon_hours where salon_id=$1 and start_min=780 and end_min=900`, [SALON]);
-  const left = await q("select count(*) from bookings where customer_name like 'E2E %'");
-  await q("delete from bookings where customer_name like 'E2E %'");
-  console.log(
-    "cleanup: removed",
-    left[0].count,
-    "E2E bookings; leftover",
-    (await q("select count(*) from bookings where customer_name like 'E2E %'"))[0].count,
-  );
+  await q("delete from time_off where reason=$1 and salon_id=$2", [testReason, SALON]);
+  await q("delete from salon_closures where reason=$1 and salon_id=$2", [testReason, SALON]);
+  await q(`update salons set operating_hours_enabled=$2 where id=$1`, [SALON, originalHours[0].operating_hours_enabled]);
+  if (testSalonHoursId) await q(`delete from salon_hours where id=$1 and salon_id=$2`, [testSalonHoursId, SALON]);
+  const left = await q("select count(*) from bookings where salon_id=$1 and customer_name like $2", [SALON, `E2E ${run} %`]);
+  await q("delete from bookings where salon_id=$1 and customer_name like $2", [SALON, `E2E ${run} %`]);
+  const leftover = await q("select count(*) from bookings where salon_id=$1 and customer_name like $2", [SALON, `E2E ${run} %`]);
+  console.log("cleanup: removed", left[0].count, "run-scoped E2E bookings; leftover", leftover[0].count);
   console.log(
     `SUMMARY ${results.filter((r) => r.pass).length} passed, ${results.filter((r) => !r.pass).length} failed`,
   );
