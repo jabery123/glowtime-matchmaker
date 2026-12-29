@@ -431,3 +431,11 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - **Security incident:** the workflow copied derived Staging credentials to `GITHUB_ENV` without registering them for log masking; the Staging secret API key appeared in the public Actions log. Stop using that key. Owner action required: rotate/revoke the Staging secret key, update GitHub Actions secret `SALONOS_ENV`, delete run `52560310655` logs, and redeploy the Arvan Preview after updating the secret (the deploy workflow consumes the same `SALONOS_ENV`). No key value is recorded here.
 - The Staging E2E workflow is now manual-only, requires an explicit `staging_secret_rotated` confirmation, masks derived credentials and supports a separate `STAGING_DATABASE_URL` secret. Do not run it until the owner confirms key rotation.
 - No migration, Auth configuration, Production data, main branch or Production deployment was changed.
+
+
+## 2026-12-29 — Security gate and documentation checkpoint
+
+- Documentation/workflow commit: `1b97c8e1539a5b0d8e38cd913b8edc06ef38ef97`; Branch CI run `52562043689` passed (25 test files / 263 tests, Production Build, TypeScript and ESLint).
+- Staging browser workflow changed to manual-only. It requires explicit `staging_secret_rotated` confirmation, masks derived credentials before writing environment variables, reads the phone provider as a boolean and reads the phone-confirmation flag from the Auth settings response. No further Staging browser run is permitted until the key is rotated and GitHub secret updated.
+- Outstanding owner action: revoke/rotate the exposed Staging secret key; update GitHub Actions `SALONOS_ENV`; delete Actions run `52560310655` logs; redeploy only the Arvan Preview so it receives the new Staging secret. Add `STAGING_DATABASE_URL` as a GitHub Actions secret if the browser tests using direct SQL are to run.
+- No Production, Auth settings, schema migration or main-branch changes.
