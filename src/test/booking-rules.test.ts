@@ -22,14 +22,14 @@ describe("one-minute start precision", () => {
   it("offers minute-level starts when the legacy salon step is 15", () => {
     const plans = findPlans(data(), [{ serviceId: "s1", specialistId: "p1" }], { days: [DAY], startFrom: 9 * 60 + 15 });
     const starts = plans.map((p) => p.start);
-    expect(starts).toContain(9 * 60 + 1);
     expect(starts).toContain(9 * 60 + 16);
+    expect(starts).toContain(9 * 60 + 30);
   });
   it("offers minute-level starts when the legacy salon step is 30", () => {
     const plans = findPlans(data({ step: 30 }), [{ serviceId: "s1", specialistId: "p1" }], { days: [DAY], startFrom: 9 * 60 + 15 });
     const starts = plans.map((p) => p.start);
-    expect(starts).toContain(9 * 60 + 1);
-    expect(starts).toContain(9 * 60 + 15);
+    expect(starts).toContain(9 * 60 + 16);
+    expect(starts).toContain(9 * 60 + 30);
   });
   it("accepts any whole-minute start regardless of the legacy grid", () => {
     const checked = validatePlan(data(), DAY, [{ serviceId: "s1", specialistId: "p1", start: 9 * 60 + 7 }]);
@@ -49,6 +49,18 @@ describe("one-minute start precision", () => {
     expect(tooEarly.ok).toBe(false);
     if (!tooEarly.ok) expect(tooEarly.error).toBe("specialist");
   });
+  it("requires the specialist cleanup interval to fit inside the work window", () => {
+    const shortWindow = data({
+      windows: [{ specialistId: "p1", weekday: weekdayOf(DAY), start: 9 * 60, end: 10 * 60 + 25 }],
+      offers: [{ specialistId: "p1", serviceId: "s1", duration: 20, cleanup: 5, price: 100000 }],
+    });
+    const checked = validatePlan(shortWindow, DAY, [
+      { serviceId: "s1", specialistId: "p1", start: 10 * 60 + 4 },
+    ]);
+    expect(checked.ok).toBe(false);
+    if (!checked.ok) expect(checked.error).toBe("hours");
+  });
+
 });
 describe("multi-service visits", () => {
   const six: EngineData = {

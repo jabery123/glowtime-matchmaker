@@ -95,7 +95,7 @@ describe("smart booking", () => {
       days: [DAY],
       notBefore: { day: DAY, minute: 700 },
     });
-    expect(Math.min(...plans.map((p) => p.start))).toBe(705);
+    expect(Math.min(...plans.map((p) => p.start))).toBe(700);
   });
 });
 

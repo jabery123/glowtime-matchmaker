@@ -205,7 +205,7 @@ function slotProblem(
   const end = start + offer.duration;
   const busyEnd = end + offer.cleanup;
   const windows = ctx.windowsBySpecialist.get(offer.specialistId) ?? [];
-  if (!windows.some((w) => start >= w.start && end <= w.end)) return "hours";
+  if (!windows.some((w) => start >= w.start && busyEnd <= w.end)) return "hours";
   const busy = ctx.busyBySpecialist.get(offer.specialistId) ?? [];
   if (busy.some((b) => overlaps(start, busyEnd, b.start, b.end))) return "specialist";
   const service = ctx.serviceById.get(offer.serviceId);
@@ -238,9 +238,11 @@ function place(
   let best: PlanItem | null = null;
   for (const offer of offers) {
     const windows = ctx.windowsBySpecialist.get(offer.specialistId) ?? [];
-    const lastEnd = Math.max(0, ...windows.map((w) => w.end));
-    const first = Math.ceil(from / START_PRECISION_MINUTES) * START_PRECISION_MINUTES;
-    for (let start = first; start + offer.duration <= lastEnd; start += START_PRECISION_MINUTES) {
+    if (windows.length === 0) continue;
+    const firstWindowStart = Math.min(...windows.map((w) => w.start));
+    const lastEnd = Math.max(...windows.map((w) => w.end));
+    const first = Math.ceil(Math.max(from, firstWindowStart) / START_PRECISION_MINUTES) * START_PRECISION_MINUTES;
+    for (let start = first; start + offer.duration + offer.cleanup <= lastEnd; start += START_PRECISION_MINUTES) {
       if (slotProblem(ctx, offer, start, placed)) continue;
       const item: PlanItem = {
         serviceId: offer.serviceId,
