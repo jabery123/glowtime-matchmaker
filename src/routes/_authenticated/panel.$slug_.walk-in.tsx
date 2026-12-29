@@ -381,6 +381,12 @@ function WalkInPage() {
                 مدت کل: {minutesText(selected.end - selected.start)}
               </p>
             )}
+            <p className="mt-1 text-sm text-muted-foreground">
+              مهلت لغو از حساب:{" "}
+              {catalog.salon.customerCancelMinBefore === 0
+                ? "تا زمان شروع نوبت"
+                : `${minutesText(catalog.salon.customerCancelMinBefore)} پیش از شروع`}
+            </p>
             <p className="mt-1 text-sm font-bold">مجموع: {toman(selected.total)}</p>
             <p className="mt-3 text-xs leading-6 text-muted-foreground">
               تا وقتی «تأیید و ثبت نوبت» را نزنید، نوبتی ثبت نمی‌شود.
