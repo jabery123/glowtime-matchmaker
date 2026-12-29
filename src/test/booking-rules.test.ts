@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import { findPlans, validatePlan, weekdayOf, type EngineData } from "@/lib/scheduling/engine";
+import { canDeskBook } from "@/lib/desk-rules";
+
+const DAY = "2026-03-02";
+
+function data(overrides: Partial<EngineData> = {}): EngineData {
+  return {
+    services: [{ id: "s1", zone: "hair", parallel: false }],
+    offers: [{ specialistId: "p1", serviceId: "s1", duration: 30, cleanup: 0, price: 100000 }],
+    windows: [{ specialistId: "p1", weekday: weekdayOf(DAY), start: 9 * 60, end: 11 * 60 }],
+    busy: [],
+    step: 15,
+    parallelEnabled: false,
+    soloSpecialists: [],
+    ...overrides,
+  };
+}
+
+describe("engine grid", () => {
+  it("offers every 15-minute start when the salon's step is 15", () => {
+    const plans = findPlans(data(), [{ serviceId: "s1", specialistId: "p1" }], { days: [DAY] });
+    const starts = plans.map((p) => p.start);
+    expect(starts).toContain(9 * 60);
+    expect(starts).toContain(9 * 60 + 15);
+    expect(starts).toContain(9 * 60 + 30);
+  });
+
+  it("keeps the 30-minute grid when the salon's step is 30", () => {
+    const plans = findPlans(data({ step: 30 }), [{ serviceId: "s1", specialistId: "p1" }], {
+      days: [DAY],
+    });
+    const starts = plans.map((p) => p.start);
+    expect(starts).toContain(9 * 60);
+    expect(starts).toContain(9 * 60 + 30);
+    expect(starts).not.toContain(9 * 60 + 15);
+  });
+});
+
+describe("multi-service visits", () => {
+  const six: EngineData = {
+    services: [1, 2, 3, 4, 5, 6].map((n) => ({ id: "s" + n, zone: "z" + n, parallel: false })),
+    offers: [1, 2, 3, 4, 5, 6].map((n) => ({
+      specialistId: "p" + n,
+      serviceId: "s" + n,
+      duration: 15,
+      cleanup: 0,
+      price: 100000,
+    })),
+    windows: [1, 2, 3, 4, 5, 6].map((n) => ({
+      specialistId: "p" + n,
+      weekday: weekdayOf(DAY),
+      start: 9 * 60,
+      end: 14 * 60,
+    })),
+    busy: [],
+    step: 15,
+    parallelEnabled: false,
+    soloSpecialists: [],
+  };
+
+  it("finds a visit with six services and six specialists", () => {
+    const wanted = [1, 2, 3, 4, 5, 6].map((n) => ({ serviceId: "s" + n, specialistId: "p" + n }));
+    const plans = findPlans(six, wanted, { days: [DAY] });
+    expect(plans.length).toBeGreaterThan(0);
+    expect(plans[0]?.items).toHaveLength(6);
+  });
+
+  it("resolves a service with no preferred specialist", () => {
+    const plans = findPlans(data(), [{ serviceId: "s1", specialistId: null }], { days: [DAY] });
+    expect(plans[0]?.items[0]?.specialistId).toBe("p1");
+  });
+
+  it("refuses a second visit on the same specialist and time", () => {
+    const busy: EngineData = data({ busy: [{ specialistId: "p1", day: DAY, start: 9 * 60, end: 10 * 60 }] });
+    const checked = validatePlan(busy, DAY, [{ serviceId: "s1", specialistId: "p1", start: 9 * 60 }]);
+    expect(checked.ok).toBe(false);
+    if (!checked.ok) expect(checked.error).toBe("specialist");
+  });
+
+  it("rejects a start that is not on the salon's grid", () => {
+    const checked = validatePlan(data(), DAY, [{ serviceId: "s1", specialistId: "p1", start: 9 * 60 + 7 }]);
+    expect(checked.ok).toBe(false);
+    if (!checked.ok) expect(checked.error).toBe("grid");
+  });
+});
+
+describe("front desk permission", () => {
+  it("lets the owner, manager and receptionist book", () => {
+    expect(canDeskBook("owner", false)).toBe(true);
+    expect(canDeskBook("manager", false)).toBe(true);
+    expect(canDeskBook("receptionist", false)).toBe(true);
+  });
+
+  it("refuses a specialist, a customer and a signed-out caller", () => {
+    expect(canDeskBook("specialist", false)).toBe(false);
+    expect(canDeskBook(null, false)).toBe(false);
+    expect(canDeskBook("user", false)).toBe(false);
+  });
+
+  it("lets a platform admin book", () => {
+    expect(canDeskBook(null, true)).toBe(true);
+  });
+});

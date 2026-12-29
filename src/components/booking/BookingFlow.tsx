@@ -52,6 +52,7 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
   const [phone, setPhone] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState<{ code: string; plan: PublicSuggestion } | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -110,6 +111,7 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
 
   const toggleService = (serviceId: string) => {
     setSelected(null);
+    setConfirming(false);
     setFormError(null);
     setChosen((prev) => {
       if (serviceId in prev) {
@@ -127,14 +129,14 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
     if (account.mode === "account") {
       if (account.gaps.length > 0) return setFormError(FAILURES.profile);
       setFormError(null);
-      booking.mutate(selected);
+      setConfirming(true);
       return;
     }
     if (name.trim().length < 2) return setFormError("نام خود را وارد کنید.");
     if (!/^09\d{9}$/.test(normalizePhone(phone)))
       return setFormError("شماره موبایل را درست وارد کنید، مثل ۰۹۱۲۳۴۵۶۷۸۹.");
     setFormError(null);
-    booking.mutate(selected);
+    setConfirming(true);
   };
 
   if (done) {
@@ -443,6 +445,115 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                         {booking.isPending && <Loader2 className="size-4 animate-spin" />}
                         ثبت نوبت
                       </Button>
+                      {confirming && (
+                        <div
+                          role="dialog"
+                          aria-modal="true"
+                          aria-labelledby="confirm-booking-title"
+                          className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-4 sm:items-center"
+                        >
+                          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border bg-card p-5 text-start shadow-xl">
+                            <h3 id="confirm-booking-title" className="text-lg font-extrabold">
+                              تأیید نهایی نوبت
+                            </h3>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {catalog.salon.name} · {jalaliLong(selected.day)}
+                            </p>
+
+                            <ul className="mt-3 space-y-2 rounded-xl bg-muted p-3 text-sm">
+                              {selected.items.map((item) => (
+                                <li
+                                  key={item.serviceId + "-" + item.start}
+                                  className="grid grid-cols-[auto_minmax(0,1fr)] gap-3"
+                                >
+                                  {showDurations && item.end !== null && (
+                                    <span className="font-bold tabular-nums">
+                                      {clock(item.start)} تا {clock(item.end)}
+                                    </span>
+                                  )}
+                                  <span className="min-w-0">
+                                    <span className="block truncate">
+                                      {serviceName.get(item.serviceId)}
+                                    </span>
+                                    <span className="block text-xs text-muted-foreground">
+                                      {chosen[item.serviceId] === null
+                                        ? "فرقی ندارد — "
+                                        : ""}
+                                      {specialistName.get(item.specialistId)}
+                                    </span>
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+
+                            <dl className="mt-3 space-y-1 text-sm">
+                              {showDurations && (
+                                <div className="flex items-center justify-between">
+                                  <dt className="text-muted-foreground">مدت کل مراجعه</dt>
+                                  <dd className="font-bold">
+                                    {minutesText(
+                                      selected.items.reduce(
+                                        (max, item) => Math.max(max, item.end ?? item.start),
+                                        selected.start,
+                                      ) - selected.start,
+                                    )}
+                                  </dd>
+                                </div>
+                              )}
+                              <div className="flex items-center justify-between">
+                                <dt className="text-muted-foreground">مجموع</dt>
+                                <dd className="font-bold">{toman(selected.total)}</dd>
+                              </div>
+                              {account.mode === "account" ? (
+                                <div className="flex items-center justify-between">
+                                  <dt className="text-muted-foreground">مشتری</dt>
+                                  <dd className="font-bold">{account.fullName}</dd>
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="flex items-center justify-between">
+                                    <dt className="text-muted-foreground">نام</dt>
+                                    <dd className="font-bold">{name}</dd>
+                                  </div>
+                                  <div className="flex items-center justify-between">
+                                    <dt className="text-muted-foreground">موبایل</dt>
+                                    <dd className="font-bold" dir="ltr">
+                                      {normalizePhone(phone)}
+                                    </dd>
+                                  </div>
+                                </>
+                              )}
+                            </dl>
+
+                            <p className="mt-3 text-xs leading-6 text-muted-foreground">
+                              تا وقتی «تأیید و ثبت نوبت» را نزنید، نوبتی ثبت نمی‌شود.
+                            </p>
+
+                            <div className="mt-4 grid grid-cols-2 gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="rounded-full"
+                                onClick={() => setConfirming(false)}
+                              >
+                                بازگشت و اصلاح
+                              </Button>
+                              <Button
+                                type="button"
+                                className="rounded-full"
+                                disabled={booking.isPending}
+                                onClick={() => {
+                                  setConfirming(false);
+                                  booking.mutate(selected);
+                                }}
+                              >
+                                {booking.isPending && <Loader2 className="size-4 animate-spin" />}
+                                تأیید و ثبت نوبت
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </form>
                   ) : (
                     <Button
