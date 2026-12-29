@@ -86,6 +86,3 @@
 | ADMIN-005 | تصمیم و در صورت تصویب، فهرست سراسری مشتریان در Platform Admin | 3 یا عملیات پشتیبانی | P2 | Pending Approval | use case، حداقل‌سازی داده و حریم خصوصی | ChatGPT برای امنیت؛ Lovable برای UI | فقط داده لازم، جست‌وجو/فیلتر کنترل‌شده و audit؛ بدون گسترش ناخواسته CRM | route سراسری فعلاً تأیید نشده |
 
 یادداشت: routeهای `/admin`، `admin.salons.$salonId` و `/admin/fields` در اسناد/دفتر فعالیت گزارش شده‌اند؛ این امر محل دقیق فیلترهای Pending/Approved، اعتبار credential مدیر یا وجود فهرست مشتریان را اثبات نمی‌کند. هیچ username/password پیش‌فرضی نباید حدس زده شود.
-
-| ADMIN-005 | مدیریت کاربران و اعضای پلتفرم/اعضای سالن در پنل مرکزی | 0/1 | P1 | Pending Approval | تعریف ماتریس دسترسی و اتصال به داده‌های موجود | ChatGPT برای مجوز/RLS؛ Lovable برای UI در صورت نیاز | فهرست و جست‌وجوی کاربران و اعضا، نقش/وضعیت/عضویت‌ها؛ هیچ تغییر نقش حساس بدون مجوز و audit؛ عدم افشای داده بین سالن‌ها | بررسی routeها و schema فعلی |
-| ADMIN-006 | داشبورد شاخص‌های مدیریتی مرکزی | 0/1 | P1 | Pending Approval | تثبیت queryهای امن و تعریف شاخص‌ها | ChatGPT برای backend/security؛ Lovable برای UI در صورت نیاز | شمارنده‌های واقعی pending/approved/rejected/suspended salons، مشتریان و فعالیت‌ها؛ محاسبه سمت سرور و کنترل دسترسی | بخش 11 در PROJECT_MASTER_PLAN |
