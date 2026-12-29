@@ -439,3 +439,15 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Staging browser workflow changed to manual-only. It requires explicit `staging_secret_rotated` confirmation, masks derived credentials before writing environment variables, reads the phone provider as a boolean and reads the phone-confirmation flag from the Auth settings response. No further Staging browser run is permitted until the key is rotated and GitHub secret updated.
 - Outstanding owner action: revoke/rotate the exposed Staging secret key; update GitHub Actions `SALONOS_ENV`; delete Actions run `52560310655` logs; redeploy only the Arvan Preview so it receives the new Staging secret. Add `STAGING_DATABASE_URL` as a GitHub Actions secret if the browser tests using direct SQL are to run.
 - No Production, Auth settings, schema migration or main-branch changes.
+
+
+## 2026-12-30 — نسخه یکپارچه و صورت‌جلسه تحویل
+
+- آخرین HEAD شاخه `integration/salonos-complete-baseline`: `b6c57d117e0dc8cf1f1aac592684af2a433bbe9d`.
+- بررسی Branch CI روی HEAD: run `52628242642` موفق؛ 25 فایل تست و 263 تست، Production build، TypeScript و ESLint همگی موفق.
+- Staging browser run `52628242657`: 11 مرحله از 12 مرحله بازیابی رمز موفق؛ تنها ارسال ایمیل با HTTP 429 به علت rate limit شکست خورد. لینک بازیابی با مسیر دستی ایجاد شد، فرم reset، ذخیره رمز جدید، ورود با رمز جدید و رد رمز قبلی موفق بودند.
+- تأیید شد PR #16 از قبل در شاخه یکپارچه حاضر است. PR #15 نیز از نظر قابلیت داشبورد در شاخه حاضر است؛ نسخه فعلی integration نسبت به شاخه قدیمی‌تر اصلاحات query، دسترسی و refresh را دارد. هیچ جایگزینی با نسخه قدیمی انجام نشد.
+- PR #14 و Migration 0019 OTP ادغام نشدند؛ با تصمیم مالک درباره اختیاری ماندن تأیید موبایل تعارض دارند. فایل پیشنهاد 0019_setup_rules.sql اجرا نشده است.
+- گزارش تحویل در `docs/RELEASE_HANDOVER.md` افزوده شد. موارد باقیمانده و ریسک‌ها در آن تفکیک شده‌اند.
+- مالک ادامه استفاده از کلید Staging فعلی را برای محیط پیش‌انتشار بدون داده حساس پذیرفت؛ این پذیرش به Production/داده واقعی تعمیم ندارد.
+- هیچ Migration، Auth setting، SMS provider، داده Production، `main` یا Production deploy تغییر نکرد.
