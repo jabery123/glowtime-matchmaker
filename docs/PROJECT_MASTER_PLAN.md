@@ -3,7 +3,7 @@
 > **تنها مرجع معتبر وضعیت، اولویت‌ها و برنامه اجرایی پروژه.**
 > آخرین به‌روزرسانی: 2026-12-29
 > شاخه کاری: `integration/salonos-complete-baseline`
-> کد تأییدشده: `fbb412f0025f3ff97b8617411c424d584ada53f8` · CI: `52553118022`
+> کد تأییدشده: `fbb412f0025f3ff97b8617411c424d584ada53f8` · CI: `52553118022`؛ مستندات: `ac642b0d3ba0a5990a5522ed8bd0a45ff6f48ca1` · CI: `52553762391`
 > مبنای اولیه: `preview/salonos-orchid-integration` در `aff8c130a0a8bd733ace61d1e37e32ac4a411de5`
 > آرشیو تاریخچه: `archive/salonos-complete-history` · آخرین Commit آرشیو: `ffe2bfed4254dcea11b685b3c7d41bfb2141fadc` · 249 Commit record
 

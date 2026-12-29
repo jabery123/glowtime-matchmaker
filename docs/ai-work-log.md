@@ -411,3 +411,11 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Integration branch documentation baseline committed at `fbb412f0025f3ff97b8617411c424d584ada53f8`; GitHub Actions run `52553118022` passed: 25 test files, 263 tests, production build, TypeScript and changed-file ESLint.
 - Verified in code/CI only: setup dashboard from PR #15 and one-minute scheduling, specialist/service cleanup, exact busy_end boundary and work-window cleanup checks. Browser acceptance, Staging write journeys, tenant isolation and live concurrency remain unverified.
 - No Staging/Production migration, data write, Auth setting change, Production deployment or main merge was performed.
+
+
+## 2026-12-29 — Final documentation baseline
+
+- Documentation/task-register commit: `ac642b0d3ba0a5990a5522ed8bd0a45ff6f48ca1`.
+- This commit updated the single master plan, task register, technical guide, README and historical roadmap references after the archive commit index reached 249 records.
+- Documentation commit CI run `52553762391` passed. Code verification remains `fbb412f0025f3ff97b8617411c424d584ada53f8` (25 test files / 263 tests, build, TypeScript and ESLint passed).
+- No schema migration, Staging data write, Auth change, Production change, main merge or Production deployment.
