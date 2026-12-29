@@ -460,3 +460,11 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Branch CI run `52631560633` موفق: 25 test files / 263 tests، Production build، TypeScript و ESLint.
 - URL فعلی: `http://server-a9401436-fa2e-4274-98b0-3e0876880a51.ir-thr-ba1.arvancompute.ir/`; HTTPS هنوز فعال نشده است.
 - هیچ Migration، Auth config، داده Production یا تغییر Production انجام نشد.
+
+
+## 2026-12-30 — پنل مدیریت مرکزی و نقشه راه
+- بررسی کد شاخه تحویل: صفحه `/admin`، پرونده `/admin/salons/:salonId` و تنظیم فیلدهای ثبت‌نام `/admin/fields` موجودند. فهرست سالن‌ها کارت وضعیت، فیلتر و جست‌وجو دارد؛ پرونده سالن اطلاعات، مالک/اعضا، مدارک و گردش بررسی را نمایش می‌دهد.
+- ورود از `/auth` و احراز دسترسی مدیریتی از RPC سمت سرور `is_platform_admin()` است. هیچ نام کاربری/رمزی در سورس قابل استخراج نیست؛ ADM-01 برای شناسایی حساب مدیر Staging و پذیرش ورود ثبت شد. هیچ رمز یا کلیدی در سند نوشته نشد.
+- در مسیرهای فعلی صفحه مستقل فهرست مشتریان مرکزی پیدا نشد؛ دامنه دسترسی مرکزی به مشتریان نیازمند تصمیم حریم خصوصی است. ADM-03 ثبت شد. فهرست مشتریان عملیاتی هر سالن باید از CRM پیشرفته Phase 3 تفکیک شود.
+- سند مادر اولویت‌بندی و فازها `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` است؛ وضعیت/اولویت جاری فقط `docs/PROJECT_MASTER_PLAN.md` و چک‌لیست مشتق‌شده `roadmap.md` است. Master Plan و Open Issues به‌روزرسانی شدند.
+- هیچ کد اجرایی، Auth، دیتابیس، Migration یا Deploy تغییر نکرد.
