@@ -451,3 +451,12 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - گزارش تحویل در `docs/RELEASE_HANDOVER.md` افزوده شد. موارد باقیمانده و ریسک‌ها در آن تفکیک شده‌اند.
 - مالک ادامه استفاده از کلید Staging فعلی را برای محیط پیش‌انتشار بدون داده حساس پذیرفت؛ این پذیرش به Production/داده واقعی تعمیم ندارد.
 - هیچ Migration، Auth setting، SMS provider، داده Production، `main` یا Production deploy تغییر نکرد.
+
+
+## 2026-12-30 — انتشار نسخه تحویل روی Arvan VPS
+
+- شاخه `preview/salonos-orchid-integration` با fast-forward و expected head از `aff8c130a0a8bd733ace61d1e37e32ac4a411de5` به `5a1455460973409796ca57feba115981438f18c1` منتقل شد.
+- Deploy workflow run `52631560534` موفق: Staging Auth preflight، SSH، git reset در `/opt/salonos`، Docker build --no-cache، compose up، health check HTTP 200 و Nginx active.
+- Branch CI run `52631560633` موفق: 25 test files / 263 tests، Production build، TypeScript و ESLint.
+- URL فعلی: `http://server-a9401436-fa2e-4274-98b0-3e0876880a51.ir-thr-ba1.arvancompute.ir/`; HTTPS هنوز فعال نشده است.
+- هیچ Migration، Auth config، داده Production یا تغییر Production انجام نشد.
