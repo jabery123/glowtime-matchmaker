@@ -1,9 +1,9 @@
 # SalonOS (Glowtime Matchmaker) — Project Guide
 
 > راهنمای کامل پروژه برای هر توسعه‌دهنده یا مدل هوش مصنوعی که کار را ادامه می‌دهد.
-> پیش از هر تغییر، این فایل، `AGENTS.md` و `roadmap.md` را بخوانید.
+> پیش از هر تغییر، `docs/PROJECT_MASTER_PLAN.md`، `AGENTS.md`، این راهنما و `docs/ai-work-log.md` را بخوانید.
 
-Read this file, `AGENTS.md` (binding rules) and `roadmap.md` (open tasks) before changing anything.
+Read `docs/PROJECT_MASTER_PLAN.md` (current status and priorities), `AGENTS.md`, this guide and `docs/ai-work-log.md` before changing anything.
 Keep all three current: when a feature, table or rule changes, update this guide in the same change.
 
 ## 1. What the product is
@@ -32,7 +32,7 @@ A smart appointment platform for beauty salons in Iran.
 | Styling | Tailwind CSS v4 with semantic tokens in `src/styles.css`; shadcn/ui components in `src/components/ui`; Vazirmatn font |
 | Validation | zod 4 (in every server function's `inputValidator`) |
 | Database | Supabase PostgreSQL; Staging and Production are separate projects, row-level security on every exposed table |
-| Sign-in | Target product: verified mobile-only identity. Current code still contains legacy email/Google paths pending a separately authorized migration; do not extend them. |
+| Sign-in | Mobile + password; phone verification/OTP is not mandatory until the real SMS provider is connected. Legacy email/Google paths remain to be retired safely; no role may be blocked for an unverified number. |
 | Tests | Vitest (`bunx vitest run`) |
 | Hosting | Self-hosted Node.js through TanStack Start + Nitro on the Arvan VPS (Docker Compose behind Nginx) |
 | Package manager | bun |
@@ -242,7 +242,7 @@ Pure TypeScript, no I/O. Public API:
 Rules:
 
 1. A specialist does one thing at a time; their cleanup time after a service is also blocked.
-2. **Current implementation limitation:** starts are still aligned to the salon's `slot_step_min` (15/30 minutes). This is not the desired final behavior. The approved target is one-minute precision; the grid must not reject an otherwise valid start.
+2. **Current integration behavior:** start precision is one minute. The legacy `slot_step_min` value does not reject a valid whole-minute start. Each offer blocks its specialist for `duration + cleanup`.
 3. Two services of the same customer overlap only when **all** of these hold: the salon has
    `parallel_enabled`, both services have `allows_parallel`, they are on different zones,
    and neither specialist is excluded (`allows_parallel = false`). Otherwise they run one after another.
@@ -251,7 +251,7 @@ Rules:
 6. Hours set for a single date (`dayWindows`, table `work_days`) replace that specialist's weekly windows
    on that date only; time off stays a busy interval (via `get_busy_intervals`).
 
-Search (current behavior, pending correction): for each day, starting anchors advance by the salon's configured `slot_step_min` (15 or 30 minutes). This can leave avoidable idle time after a specialist's cleanup interval. Approved target: one-minute start precision, with the next booking allowed exactly at the prior item's `busy_end`. At each anchor every ordering of up to six chosen services (up to 720 permutations) is placed greedily, once preferring the earliest finish and once preferring the lowest price. Duplicates are removed by signature. Six is a technical ceiling because permutation search grows factorially. The public catalog also returns `customer_cancel_min_before`; the final booking dialog shows the account-cancellation cutoff, and guest bookings are directed to contact the salon for cancellation.
+Search: for each day, starting anchors use one-minute precision regardless of the legacy salon `slot_step_min`. The next booking is allowed exactly at the prior item's `busy_end` (service duration plus that specialist/service cleanup). Search evaluates representative minute and daypart anchors to keep six-service plans performant. At each anchor every ordering of up to six chosen services (up to 720 permutations) is placed greedily, once preferring the earliest finish and once preferring the lowest price. Duplicates are removed by signature. Six is a technical ceiling because permutation search grows factorially. The public catalog also returns `customer_cancel_min_before`; the final booking dialog shows the account-cancellation cutoff, and guest bookings are directed to contact the salon for cancellation.
 
 Ranking: soonest = earliest day, then earliest end, then price; cheapest = lowest total;
 shortest = smallest span. The list is then filled with other days and parts of the day
@@ -298,7 +298,7 @@ Written and tested in code, waiting for schema proposal 0006 and the owner's che
 (services with duration, cleanup/rest, price and station; weekly table; Jalali monthly calendar with per-date
 hours; time off). Until 0006 is applied, booking ignores per-date hours and the panel lists managers only.
 
-Next: follow `roadmap.md` top to bottom (it is phased by dependency).
+Next: follow `docs/PROJECT_MASTER_PLAN.md`; `roadmap.md` preserves phase order/history only.
 
 
 ## 8. Hark integration — isolated draft, 2026-12-17
@@ -400,3 +400,17 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 
 شاخه‌های قدیمی، PRها و نسخه‌های قبلی roadmap نباید به‌عنوان برنامه جایگزین انتخاب شوند. شاخه مرجع فعلی: `preview/salonos-orchid-integration`.
 
+
+
+## 12. Current implementation snapshot — 2026-12-29
+
+- Integration code verification commit: `e3e540dfc08f6881aa84a8024f23fa6cca582887`; GitHub Actions run `52552435056` passed all jobs.
+- Staging `hafrlbsrjbusxciaidjb` is ACTIVE_HEALTHY. Drizzle has 19 rows matching journal 0000–0018; migration 0018 is present. No migration was executed during this review.
+- Read-only Staging catalog: 23 public tables (all RLS enabled), 73 policies, 76 public functions and 16 triggers.
+- Staging `booking_requires_verified_phone=false`; create_booking and create_customer_booking execute only as service_role, and booking_items has a GiST exclusion constraint on specialist + [start_min,busy_end_min). This supports atomic specialist-overlap protection; current database concurrency tests remain pending.
+- PR #16 is already squash-merged into preview. Its confirmation dialog, six-service account limit and front-desk/phone booking are present; latest preview CI and preview deploy passed.
+- Setup dashboard from PR #15 is integrated and covered by tests/build/typecheck/lint on the integration branch; browser acceptance remains pending.
+- Scheduling now uses one-minute starts, includes specialist/service cleanup in busy_end, permits the next booking exactly at busy_end and requires cleanup to fit the specialist work window. Vitest/CI verified; live browser acceptance remains pending.
+- Supabase flags RLS disabled on `drizzle.__drizzle_migrations`; read-only grants check found no anon/authenticated schema/table grants, so current API exposure was not demonstrated. Review before any change.
+- Lovable-specific build compatibility remains in `vite.config.ts` and preview auth storage; independent Arvan deployment works, but complete removal is an open Phase 0 task.
+- Full browser journeys, current-head RLS/tenant-isolation tests and live database concurrency tests remain unverified.

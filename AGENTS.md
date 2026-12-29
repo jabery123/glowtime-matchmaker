@@ -30,12 +30,12 @@ Before starting a task, read `docs/ai-work-log.md` in addition to this file, `do
 - Keep changes narrowly scoped, add focused tests, and report only validation that was actually executed.
 - Update `docs/ai-work-log.md` and `docs/PROJECT_GUIDE.md` when a change affects project behavior or architecture.
 
-## Canonical product roadmap and identity policy (2026-12-28)
+## Canonical project plan and current identity policy (2026-12-29)
 
-- The only current execution roadmap is the root `roadmap.md` on `preview/salonos-orchid-integration`. Do not select or revive a roadmap from an older branch, PR, archived report, or historical work log.
-- Product decisions and phase boundaries live in `docs/PRODUCT_DECISIONS_AND_ROADMAP.md`; Phase 1 details live in `docs/phases/phase-01-foundation.md`.
-- `docs/PROJECT_GUIDE.md` describes actual implementation status, not desired scope. `docs/ai-work-log.md` contains historical evidence; historical plans are not current instructions.
-- If documents conflict, apply this order: explicit latest owner decision; `AGENTS.md` safety/work rules; `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` product decisions; Phase 1 specification for Phase 1 details; root `roadmap.md` execution order; Project Guide for code reality; Work Log for historical evidence. Report unresolved conflicts instead of guessing.
-- Product identity is mobile-only: verified mobile number is the central identity. Do not add email/Google registration, sign-in, email recovery, or email-based invitations. Existing legacy accounts require a separately planned safe mobile migration; do not silently merge or delete accounts.
-- The Phase 1 salon panel must include the data-driven visual Setup progress map described in `docs/phases/phase-01-foundation.md`.
-
+- `docs/PROJECT_MASTER_PLAN.md` is the single source of truth for current phase status, priorities, completed/verified capabilities and open work.
+- `docs/OPEN_ISSUES_AND_TASKS.md` is the actionable task register; `docs/ai-work-log.md` is evidence/history only.
+- `docs/PROJECT_GUIDE.md` describes actual architecture and implementation. `roadmap.md`, `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` and phase specifications preserve product history and phase boundaries; they are not parallel status boards.
+- Latest explicit owner rule: mobile identity may be used for sign-up/sign-in, but phone verification/OTP is **not mandatory** until the real SMS provider is connected. Owner, platform admin, manager, receptionist, specialist and customer must not be blocked because a phone is unverified. Operational access must not depend on SMS.
+- Do not merge PR #14's strict `requireVerifiedMobile` gate or migration 0019 as-is; it conflicts with the current rule. Preserve it as a candidate for adaptation.
+- Approved scheduling rule: one-minute start precision. Each specialist is occupied for the selected offer's duration plus cleanup configured for that exact specialist/service; the next booking may start exactly at busy_end.
+- Read the master plan and work log before each new task. Record meaningful work in the log and update the task register.

@@ -1,0 +1,32 @@
+# SalonOS — فهرست نواقص و وظایف باز
+
+> وضعیت‌ها فقط یکی از این مقادیر است: Completed، Verified، In Progress، Blocked، Pending Approval. مرجع وضعیت و اولویت: `docs/PROJECT_MASTER_PLAN.md`.
+
+| ID | عنوان | فاز | اولویت | وضعیت | وابستگی | ابزار مناسب | معیار پذیرش | PR / Commit |
+|---|---|---|---|---|---|---|---|---|
+| ARC-001 | موجودی 24 شاخه، 16 PR، Migrationها و snapshot SHAها | 0 | P0 | Verified | دسترسی GitHub | ChatGPT/GitHub | تمام refها و tree SHAها در آرشیو ثبت باشند | archive / 85b02f3 |
+| ARC-002 | ساخت Git Bundle یا ZIP آفلاین کامل | 0 | P2 | Blocked | محیط دارای Git و DNS دسترس‌پذیر | Git / ChatGPT Work | bundle با git bundle verify یا ZIPهای SHAدار بازیابی‌پذیر | فعلاً انجام نشده |
+| ARC-003 | فهرست کامل Commitهای قابل دسترسی و شاخه‌ای | 0 | P1 | In Progress | compare API یا Git clone | ChatGPT/GitHub | SHA، پیام، تاریخ و parent تمام commitها در JSON ثبت شود | commit-inventory.md فعلی |
+| ARC-004 | تطبیق SHA-256 فایل‌های migration با hashهای Drizzle | 0 | P1 | In Progress | دسترسی خواندنی Staging و فایل‌های SQL | ChatGPT/Hark | هر 19 فایل با ردیف ledger تطبیق و اختلاف صفر/مستند شود | journal 0000–0018 |
+| STG-001 | موجودی خواندنی Staging و وضعیت Migration 0018 | 0 | P0 | Verified | Supabase read-only | ChatGPT/Supabase | 19 ردیف Drizzle و catalog با شواهد ثبت شود | 2026-12-29 |
+| SET-001 | داشبورد Setup و معیارهای تکمیل | 1 | P0 | Verified | CI integration | ChatGPT/Base44 | Vitest/TS/Build/ESLint موفق؛ browser جداگانه pending | PR #15 / e3e540d |
+| SET-002 | بررسی قواعد درصد Setup و منابع وابسته به خدمت | 1 | P1 | Pending Approval | مدل نیاز منبع و تصمیم ظرفیت | ChatGPT/Hark | هیچ سالن دارای خدمت منبع‌محور به‌اشتباه آماده اعلام نشود | PR #15 |
+| SCH-001 | دقت یک‌دقیقه‌ای در findPlans و validatePlan | 1 | P0 | Verified | CI integration | ChatGPT/Hark | شروع‌های دقیقه‌ای؛ 15/30 grid رد نکند؛ تست CI موفق | e3e540d / run 52552435056 |
+| SCH-002 | مرز cleanup اختصاصی متخصص/خدمت و پنجره کاری | 1 | P0 | Verified | SCH-001 | ChatGPT/Hark | duration 20 + cleanup 5 → busy_end 10:25؛ شروع 10:25 مجاز؛ cleanup خارج شیفت رد شود | e3e540d |
+| DB-001 | هم‌راستاسازی trigger ساعت سالن با busy_end | 1 | P1 | Pending Approval | Migration جدید و تأیید مالک | ChatGPT/Hark | trigger در DB نیز busy_end را داخل ساعت سالن enforce کند | Staging trigger audit |
+| BOOK-001 | تست اتمیک رزرو مهمان/مشتری و race condition | 1 | P0 | Pending Approval | محیط ایزوله دیتابیس | ChatGPT/Hark | دو درخواست متعارض هم‌زمان حداکثر یک رزرو معتبر بسازند | exclusion constraint / PR #16 |
+| SEC-001 | بررسی RLS خاموش جدول drizzle.__drizzle_migrations | 0 | P0 | Pending Approval | بررسی schema exposure و tooling | ChatGPT/Hark/Supabase | دسترسی API، role grants و نیاز RLS مستند؛ هیچ تغییر بدون مجوز | Staging catalog 2026-12-29 |
+| SEC-002 | Audit توابع SECURITY DEFINER و search_path | 0 | P1 | Pending Approval | فهرست advisor و تست role | ChatGPT/Hark | هر تابع anon/auth توجیه و body/permission تست شود | Supabase advisor 2026-12-29 |
+| SEC-003 | Leaked Password Protection در Auth | 0 | P2 | Pending Approval | تصمیم مالک و ارزیابی اثر | Supabase | تنظیم فقط پس از تأیید جداگانه تغییر کند | Supabase advisor |
+| AUTH-001 | تثبیت سیاست OTP غیراجباری تا اتصال SMS | 0 | P0 | Verified | تصمیم مالک و Staging setting false | ChatGPT | اسناد مرجع عدم قفل نقش‌ها را یکسان بیان کنند | Staging 2026-12-29 |
+| AUTH-002 | مهاجرت امن حساب‌های legacy و حذف مسیرهای ایمیل/Google | 0 | P1 | Blocked | OTP واقعی یا روش اثبات موردتأیید مالک | ChatGPT/Hark | همان user_id و memberships حفظ؛ بدون حساب تکراری؛ تست بازیابی | PR #14 candidate |
+| AUTH-003 | تست ورود مدیر مرکزی و بازبینی سالن | 0/1 | P1 | Pending Approval | حساب تست و browser | ChatGPT/Hark | admin بدون signup عمومی؛ role server-side؛ review/audit کامل | PR #3/#8/#13 |
+| PH1-001 | تست مرورگر مسیرهای ثبت‌نام تا رزرو در Staging | 1 | P0 | Pending Approval | مجوز ساخت/پاک‌سازی داده تست | ChatGPT/Hark | تمام مسیرها با حساب تست و evidence؛ داده‌ها پاک‌سازی و ثبت شوند | PR #13/#16 |
+| PH1-002 | تست tenant isolation با دو سالن | 1 | P0 | Pending Approval | حساب‌های دو tenant | ChatGPT/Hark | هیچ read/write بین سالن‌ها؛ RLS و RPC تست شوند | migrations 0009–0018 |
+| PH1-003 | enforce ظرفیت منابع/ایستگاه‌ها | 1 | P1 | Pending Approval | تصمیم مدل منابع و رزرو اتمیک | ChatGPT/Hark یا Base44 | ظرفیت اتاق/صندلی/تخت در پیشنهاد و RPC یکسان enforce شود | stations موجود؛ engine ناقص |
+| PH1-004 | تست تقویم شمسی، موبایل و RTL | 1 | P1 | Pending Approval | browser/device matrix | ChatGPT/Lovable | مسیرهای اصلی در موبایل و RTL بدون overflow/تاریخ اشتباه | PR #2/#5/#13 |
+| OPS-001 | حذف وابستگی اجباری build-time به Lovable | 0 | P1 | Pending Approval | شناخت config رسمی TanStack/Vite و CI | ChatGPT/Hark | build/deploy بدون package/config Lovable و بدون افت preview auth | package.json / vite.config.ts |
+| PH2-001 | اتصال پنل SMS و OTP واقعی | 2 | P1 | Blocked | انتخاب/دسترسی ارائه‌دهنده پیامک | ChatGPT/Hark | ارسال/تأیید/محدودسازی/بازیابی؛ تا آن زمان OTP اجباری نشود | PR #14 research |
+| PH2-002 | بیعانه، پرداخت، استرداد و حسابداری | 2 | P1 | Pending Approval | قرارداد سالن و درگاه هر سالن | ChatGPT/Base44 | پرداخت اتمیک، webhook idempotent، دفتر مالی قابل تطبیق | هنوز پیاده‌سازی نشده |
+| PH3-001 | CRM، پرونده مشتری، وفاداری و لیست انتظار | 3 | P2 | Pending Approval | تکمیل Phase 1/2 و سیاست حریم خصوصی | Base44/Lovable | داده tenant-scoped، consent و history audit | هنوز پیاده‌سازی نشده |
+| PH3-002 | نظرات واقعی، گالری و دایرکتوری | 3 | P2 | Pending Approval | رزرو تأییدشده و storage policy | Base44/Lovable | فقط مشتری مراجعه‌کرده نظر بدهد؛ تصاویر امن و واقعی | هنوز پیاده‌سازی نشده |
