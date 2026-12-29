@@ -468,16 +468,16 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                                 >
                                   <span className="font-bold tabular-nums">
                                     {clock(item.start)}
-                                    {showDurations && item.end !== null ? ` تا ${clock(item.end)}` : ""}
+                                    {showDurations && item.end !== null
+                                      ? ` تا ${clock(item.end)}`
+                                      : ""}
                                   </span>
                                   <span className="min-w-0">
                                     <span className="block truncate">
                                       {serviceName.get(item.serviceId)}
                                     </span>
                                     <span className="block text-xs text-muted-foreground">
-                                      {chosen[item.serviceId] === null
-                                        ? "فرقی ندارد — "
-                                        : ""}
+                                      {chosen[item.serviceId] === null ? "فرقی ندارد — " : ""}
                                       {specialistName.get(item.specialistId)}
                                     </span>
                                   </span>
