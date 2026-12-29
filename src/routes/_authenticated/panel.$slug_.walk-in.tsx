@@ -97,11 +97,11 @@ function WalkInPage() {
         setName("");
         setPhone("");
       } else {
-        setError(FAILURES[result.reason] ?? FAILURES.failed);
+        setError(FAILURES[result.reason] ?? FAILURES["failed"]);
         setSelected(null);
       }
     },
-    onError: () => setError(FAILURES.failed),
+    onError: () => setError(FAILURES["failed"]),
   });
 
   const toggle = (serviceId: string) => {
