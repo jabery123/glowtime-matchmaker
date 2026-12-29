@@ -377,3 +377,12 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - No tests or browser acceptance were run because application code was not changed.
 - Follow-up implementation work must separately plan mobile OTP, safe legacy-account migration, admin login, Setup dashboard and the Phase 1 operations.
 
+
+
+## 2026-12-29 — Product decision recorded: one-minute scheduling precision
+
+- Owner approved the target behavior: each specialist-service offer blocks that specialist for exactly `duration_min + cleanup_min`; cleanup remains independently configurable per specialist and service.
+- The next booking for that specialist may start exactly at the resulting `busy_end` (e.g. 20-minute service + 5-minute cleanup at 10:00 permits the next start at 10:25).
+- The salon's legacy 15/30-minute `slot_step_min` must not round or reject otherwise valid starts. Target precision is one minute.
+- A one-minute candidate grid increases in-memory candidate evaluation (about 15x vs 15-minute steps, 30x vs 30-minute steps), not database writes or query count by itself. Benchmark multi-service/permutation workloads; optimize candidate generation if needed while preserving minute precision.
+- This is a recorded product decision, **not an implementation claim**. No code, migration, database, merge or deployment changes were made for this decision.
