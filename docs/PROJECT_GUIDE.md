@@ -421,3 +421,8 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 - Staging API suite: 68 passed, 0 failed, 2 skipped for missing custom SMTP. Test-owned users, salons, admin rows and Storage object were cleaned; post-run counts returned to the pre-test totals.
 - The browser workflow must not be run until the exposed Staging secret key is rotated, GitHub secret `SALONOS_ENV` is updated, and the Arvan Preview receives the updated Staging environment. The workflow is manual-only and masks derived credentials.
 - No migration, Auth configuration, Production data, main branch or Production deployment was changed.
+
+
+## وضعیت تحویل نسخه — 2026-12-30
+
+برای وضعیت جاری و محدودیت‌های نسخه یکپارچه، مرجع واحد `docs/PROJECT_MASTER_PLAN.md` و صورت‌جلسه تحویل `docs/RELEASE_HANDOVER.md` است. آخرین Branch CI روی HEAD تحویل موفق است (25 فایل / 263 تست، build، typecheck و lint). ارسال ایمیل بازیابی در Staging با محدودیت نرخ 429 مواجه شده، اما مسیر ذخیره رمز و ورود با رمز جدید موفق بوده است. هیچ Migration یا تغییر Production در این مرحله انجام نشده است.
