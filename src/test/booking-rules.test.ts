@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { findPlans, validatePlan, weekdayOf, type EngineData } from "@/lib/scheduling/engine";
 import { canDeskBook } from "@/lib/desk-rules";
+import { accountBookingInput, MAX_BOOKING_SERVICES } from "@/lib/customer-bookings";
 
 const DAY = "2026-03-02";
 
@@ -82,6 +83,24 @@ describe("multi-service visits", () => {
     const checked = validatePlan(data(), DAY, [{ serviceId: "s1", specialistId: "p1", start: 9 * 60 + 7 }]);
     expect(checked.ok).toBe(false);
     if (!checked.ok) expect(checked.error).toBe("grid");
+  });
+});
+
+describe("account booking service limit", () => {
+  const item = (n: number) => ({
+    serviceId: `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    specialistId: `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    start: 9 * 60,
+  });
+
+  it("accepts six services and rejects a seventh for signed-in customers", () => {
+    const base = { slug: "negar", day: DAY };
+    const sixItems = Array.from({ length: 6 }, (_, i) => item(i + 1));
+    const sevenItems = Array.from({ length: 7 }, (_, i) => item(i + 1));
+
+    expect(MAX_BOOKING_SERVICES).toBe(6);
+    expect(accountBookingInput.safeParse({ ...base, items: sixItems }).success).toBe(true);
+    expect(accountBookingInput.safeParse({ ...base, items: sevenItems }).success).toBe(false);
   });
 });
 

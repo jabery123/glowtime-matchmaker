@@ -2,6 +2,8 @@
 import { z } from "zod";
 import type { MyBooking } from "./registration.server";
 
+export const MAX_BOOKING_SERVICES = 6;
+
 /**
  * Input of an account booking: the plan only. Strict, so a name, phone or user id sent by the browser is
  * refused rather than silently used; the server takes those from the session and the profile.
@@ -19,7 +21,7 @@ export const accountBookingInput = z
         }),
       )
       .min(1)
-      .max(5),
+      .max(MAX_BOOKING_SERVICES),
   })
   .strict();
 

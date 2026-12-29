@@ -1,3 +1,10 @@
+## 2026-12-29 — PR #16 review and follow-up fixes (Base44 + ChatGPT)
+
+- Base44 created Draft PR #16 from `base44/phase1-booking-operations` into `preview/salonos-orchid-integration`, based on `1eadfe1`; two commits, seven original files. No tests, lint, typecheck or build were run by Base44.
+- Review found the signed-in customer booking validator (`accountBookingInput`) still capped visits at five even though guest booking and suggestion search accepted six. The shared limit is now six for both paths, with a regression test for six accepted / seven rejected.
+- Final booking confirmation now includes each service price and, for signed-in customers, the profile mobile number. The front-desk confirmation includes per-service price and visible time/duration details. The daily bookings page links to the new front-desk page.
+- No schema or migration changes. No staging/production, Auth, SMS or deployment changes. Validation is pending GitHub Actions; do not report tests as passed until the workflow results are read.
+
 # AI work log
 
 ## 2026-12-19 Hark: Supabase staging and migration reconciliation (branch hark/staging-migrations)

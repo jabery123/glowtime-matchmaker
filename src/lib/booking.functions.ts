@@ -4,16 +4,10 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { listSalons, loadCatalog, placeBooking, searchSuggestions } from "./booking.server";
 import { canDeskBook } from "./desk-rules";
 import { normalizePhone } from "./format";
+import { MAX_BOOKING_SERVICES } from "./customer-bookings";
 
 const slug = z.string().min(1).max(60);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-/**
- * One visit may hold six services. The engine tries every order of the chosen services,
- * so the search cost grows factorially: six is the documented technical limit, not a
- * product cap of five.
- */
-const MAX_SERVICES = 6;
-
 export const getSalons = createServerFn({ method: "GET" }).handler(async () => listSalons());
 
 export const getCatalog = createServerFn({ method: "GET" })
@@ -43,7 +37,7 @@ export const findSuggestions = createServerFn({ method: "POST" })
         wanted: z
           .array(z.object({ serviceId: z.guid(), specialistId: z.guid().nullable() }))
           .min(1)
-          .max(MAX_SERVICES),
+          .max(MAX_BOOKING_SERVICES),
         day: day.nullable(),
         period: z.enum(["any", "morning", "afternoon", "evening"]),
       })

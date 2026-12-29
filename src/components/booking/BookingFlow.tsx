@@ -464,7 +464,7 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                               {selected.items.map((item) => (
                                 <li
                                   key={item.serviceId + "-" + item.start}
-                                  className="grid grid-cols-[auto_minmax(0,1fr)] gap-3"
+                                  className="flex items-start justify-between gap-3"
                                 >
                                   {showDurations && item.end !== null && (
                                     <span className="font-bold tabular-nums">
@@ -481,6 +481,9 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                                         : ""}
                                       {specialistName.get(item.specialistId)}
                                     </span>
+                                  </span>
+                                  <span className="shrink-0 text-xs font-bold">
+                                    {toman(item.price)}
                                   </span>
                                 </li>
                               ))}
@@ -508,6 +511,12 @@ export function BookingFlow({ catalog }: { catalog: Catalog }) {
                                 <div className="flex items-center justify-between">
                                   <dt className="text-muted-foreground">مشتری</dt>
                                   <dd className="font-bold">{account.fullName}</dd>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                  <dt className="text-muted-foreground">موبایل</dt>
+                                  <dd className="font-bold" dir="ltr">
+                                    {normalizePhone(account.phone ?? "")}
+                                  </dd>
                                 </div>
                               ) : (
                                 <>

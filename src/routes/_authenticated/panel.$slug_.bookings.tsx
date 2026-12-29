@@ -130,6 +130,13 @@ function BookingsPage() {
       <BackLink />
       <h1 className="mt-4 text-2xl font-extrabold">نوبت‌های سالن</h1>
       <p className="mt-1 truncate text-muted-foreground">{data.salon.name}</p>
+      <Link
+        to="/panel/$slug/walk-in"
+        params={{ slug }}
+        className="mt-4 inline-flex rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+      >
+        ثبت نوبت حضوری یا تلفنی
+      </Link>
 
       <nav
         className="mt-6 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"

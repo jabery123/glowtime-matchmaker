@@ -1,22 +1,28 @@
-# رزرو: تأیید نهایی، سقف خدمات، گام ۱۵ دقیقه و ثبت توسط پذیرش
+# Phase 1 — Booking operations
 
-این تغییر روی شاخه‌ی `base44/phase1-booking-operations` از کامیت `1eadfe1` است و به PR15 و فایل‌های داشبورد راه‌اندازی دست نمی‌زند.
+## Scope
 
-## چه چیزی تغییر کرد
+- Final customer confirmation before any booking write.
+- Up to six services per visit, for guest and signed-in customer paths.
+- Respect the salon's actual 15- or 30-minute scheduling grid.
+- Owner, manager and receptionist can record a walk-in or phone booking for their own salon; platform admins retain support access.
 
-1. **تأیید نهایی پیش از ثبت** — در `BookingFlow` دکمه‌ی «ثبت نوبت» دیگر مستقیم رزرو نمی‌کند. یک پنجره‌ی تأیید باز می‌شود که نام سالن، تاریخ شمسی، هر خدمت با متخصص و ساعت، مدت کل، قیمت هر خدمت و مجموع، نام و موبایل مشتری را نشان می‌دهد. تنها دکمه‌ی «تأیید و ثبت نوبت» تابع ثبت را صدا می‌زند؛ «بازگشت و اصلاح» پنجره را می‌بندد و هیچ نوشتنی رخ نمی‌دهد. همین قاعده برای مهمان و مشتری دارای حساب یکسان است.
-2. **حذف سقف پنج خدمت** — `.max(5)` در `findSuggestions` و `createBooking` به `MAX_SERVICES = 6` تبدیل شد و بودجه‌ی جایگشت موتور از ۲۴ به ۷۲۰ رفت تا شش خدمت واقعاً همه‌ی ترتیب‌ها را ببیند. شش، سقف فنی مستند است نه سقف محصول: هزینه‌ی جست‌وجو فاکتوریل رشد می‌کند.
-3. **گام ۱۵ دقیقه** — `ANCHOR_STEP = 30` حذف شد و `anchorStep` دقیقاً `data.step` سالن است. قبلاً جاروب با گام ۳۰ جلو می‌رفت و گزینه‌های ۱۵ دقیقه‌ای را جا می‌گذاشت. گام ۳۰ دست‌نخورده و درست است.
-4. **ثبت نوبت توسط پذیرش** — سرور فانکشن `createDeskBooking` با `requireSupabaseAuth`، بررسی `my_salon_role` و `is_platform_admin`؛ فقط owner، manager و receptionist. سپس همان `placeBooking` و همان `create_booking` دیتابیس اجرا می‌شود، پس ساعات کاری، مرخصی، تعطیلی، تداخل و قواعد رزرو یکسان اعمال می‌شوند. صفحه‌ی `/panel/$slug/walk-in`.
+## Implementation
 
-## آنچه واقعاً به دیتابیس وصل است
+- `BookingFlow` opens a confirmation dialog before calling the booking mutation. It shows salon, Jalali date, each service, assigned specialist (including the customer's “no preference” choice), times and per-service prices, total and customer identity. Signed-in bookings display the mobile number from the account profile. The write still uses the existing guest or customer server function only after explicit confirmation.
+- `MAX_BOOKING_SERVICES = 6` is shared by guest and signed-in booking validators. Search and server-side revalidation use the same engine; no direct table insert was introduced.
+- The engine scans by `data.step`, so a 15-minute salon exposes quarter-hour starts and a 30-minute salon retains its existing half-hour grid. The permutation budget is 720, which covers all 6! service orders.
+- `/panel/$slug/walk-in` records an in-person or phone booking. `createDeskBooking` requires a verified Supabase session, resolves the salon by slug, checks `my_salon_role` and `is_platform_admin` on the server, and permits only owner, manager, receptionist or platform admin. It then calls the same `placeBooking` revalidation and `create_booking` RPC as the guest flow. The daily bookings page links to this route.
 
-همه‌ی زمان‌ها از موتور موجود می‌آیند و ثبت فقط از طریق `create_booking` انجام می‌شود. هیچ درج مستقیمی در `bookings` یا `booking_items` اضافه نشد. کنترل نقش در سرور است، نه در UI.
+## Data and safety boundaries
 
-## نیاز دیتابیس
+- No migration or database schema change.
+- No direct insert into `bookings` or `booking_items`; writes continue through `create_booking` after `validatePlan`.
+- No staging or production database changes, no Auth configuration changes, no SMS, no deposit/payment, no CRM, and no merge/deploy as part of the implementation task.
+- The front-desk flow stores the customer name and mobile as a guest-style booking; automatic recognition/linking of an existing customer is not included in this task.
 
-هیچ. این تغییر Migration نمی‌سازد و به 0019 دست نمی‌زند.
+## Validation status
 
-## آنچه اجرا نشد
-
-`bunx vitest run`، `bun run lint` و `bun run build` در محیط من اجرا نشدند، چون به محیط اجرای مخزن دسترسی ندارم. تست‌های `src/test/booking-rules.test.ts` نوشته شده‌اند و باید توسط شما اجرا شوند.
+- Base44 authored the original tests but did not execute them.
+- ChatGPT review added a regression test proving six services are accepted and seven are rejected for signed-in customers as well as guests.
+- TypeScript, Vitest, ESLint and production build must be checked by the PR GitHub Actions workflow before merge. Actual browser acceptance and live role/RLS tests remain separate from a successful build.

@@ -225,6 +225,7 @@ function WalkInPage() {
                   value={chosen[service.id] ?? ""}
                   onChange={(e) => {
                     setSelected(null);
+                    setConfirming(false);
                     setChosen((prev) => ({
                       ...prev,
                       [service.id]: e.target.value === "" ? null : e.target.value,
@@ -353,17 +354,33 @@ function WalkInPage() {
             </p>
             <ul className="mt-3 space-y-1.5 rounded-xl bg-muted p-3 text-sm">
               {selected.items.map((item) => (
-                <li key={item.serviceId + "-" + item.start} className="flex justify-between gap-3">
-                  <span className="min-w-0 truncate">
-                    {serviceName.get(item.serviceId)} — {specialistName.get(item.specialistId)}
+                <li
+                  key={item.serviceId + "-" + item.start}
+                  className="flex items-start justify-between gap-3"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate">
+                      {serviceName.get(item.serviceId)} —{" "}
+                      {chosen[item.serviceId] === null ? "فرقی ندارد — " : ""}
+                      {specialistName.get(item.specialistId)}
+                    </span>
+                    <span className="block text-xs text-muted-foreground tabular-nums">
+                      {clock(item.start)}
+                      {item.end !== null ? ` تا ${clock(item.end)}` : ""}
+                    </span>
                   </span>
-                  <span className="shrink-0 font-bold tabular-nums">{clock(item.start)}</span>
+                  <span className="shrink-0 font-bold">{toman(item.price)}</span>
                 </li>
               ))}
             </ul>
             <p className="mt-3 text-sm">
               {name} · <span dir="ltr">{normalizePhone(phone)}</span>
             </p>
+            {selected.end !== null && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                مدت کل: {minutesText(selected.end - selected.start)}
+              </p>
+            )}
             <p className="mt-1 text-sm font-bold">مجموع: {toman(selected.total)}</p>
             <p className="mt-3 text-xs leading-6 text-muted-foreground">
               تا وقتی «تأیید و ثبت نوبت» را نزنید، نوبتی ثبت نمی‌شود.
