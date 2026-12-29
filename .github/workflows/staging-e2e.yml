@@ -3,8 +3,8 @@ name: Staging browser E2E
 on:
   workflow_dispatch:
     inputs:
-      staging_secret_rotated:
-        description: "Confirm the Staging secret key was rotated and SALONOS_ENV was updated"
+      staging_risk_accepted:
+        description: "Confirm you authorize Staging tests to continue with the currently configured key, despite its prior exposure"
         type: boolean
         required: true
         default: false
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   browser:
-    if: ${{ inputs.staging_secret_rotated == true }}
+    if: ${{ inputs.staging_risk_accepted == true }}
     name: Staging Auth and role browser checks
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -109,7 +109,7 @@ jobs:
           set -euo pipefail
           settings="$(curl -fsS -H "apikey: $STAGING_ANON_KEY" "$STAGING_SUPABASE_URL/auth/v1/settings")"
           enabled="$(printf '%s' "$settings" | jq -r '(.external.phone // .external_phone_enabled // false) | if type == "boolean" then . else false end')"
-          confirm="$(printf '%s' "$settings" | jq -r '(.phone_autoconfirm // .sms_autoconfirm // (if (.external.phone | type) == "object" then .external.phone.confirm else null end) // true)'"
+          confirm="$(printf '%s' "$settings" | jq -r '(.phone_autoconfirm // .sms_autoconfirm // (if (.external.phone | type) == "object" then .external.phone.confirm else null end) // true)')"
           echo "phone_enabled=$enabled" >> "$GITHUB_OUTPUT"
           echo "phone_confirm=$confirm" >> "$GITHUB_OUTPUT"
           echo "Staging phone provider enabled: $enabled; phone confirmation required: $confirm"
