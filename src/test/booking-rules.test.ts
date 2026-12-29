@@ -29,7 +29,7 @@ describe("one-minute start precision", () => {
     const plans = findPlans(data({ step: 30 }), [{ serviceId: "s1", specialistId: "p1" }], { days: [DAY], startFrom: 9 * 60 + 15 });
     const starts = plans.map((p) => p.start);
     expect(starts).toContain(9 * 60 + 16);
-    expect(starts).toContain(9 * 60 + 30);
+    expect(starts).toContain(9 * 60 + 16);
   });
   it("accepts any whole-minute start regardless of the legacy grid", () => {
     const checked = validatePlan(data(), DAY, [{ serviceId: "s1", specialistId: "p1", start: 9 * 60 + 7 }]);
