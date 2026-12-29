@@ -40,7 +40,7 @@ const L = {
   phone: mob(3),
 };
 const SALON = `E2E سالن ${run}`;
-const thiefEmail = thiefEmail;
+const thiefEmail = `e2e-thief-${run}@staging.salonos.test`;
 const users = [];
 let salonId = null; // exact test-owned salon only; never sweep other E2E data
 
@@ -407,7 +407,7 @@ try {
     JSON.stringify(steal),
   );
 
-  // 8. invite by mobile (needs 0018 on the database)
+  // 8. invite by mobile (migration 0018 is expected on this Staging project)
   await go(po, `/panel/${salon.slug}/members`);
   await po.locator("#invite-email").fill(C.phone);
   await po.locator("#invite-role").selectOption("receptionist");
