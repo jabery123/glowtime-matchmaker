@@ -8,6 +8,11 @@ on:
         type: boolean
         required: true
         default: false
+  push:
+    branches:
+      - integration/salonos-complete-baseline
+    paths:
+      - scripts/staging/e2e/trigger-staging-browser-e2e.txt
 
 permissions:
   contents: read
@@ -18,7 +23,7 @@ concurrency:
 
 jobs:
   browser:
-    if: ${{ inputs.staging_risk_accepted == true }}
+    if: ${{ github.event_name == 'push' || inputs.staging_risk_accepted == true }}
     name: Staging Auth and role browser checks
     runs-on: ubuntu-latest
     timeout-minutes: 35
