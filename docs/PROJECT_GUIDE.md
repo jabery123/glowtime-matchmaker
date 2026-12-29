@@ -404,7 +404,7 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 
 ## 12. Current implementation snapshot — 2026-12-29
 
-- Integration code verification commit: `bdf6aaf1a278103fe9ebe33fe5573191590bbbab`; GitHub Actions run `52560310438` passed (25 files / 263 tests, build, TypeScript, ESLint). Staging API suite run `52560310655`: 68 pass, 0 fail, 2 SMTP skips; cleanup verified. Browser checks are blocked pending Staging secret rotation. Documentation baseline commit: `ac642b0d3ba0a5990a5522ed8bd0a45ff6f48ca1`; docs CI run `52553762391` passed.
+- Integration code verification commit: `bdf6aaf1a278103fe9ebe33fe5573191590bbbab`; GitHub Actions run `52560310438` passed (25 files / 263 tests, build, TypeScript, ESLint). Staging API suite run `52560310655`: 68 pass, 0 fail, 2 SMTP skips; cleanup verified. Browser checks are blocked pending Staging secret rotation. Current authoritative status and next steps are in `docs/PROJECT_MASTER_PLAN.md` and `docs/ai-work-log.md`; the Staging browser workflow is manual-only pending secret rotation.
 - Staging `hafrlbsrjbusxciaidjb` is ACTIVE_HEALTHY. Drizzle has 19 rows matching journal 0000–0018; migration 0018 is present. No migration was executed during this review.
 - Read-only Staging catalog: 23 public tables (all RLS enabled), 73 policies, 76 public functions and 16 triggers.
 - Staging `booking_requires_verified_phone=false`; create_booking and create_customer_booking execute only as service_role, and booking_items has a GiST exclusion constraint on specialist + [start_min,busy_end_min). This supports atomic specialist-overlap protection; current database concurrency tests remain pending.
@@ -414,3 +414,10 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 - Supabase flags RLS disabled on `drizzle.__drizzle_migrations`; read-only grants check found no anon/authenticated schema/table grants, so current API exposure was not demonstrated. Review before any change.
 - Lovable-specific build compatibility remains in `vite.config.ts` and preview auth storage; independent Arvan deployment works, but complete removal is an open Phase 0 task.
 - Full browser journeys, current-head RLS/tenant-isolation tests and live database concurrency tests remain unverified.
+
+
+## 2026-12-29 Staging verification checkpoint
+
+- Staging API suite: 68 passed, 0 failed, 2 skipped for missing custom SMTP. Test-owned users, salons, admin rows and Storage object were cleaned; post-run counts returned to the pre-test totals.
+- The browser workflow must not be run until the exposed Staging secret key is rotated, GitHub secret `SALONOS_ENV` is updated, and the Arvan Preview receives the updated Staging environment. The workflow is manual-only and masks derived credentials.
+- No migration, Auth configuration, Production data, main branch or Production deployment was changed.

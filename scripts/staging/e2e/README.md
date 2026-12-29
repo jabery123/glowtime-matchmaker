@@ -18,9 +18,10 @@ Three browser scripts drive the app in Chromium (Playwright) against the **stagi
   password change, platform-admin temporary password, owner registers a salon, draft salon not
   public, profile completion, receptionist (invite, front desk page, no settings / members),
   cross-salon refusal, one account with several roles (hub + switcher + landing), older email
-  account adding a sign-in mobile, and invite-by-mobile (needs migration 0018). Needs staging Auth
-  "phone provider on, Confirm phone off" (`external_phone_enabled`, `sms_autoconfirm`). Creates and
-  deletes its own `E2E …` users, salon and admin row. `SHOTS=<dir>` saves mobile screenshots.
+  account adding a sign-in mobile, and invite-by-mobile (migration 0018). The workflow reads Auth
+  settings without changing them and runs this suite only when phone provider is already enabled
+  and phone confirmation is already disabled. Cleanup is restricted to exact run-owned identities,
+  salon, admin and audit rows. `SHOTS=<dir>` saves mobile screenshots.
 
 - `scripts/staging/supabase-staging.test.mjs`: API integration suite for Auth, PostgREST/RLS,
   registration/review, memberships, RPC permissions, Storage isolation, session revocation and
