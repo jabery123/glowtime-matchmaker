@@ -18,6 +18,12 @@ let ok = 0,
   bad = 0,
   skipped = 0;
 const results = [];
+const createdUserIds = [];
+const createdSalonIds = [];
+const createdStoragePaths = [];
+const signupEmail = `signup.${run}@staging.salonos.test`;
+let phoneFieldOriginal = null;
+let phoneRequiredOriginal = null;
 // Supabase's built-in mailer only sends to project team members; without custom SMTP the
 // email endpoints refuse test addresses. Those checks are reported as SKIP, never as PASS.
 const noSmtp = (r) =>
@@ -62,6 +68,7 @@ async function makeUser(tag) {
     body: { email, password: PASS, email_confirm: true },
   });
   if (isErr(c)) throw new Error(`create ${tag}: ${brief(c)}`);
+  if (c.json.id) createdUserIds.push(c.json.id);
   const s = await req("/auth/v1/token?grant_type=password", {
     method: "POST",
     body: { email, password: PASS },
@@ -71,6 +78,7 @@ async function makeUser(tag) {
 }
 
 // ---------- Setup ----------
+try {
 const [owner1, owner2, recep, admin, stranger] = await Promise.all(
   ["owner1", "owner2", "recep", "admin", "stranger"].map(makeUser),
 );
@@ -126,8 +134,9 @@ check("A8 anon reads public services", svc.status === 200 && svc.json.length > 0
 // ---------- B. Auth ----------
 const su = await req("/auth/v1/signup", {
   method: "POST",
-  body: { email: `signup.${run}@staging.salonos.test`, password: PASS },
+  body: { email: signupEmail, password: PASS },
 });
+if (su.json?.id) createdUserIds.push(su.json.id);
 if (noSmtp(su) || su.status === 429)
   skip("B1 sign-up with email confirmation", "needs custom SMTP on staging");
 else
@@ -166,6 +175,8 @@ const s2 = await rpc(
 check("C2 owner2 registers a salon", s2.status === 200 && s2.json[0]?.salon_id, brief(s2));
 const salonA = s1.json[0]?.salon_id,
   salonB = s2.json[0]?.salon_id;
+if (salonA) createdSalonIds.push(salonA);
+if (salonB) createdSalonIds.push(salonB);
 const cross = await sel(`salons?select=id&id=eq.${salonA}`, owner2.token);
 check(
   "C3 owner2 cannot read owner1's draft salon",
@@ -185,7 +196,11 @@ check(
   sub.status === 200 && Array.isArray(sub.json) && sub.json.length === 0,
   brief(sub),
 );
-// Make "phone" required for approval for this check, then put the setting back.
+// Capture the existing global field value before temporarily changing it.
+const phoneField = await sel("salon_registration_fields?select=required_to_activate,updated_by,updated_at&key=eq.phone", admin.token);
+phoneFieldOriginal = phoneField.json?.[0] ?? null;
+phoneRequiredOriginal = phoneFieldOriginal?.required_to_activate ?? null;
+// Make "phone" required for approval for this check, then restore its exact original value.
 const req1 = await rpc(
   "admin_update_registration_field",
   { _key: "phone", _changes: { required_to_activate: true }, _reason: "staging integration test" },
@@ -216,7 +231,7 @@ const req0 = await rpc(
   "admin_update_registration_field",
   {
     _key: "phone",
-    _changes: { required_to_activate: false },
+    _changes: { required_to_activate: phoneRequiredOriginal },
     _reason: "staging integration test: restore",
   },
   admin.token,
@@ -441,6 +456,7 @@ const up = await req(`/storage/v1/object/salon-private/${salonA}/staging-${run}.
   body: png,
   headers: { "Content-Type": "image/png" },
 });
+if (up.status === 200) createdStoragePaths.push(`salon-private/${salonA}/staging-${run}.png`);
 check("F1 salon owner uploads a private file to own folder", up.status === 200, brief(up));
 const upX = await req(`/storage/v1/object/salon-private/${salonA}/intruder-${run}.png`, {
   method: "POST",
@@ -515,6 +531,67 @@ results.push(
   `INFO G5 suspended user's existing access token still works until it expires: ${banOld.status === 200 ? "yes (known ~1h window)" : "no"}`,
 );
 
-console.log(results.join("\n"));
-console.log(`\n${ok} passed, ${bad} failed, ${skipped} skipped (run ${run})`);
-process.exit(bad ? 1 : 0);
+} catch (error) {
+  check("script error", false, String(error).slice(0, 300));
+} finally {
+  const cleanupErrors = [];
+  const clean = async (label, action) => {
+    try {
+      const result = await action();
+      if (result && isErr(result)) throw new Error(brief(result));
+    } catch (error) {
+      cleanupErrors.push(`${label}: ${String(error).slice(0, 220)}`);
+    }
+  };
+
+  if (phoneFieldOriginal) {
+    await clean("restore original phone registration-field row", () =>
+      req("/rest/v1/salon_registration_fields?key=eq.phone", {
+        method: "PATCH",
+        key: SERVICE,
+        body: {
+          required_to_activate: phoneFieldOriginal.required_to_activate,
+          updated_by: phoneFieldOriginal.updated_by,
+          updated_at: phoneFieldOriginal.updated_at,
+        },
+        headers: { Prefer: "return=minimal" },
+      }),
+    );
+  }
+  for (const path of createdStoragePaths) {
+    await clean("remove run-owned Storage object", () =>
+      req(`/storage/v1/object/${path}`, { method: "DELETE", key: SERVICE }),
+    );
+  }
+  for (const id of createdUserIds) {
+    await clean("remove run-owned platform-admin row", () =>
+      req(`/rest/v1/platform_admins?user_id=eq.${id}`, { method: "DELETE", key: SERVICE }),
+    );
+    await clean("remove run-owned audit rows", () =>
+      req(`/rest/v1/admin_audit_log?actor_user_id=eq.${id}`, { method: "DELETE", key: SERVICE }),
+    );
+  }
+  for (const id of createdSalonIds) {
+    await clean("remove run-owned salon audit rows", () =>
+      req(`/rest/v1/admin_audit_log?salon_id=eq.${id}`, { method: "DELETE", key: SERVICE }),
+    );
+    await clean("remove exact run-owned salon", () =>
+      req(`/rest/v1/salons?id=eq.${id}`, { method: "DELETE", key: SERVICE }),
+    );
+  }
+  for (const id of createdUserIds) {
+    await clean("remove run-owned Auth user", () =>
+      req(`/auth/v1/admin/users/${id}`, { method: "DELETE", key: SERVICE }),
+    );
+  }
+
+  if (cleanupErrors.length) {
+    bad += cleanupErrors.length;
+    results.push(...cleanupErrors.map((message) => `FAIL cleanup ${message}`));
+  } else {
+    results.push("PASS cleanup: exact run-owned users, salons, admin rows and Storage objects removed; original field setting restored");
+  }
+  console.log(results.join("\n"));
+  console.log(`\n${ok} passed, ${bad} failed, ${skipped} skipped (run ${run})`);
+  process.exitCode = bad ? 1 : 0;
+}

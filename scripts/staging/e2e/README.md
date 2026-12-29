@@ -1,6 +1,6 @@
 # Staging browser checks (real Supabase staging, real Chromium)
 
-Three scripts drive the app in Chromium (Playwright) against the **staging** project only
+Three browser scripts drive the app in Chromium (Playwright) against the **staging** project only
 (`hafrlbsrjbusxciaidjb`); `config.mjs` refuses any other project. Secrets come from env vars only.
 
 - `booking.e2e.mjs`: guest booking end to end (16 checks): free slots, confirmation code, row in the
@@ -20,6 +20,14 @@ Three scripts drive the app in Chromium (Playwright) against the **staging** pro
   account adding a sign-in mobile, and invite-by-mobile (needs migration 0018). Needs staging Auth
   "phone provider on, Confirm phone off" (`external_phone_enabled`, `sms_autoconfirm`). Creates and
   deletes its own `E2E …` users, salon and admin row. `SHOTS=<dir>` saves mobile screenshots.
+
+- `scripts/staging/supabase-staging.test.mjs`: API integration suite for Auth, PostgREST/RLS,
+  registration/review, memberships, RPC permissions, Storage isolation, session revocation and
+  suspension. It now tracks and removes its exact test users, salons and uploaded object, and restores
+  the original phone registration-field values and metadata.
+
+The `Staging browser E2E` GitHub workflow runs this API suite plus the three browser suites when
+its Staging credentials are available. It never changes Auth settings or runs migrations.
 
 Setup (scratch folder): `npm i playwright pg && npx playwright install chromium`, copy this folder.
 App: run the repo with staging env (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, their `VITE_` twins,

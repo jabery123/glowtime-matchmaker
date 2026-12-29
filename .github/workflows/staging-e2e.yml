@@ -46,6 +46,7 @@ jobs:
           node --check scripts/staging/e2e/phone-auth-roles.e2e.mjs
           node --check scripts/staging/e2e/password-reset.e2e.mjs
           node --check scripts/staging/e2e/booking.e2e.mjs
+          node --check scripts/staging/supabase-staging.test.mjs
 
       - name: Load and validate Staging-only secrets
         id: staging
@@ -94,6 +95,10 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_OUTPUT, "ready=true\n");
           fs.appendFileSync(process.env.GITHUB_OUTPUT, "db_ready=" + Boolean(database) + "\n");
           NODE
+
+      - name: Test Staging Auth, RLS, RPC and Storage APIs
+        if: steps.staging.outputs.ready == 'true'
+        run: node scripts/staging/supabase-staging.test.mjs
 
       - name: Check current phone Auth configuration (read-only)
         id: phone
