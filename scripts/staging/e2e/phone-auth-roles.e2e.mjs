@@ -40,6 +40,7 @@ const L = {
   phone: mob(3),
 };
 const SALON = `E2E سالن ${run}`;
+const thiefEmail = thiefEmail;
 const users = [];
 let salonId = null; // exact test-owned salon only; never sweep other E2E data
 
@@ -378,7 +379,7 @@ try {
     const tmp = await admin("/admin/users", {
       method: "POST",
       body: JSON.stringify({
-        email: `e2e-thief-${run}@staging.salonos.test`,
+        email: thiefEmail,
         password: "Thief-pass-2026",
         email_confirm: true,
       }),
@@ -387,7 +388,7 @@ try {
     const tp = await page();
     await go(tp, "/auth");
     await tp.locator("details summary").click();
-    await tp.getByPlaceholder("ایمیل").fill(`e2e-thief-${run}@staging.salonos.test`);
+    await tp.getByPlaceholder("ایمیل").fill(thiefEmail);
     await tp.locator("#email-password").fill("Thief-pass-2026");
     await tp.getByRole("button", { name: "ورود با ایمیل" }).click();
     await tp.waitForURL("**/panel**", { timeout: 30000 });
@@ -429,19 +430,40 @@ try {
   ok("script error", false, String(e).slice(0, 300));
 } finally {
   await browser.close();
-  // Delete only the exact salon created by this run. Never remove other runs' test data.
-  const removedSalons = salonId
-    ? await q(`delete from salons where id=$1 and name=$2 returning id`, [salonId, SALON])
+  // Recover exact run-owned records even if the browser failed before recording an id.
+  const discovered = await q(
+    `select id from auth.users where phone = any($1::text[]) or email = any($2::text[])`,
+    [
+      [C.phone, O.phone, L.phone].map((value) => `98${value.slice(1)}`),
+      [L.email, thiefEmail],
+    ],
+  );
+  const ownedUsers = [...new Set([...users, ...discovered.map((row) => row.id)])];
+  const discoveredSalons = ownedUsers.length
+    ? await q(`select id from salons where name=$1 and created_by = any($2::uuid[])`, [SALON, ownedUsers])
     : [];
-  await q(`delete from platform_admins where note='E2E test-owned'`);
-  if (users.length)
-    await q(`delete from admin_audit_log where actor_user_id = any($1::uuid[])`, [users]);
-  for (const id of users) await admin(`/admin/users/${id}`, { method: "DELETE" });
+  const ownedSalons = [...new Set([salonId, ...discoveredSalons.map((row) => row.id)].filter(Boolean))];
+  const removedSalons = [];
+  for (const id of ownedSalons) {
+    removedSalons.push(...await q(`delete from salons where id=$1 and name=$2 returning id`, [id, SALON]));
+  }
+  if (ownedUsers.length) {
+    await q(
+      `delete from platform_admins where user_id = any($1::uuid[]) and note='E2E test-owned'`,
+      [ownedUsers],
+    );
+    await q(`delete from admin_audit_log where actor_user_id = any($1::uuid[])`, [ownedUsers]);
+  }
+  for (const id of ownedUsers) await admin(`/admin/users/${id}`, { method: "DELETE" });
   const left = await q(
-    `select count(*)::int n from auth.users where email like 'e2e-%@staging.salonos.test' or phone like '98912${String(run).padStart(5, "0")}%'`,
+    `select count(*)::int n from auth.users where phone = any($1::text[]) or email = any($2::text[])`,
+    [
+      [C.phone, O.phone, L.phone].map((value) => `98${value.slice(1)}`),
+      [L.email, thiefEmail],
+    ],
   );
   console.log(
-    `cleanup: ${removedSalons.length} exact test-owned salon, ${users.length} users removed; leftover users ${left[0].n}`,
+    `cleanup: ${removedSalons.length} exact test-owned salon, ${ownedUsers.length} users removed; leftover users ${left[0].n}`,
   );
   console.log(
     `SUMMARY ${results.filter((r) => r.pass).length} passed, ${results.filter((r) => !r.pass).length} failed`,

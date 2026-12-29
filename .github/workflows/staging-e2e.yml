@@ -1,0 +1,160 @@
+name: Staging browser E2E
+
+on:
+  push:
+    branches:
+      - integration/salonos-complete-baseline
+    paths:
+      - "src/**"
+      - "scripts/staging/e2e/**"
+      - ".github/workflows/staging-e2e.yml"
+      - "package.json"
+      - "bun.lock"
+      - "bun.lockb"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salonos-staging-e2e
+  cancel-in-progress: false
+
+jobs:
+  browser:
+    name: Staging Auth and role browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install project dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+
+      - name: Check browser script syntax
+        run: |
+          node --check scripts/staging/e2e/phone-auth-roles.e2e.mjs
+          node --check scripts/staging/e2e/password-reset.e2e.mjs
+
+      - name: Load and validate Staging-only secrets
+        id: staging
+        env:
+          SALONOS_ENV: ${{ secrets.SALONOS_ENV }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SALONOS_ENV" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SALONOS_ENV is unavailable; real Staging browser checks were not run."
+            exit 0
+          fi
+          umask 077
+          printf '%s\n' "$SALONOS_ENV" > "$RUNNER_TEMP/salonos.env"
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import { parse } from "dotenv";
+          const env = parse(fs.readFileSync(process.env.RUNNER_TEMP + "/salonos.env"));
+          const ref = "hafrlbsrjbusxciaidjb";
+          const url = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
+          const anon = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY;
+          const service = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SECRET_KEY;
+          const database = env.STAGING_DATABASE_URL || env.DATABASE_URL || env.LOVABLE_DB_MIGRATION_URL || env.SUPABASE_DB_URL || env.POSTGRES_URL;
+          if (!url || new URL(url).hostname !== ref + ".supabase.co") throw new Error("SALONOS_ENV does not point to the approved Staging project.");
+          if (!anon || !service) throw new Error("Staging publishable/service credentials are missing from SALONOS_ENV.");
+          if (database && !database.includes(ref)) throw new Error("Database URL does not identify the approved Staging project.");
+          const values = {
+            SUPABASE_URL: url,
+            VITE_SUPABASE_URL: url,
+            SUPABASE_PUBLISHABLE_KEY: anon,
+            VITE_SUPABASE_PUBLISHABLE_KEY: anon,
+            VITE_SUPABASE_ANON_KEY: anon,
+            SUPABASE_SERVICE_ROLE_KEY: service,
+            SUPABASE_SECRET_KEY: service,
+            STAGING_SUPABASE_URL: url,
+            STAGING_URL: url,
+            STAGING_ANON_KEY: anon,
+            STAGING_SERVICE_ROLE_KEY: service,
+            STAGING_SERVICE_KEY: service,
+            APP_URL: "http://127.0.0.1:8080"
+          };
+          if (database) values.STAGING_DATABASE_URL = database;
+          for (const [key, value] of Object.entries(values)) {
+            fs.appendFileSync(process.env.GITHUB_ENV, key + "=" + value + "\n");
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "ready=true\n");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "db_ready=" + Boolean(database) + "\n");
+          NODE
+
+      - name: Check current phone Auth configuration (read-only)
+        id: phone
+        if: steps.staging.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          settings="$(curl -fsS -H "apikey: $STAGING_ANON_KEY" "$STAGING_SUPABASE_URL/auth/v1/settings")"
+          enabled="$(printf '%s' "$settings" | jq -r '.external.phone.enabled // false')"
+          confirm="$(printf '%s' "$settings" | jq -r '.external.phone.confirm // true')"
+          echo "phone_enabled=$enabled" >> "$GITHUB_OUTPUT"
+          echo "phone_confirm=$confirm" >> "$GITHUB_OUTPUT"
+          echo "Staging phone provider enabled: $enabled; phone confirmation required: $confirm"
+          if [ "$enabled" != "true" ] || [ "$confirm" != "false" ]; then
+            echo "::warning::Phone sign-up checks skipped. Auth settings were not changed."
+          fi
+
+      - name: Start the integration-branch app against Staging
+        if: steps.staging.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          bun run dev -- --host 127.0.0.1 --port 8080 > "$RUNNER_TEMP/salonos-vite.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/salonos-vite.pid"
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/ >/dev/null; then
+              echo "Integration-branch app is ready on localhost."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/salonos-vite.log"
+          exit 1
+
+      - name: Test password recovery in Staging
+        if: steps.staging.outputs.ready == 'true'
+        run: node scripts/staging/e2e/password-reset.e2e.mjs
+
+      - name: Test mobile registration, login, roles and tenant access
+        if: steps.staging.outputs.ready == 'true' && steps.staging.outputs.db_ready == 'true' && steps.phone.outputs.phone_enabled == 'true' && steps.phone.outputs.phone_confirm == 'false'
+        run: node scripts/staging/e2e/phone-auth-roles.e2e.mjs
+
+      - name: Record skipped phone-auth checks
+        if: steps.staging.outputs.ready == 'true' && (steps.staging.outputs.db_ready != 'true' || steps.phone.outputs.phone_enabled != 'true' || steps.phone.outputs.phone_confirm != 'false')
+        run: |
+          {
+            echo "### Phone-auth browser checks not run"
+            echo "Current Staging Auth configuration and/or a Staging database URL did not meet the existing test prerequisites. No Auth settings were changed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stop local app
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/salonos-vite.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/salonos-vite.pid")" 2>/dev/null || true
+          fi
+
+      - name: Upload browser test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: salonos-staging-browser-results
+          path: |
+            e2e-password-reset.json
+            e2e-phone-auth-roles.json
+          if-no-files-found: ignore
+          retention-days: 7

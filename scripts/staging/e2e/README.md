@@ -43,9 +43,10 @@ this run; it does not sweep other `E2E سالن …` records. Do not run it agai
 2. Configure the app process with the staging Supabase URL and publishable key (including the
    `VITE_` equivalents), then start it at `http://127.0.0.1:8080` using
    `vite dev --port 8080`. Do not use production credentials.
-3. In Supabase **staging only**, enable the phone provider and disable phone confirmation
-   (`external_phone_enabled`, `sms_autoconfirm`). Add
-   `http://127.0.0.1:8080/**` to allowed redirect URLs if required.
+3. Do not change Supabase Auth settings for this test. The automated workflow reads
+   `/auth/v1/settings` and runs the mobile-role browser suite only if the phone provider is
+   already enabled and phone confirmation is already disabled. Otherwise it records the suite
+   as blocked/skipped; no Auth settings are changed.
 4. In a separate terminal, set `STAGING_SUPABASE_URL`,
    `STAGING_ANON_KEY`, `STAGING_SERVICE_ROLE_KEY`, and `STAGING_DATABASE_URL` to the
    matching staging project's values. The database URL must point to project
@@ -54,6 +55,7 @@ this run; it does not sweep other `E2E سالن …` records. Do not run it agai
 5. Run `node phone-auth-roles.e2e.mjs` from this folder. Optionally set
    `SHOTS=./e2e-shots` and `E2E_OUT=./phone-auth-results.json` for screenshots and a result file.
 
-The mobile-invite scenario is expected to report a blocked check until migration 0018 is applied.
-This script does not apply migrations. A failed check does not authorize changing the app or
-database; inspect the report first and decide on a separate fix.
+The mobile-invite scenario is expected to pass when the already-applied migration 0018 is present.
+This script does not apply migrations or change Auth settings. Cleanup is scoped to the exact
+phone/email identities and salon created by the current run; it does not sweep other E2E records.
+A failed check does not authorize changing the app or database; inspect the report first.
