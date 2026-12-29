@@ -47,9 +47,11 @@ export async function loadSalonSetup(db: Db, slug: string): Promise<SetupPlan | 
   if (specialists.error) fail(specialists.error);
 
   const specialistIds = specialists.data.map((row) => row.id);
+  const serviceIds = services.data.map((row) => row.id);
+  const activeLineIds = new Set(lines.data.map((row) => row.id));
 
   const [offers, hours, timeOff, activeMembers, pendingInvites] = await Promise.all([
-    specialistIds.length === 0
+    specialistIds.length === 0 || serviceIds.length === 0
       ? Promise.resolve({
           data: [] as {
             specialist_id: string;
@@ -63,6 +65,7 @@ export async function loadSalonSetup(db: Db, slug: string): Promise<SetupPlan | 
           .from("specialist_services")
           .select("specialist_id,service_id,price,duration_min")
           .in("specialist_id", specialistIds)
+          .in("service_id", serviceIds)
           .eq("is_active", true),
     specialistIds.length === 0
       ? Promise.resolve({
@@ -123,7 +126,9 @@ export async function loadSalonSetup(db: Db, slug: string): Promise<SetupPlan | 
     salonHourDays: salonHours.count ?? 0,
     activeLines: lines.data.length,
     activeServices: services.data.length,
-    servicesWithoutLine: services.data.filter((row) => !row.line_id).length,
+    servicesWithoutLine: services.data.filter(
+      (row) => !row.line_id || !activeLineIds.has(row.line_id),
+    ).length,
     servicesWithoutSpecialist: services.data.filter((row) => !offerServices.has(row.id)).length,
     activeSpecialists: specialistIds.length,
     offers: offers.data.length,
