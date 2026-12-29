@@ -242,8 +242,14 @@ function place(
     if (windows.length === 0) continue;
     const firstWindowStart = Math.min(...windows.map((w) => w.start));
     const lastEnd = Math.max(...windows.map((w) => w.end));
-    const first = Math.ceil(Math.max(from, firstWindowStart) / START_PRECISION_MINUTES) * START_PRECISION_MINUTES;
-    for (let start = first; start + offer.duration + offer.cleanup <= lastEnd; start += START_PRECISION_MINUTES) {
+    const first =
+      Math.ceil(Math.max(from, firstWindowStart) / START_PRECISION_MINUTES) *
+      START_PRECISION_MINUTES;
+    for (
+      let start = first;
+      start + offer.duration + offer.cleanup <= lastEnd;
+      start += START_PRECISION_MINUTES
+    ) {
       if (slotProblem(ctx, offer, start, placed)) continue;
       const item: PlanItem = {
         serviceId: offer.serviceId,
@@ -301,7 +307,12 @@ export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOpt
     const pending: number[] = [];
     const visited = new Set<number>();
     const addAnchor = (minute: number) => {
-      if (minute >= anchor && minute < startBefore && !visited.has(minute) && !pending.includes(minute)) {
+      if (
+        minute >= anchor &&
+        minute < startBefore &&
+        !visited.has(minute) &&
+        !pending.includes(minute)
+      ) {
         pending.push(minute);
       }
     };
@@ -332,7 +343,9 @@ export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOpt
           found.set(signature(plan), plan);
         }
       }
-      if (earliestStart !== null) addAnchor(Math.max(current, earliestStart) + START_PRECISION_MINUTES);
+      if (earliestStart !== null) {
+        addAnchor(Math.max(current, earliestStart) + START_PRECISION_MINUTES);
+      }
     }
   }
   return [...found.values()];

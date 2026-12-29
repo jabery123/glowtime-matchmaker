@@ -35,11 +35,7 @@ export async function loadSalonSetup(db: Db, slug: string): Promise<SetupPlan | 
 
   const [lines, services, specialists] = await Promise.all([
     db.from("lines").select("id").eq("salon_id", salon.id).eq("is_active", true),
-    db
-      .from("services")
-      .select("id,line_id")
-      .eq("salon_id", salon.id)
-      .eq("is_active", true),
+    db.from("services").select("id,line_id").eq("salon_id", salon.id).eq("is_active", true),
     db.from("specialists").select("id").eq("salon_id", salon.id).eq("is_active", true),
   ]);
   if (lines.error) fail(lines.error);
@@ -72,10 +68,7 @@ export async function loadSalonSetup(db: Db, slug: string): Promise<SetupPlan | 
           data: [] as { specialist_id: string; weekday: number }[],
           error: null,
         })
-      : db
-          .from("work_hours")
-          .select("specialist_id,weekday")
-          .in("specialist_id", specialistIds),
+      : db.from("work_hours").select("specialist_id,weekday").in("specialist_id", specialistIds),
     db.from("time_off").select("id", { count: "exact", head: true }).eq("salon_id", salon.id),
     db
       .from("salon_members")

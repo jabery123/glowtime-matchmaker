@@ -100,9 +100,9 @@ describe("computeSetup", () => {
     expect(byKey(computeSetup({ ...ready, offersWithoutPrice: 1 }), "prices")?.status).toBe(
       "in_progress",
     );
-    expect(
-      byKey(computeSetup({ ...ready, offersWithoutDuration: 1 }), "prices")?.status,
-    ).toBe("in_progress");
+    expect(byKey(computeSetup({ ...ready, offersWithoutDuration: 1 }), "prices")?.status).toBe(
+      "in_progress",
+    );
   });
 
   it("requires weekly hours for every active specialist", () => {
@@ -155,8 +155,8 @@ describe("computeSetup", () => {
     expect(byKey(computeSetup({ ...ready, slotStepMin: 0 }), "booking-rules")?.status).toBe(
       "incomplete",
     );
-    expect(
-      byKey(computeSetup({ ...ready, cancelMinBefore: null }), "booking-rules")?.status,
-    ).toBe("incomplete");
+    expect(byKey(computeSetup({ ...ready, cancelMinBefore: null }), "booking-rules")?.status).toBe(
+      "incomplete",
+    );
   });
 });

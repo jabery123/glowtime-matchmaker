@@ -101,7 +101,9 @@ function reviewReason(status: string | null, active: boolean): string {
   if (status === "rejected") return "درخواست سالن رد شده است؛ وضعیت را در پنل پیگیری کنید";
   if (status === "needs_completion") return "مدیر مرکزی تکمیل اطلاعات بیشتری درخواست کرده است";
   if (status === "suspended") return "فعالیت سالن توسط مدیر مرکزی تعلیق شده است";
-  if (status === "pending_review") return "تنظیمات کامل است؛ درخواست در انتظار بررسی مدیر مرکزی است";
+  if (status === "pending_review") {
+    return "تنظیمات کامل است؛ درخواست در انتظار بررسی مدیر مرکزی است";
+  }
   if (status === "approved" && !active) return "سالن تأیید شده اما هنوز فعال نشده است";
   return "تنظیمات کامل است؛ سالن هنوز تأیید و فعال نشده است";
 }
@@ -115,16 +117,11 @@ export function computeSetup(snapshot: SetupSnapshot): SetupPlan {
   const servicesDone = s.activeServices > 0 && s.servicesWithoutLine === 0;
   const specialistsDone = s.activeSpecialists > 0;
   const offersDone =
-    s.offers > 0 &&
-    s.specialistsWithoutOffer === 0 &&
-    s.servicesWithoutSpecialist === 0;
-  const pricesDone =
-    s.offers > 0 && s.offersWithoutPrice === 0 && s.offersWithoutDuration === 0;
-  const hoursDone =
-    specialistsDone && s.specialistsWithoutHours === 0 && s.workHourWeekdays > 0;
+    s.offers > 0 && s.specialistsWithoutOffer === 0 && s.servicesWithoutSpecialist === 0;
+  const pricesDone = s.offers > 0 && s.offersWithoutPrice === 0 && s.offersWithoutDuration === 0;
+  const hoursDone = specialistsDone && s.specialistsWithoutHours === 0 && s.workHourWeekdays > 0;
   const membersDone = s.memberCount > 0;
-  const rulesDone =
-    s.slotStepMin > 0 && s.cancelMinBefore !== null && s.cancelMinBefore >= 0;
+  const rulesDone = s.slotStepMin > 0 && s.cancelMinBefore !== null && s.cancelMinBefore >= 0;
   const salonHoursDone = !s.operatingHoursEnabled || s.salonHourDays > 0;
   const approvedAndActive = s.salonStatus === "approved" && s.salonActive;
 
@@ -331,7 +328,10 @@ export function computeSetup(snapshot: SetupSnapshot): SetupPlan {
         : reviewReason(s.salonStatus, s.salonActive)
       : blockedRequired > 0
         ? faNumber(blockedRequired) + " مرحله به دلیل پیش‌نیازهای ناقص مسدود است"
-        : faNumber(totalRequired - doneRequired) + " مرحله از " + faNumber(totalRequired) + " باقی مانده";
+        : faNumber(totalRequired - doneRequired) +
+          " مرحله از " +
+          faNumber(totalRequired) +
+          " باقی مانده";
   }
 
   return {
