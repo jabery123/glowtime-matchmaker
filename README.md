@@ -4,6 +4,7 @@
 
 ## مرجع پروژه
 
+- صورت‌جلسه تحویل نسخه یکپارچه: `docs/RELEASE_HANDOVER.md`
 - نقشه جامع و وضعیت جاری: `docs/PROJECT_MASTER_PLAN.md`
 - وظایف باز: `docs/OPEN_ISSUES_AND_TASKS.md`
 - راهنمای فنی: `docs/PROJECT_GUIDE.md`
