@@ -73,14 +73,20 @@ describe("multi-service visits", () => {
   });
 
   it("refuses a second visit on the same specialist and time", () => {
-    const busy: EngineData = data({ busy: [{ specialistId: "p1", day: DAY, start: 9 * 60, end: 10 * 60 }] });
-    const checked = validatePlan(busy, DAY, [{ serviceId: "s1", specialistId: "p1", start: 9 * 60 }]);
+    const busy: EngineData = data({
+      busy: [{ specialistId: "p1", day: DAY, start: 9 * 60, end: 10 * 60 }],
+    });
+    const checked = validatePlan(busy, DAY, [
+      { serviceId: "s1", specialistId: "p1", start: 9 * 60 },
+    ]);
     expect(checked.ok).toBe(false);
     if (!checked.ok) expect(checked.error).toBe("specialist");
   });
 
   it("rejects a start that is not on the salon's grid", () => {
-    const checked = validatePlan(data(), DAY, [{ serviceId: "s1", specialistId: "p1", start: 9 * 60 + 7 }]);
+    const checked = validatePlan(data(), DAY, [
+      { serviceId: "s1", specialistId: "p1", start: 9 * 60 + 7 },
+    ]);
     expect(checked.ok).toBe(false);
     if (!checked.ok) expect(checked.error).toBe("grid");
   });
