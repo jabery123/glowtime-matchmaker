@@ -48,7 +48,11 @@ jobs:
       - name: ESLint changed files
         shell: bash
         run: |
-          git fetch origin hark/staging-migrations
+          BASE_BRANCH="hark/staging-migrations"
+          if [ "$GITHUB_REF_NAME" = "base44/phase1-booking-operations" ]; then
+            BASE_BRANCH="preview/salonos-orchid-integration"
+          fi
+          git fetch origin "$BASE_BRANCH"
           BASE="$(git merge-base HEAD FETCH_HEAD)"
           mapfile -t FILES < <(git diff --name-only --diff-filter=ACMR "$BASE"...HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' | grep -Ev '^(src/routeTree\.gen\.ts|src/integrations/supabase/types\.ts)$' || true)
           if [ "${#FILES[@]}" -eq 0 ]; then
