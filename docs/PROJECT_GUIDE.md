@@ -226,7 +226,7 @@ active fields (also on re-activation). Extra values checked by kind, phones norm
 `check-0012.mjs`.
 
 Screens: `/bookings` (customer's own bookings), `/auth` (legacy email/Google implementation; deprecated), `/auth/forgot` and `/auth/reset` (legacy email recovery; deprecated), `/panel` (profile, invitations, my salons with status, my
-bookings, change password), `/panel/register`, `/panel/$slug/onboarding`, `/admin`, `/admin/fields`, `/admin/salons/$salonId`. Server code:
+bookings, change password), `/panel/register`, `/panel/$slug/onboarding`, `/panel/$slug/bookings`, `/panel/$slug/walk-in` (front-desk walk-in/phone booking; owner, manager, receptionist or platform admin), `/admin`, `/admin/fields`, `/admin/salons/$salonId`. Server code:
 `src/lib/registration.server.ts` (user's own client, zod-checked rows until `types.ts` is regenerated).
 
 ## 5. Scheduling engine (`src/lib/scheduling/engine.ts`)
@@ -252,9 +252,7 @@ Rules:
 6. Hours set for a single date (`dayWindows`, table `work_days`) replace that specialist's weekly windows
    on that date only; time off stays a busy interval (via `get_busy_intervals`).
 
-Search: for each day, starting anchors move forward in 30-minute steps. At each anchor every
-ordering of the wanted services (up to 24 orderings) is placed greedily, once preferring the
-earliest finish and once preferring the lowest price. Duplicates are removed by signature.
+Search: for each day, starting anchors advance by the salon's configured `slot_step_min` (15 or 30 minutes); the engine does not round a 15-minute salon up to 30. At each anchor every ordering of up to six chosen services (up to 720 permutations) is placed greedily, once preferring the earliest finish and once preferring the lowest price. Duplicates are removed by signature. Six is a technical ceiling because permutation search grows factorially. The public catalog also returns `customer_cancel_min_before`; the final booking dialog shows the account-cancellation cutoff, and guest bookings are directed to contact the salon for cancellation.
 
 Ranking: soonest = earliest day, then earliest end, then price; cheapest = lowest total;
 shortest = smallest span. The list is then filled with other days and parts of the day

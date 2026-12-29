@@ -1,3 +1,11 @@
+## 2026-12-29 — PR #16 review and follow-up fixes (Base44 + ChatGPT)
+
+- Base44 created Draft PR #16 from `base44/phase1-booking-operations` into `preview/salonos-orchid-integration`, based on `1eadfe1`; two commits, seven original files. No tests, lint, typecheck or build were run by Base44.
+- Review found the signed-in customer booking validator (`accountBookingInput`) still capped visits at five even though guest booking and suggestion search accepted six. The shared limit is now six for both paths, with a regression test for six accepted / seven rejected.
+- Final booking confirmation now includes each service price, start times even when durations are hidden, and, for signed-in customers, the profile mobile number. It also displays the salon's configured `customer_cancel_min_before`; guest bookings are told to contact the salon to cancel. The front-desk confirmation includes per-service price, visible time/duration details and the cancellation cutoff. The daily bookings page links to the new front-desk page.
+- **GitHub Actions run 96** on commit `308739e`: Vitest 24/24 files and 249/249 tests passed; production build passed; `tsc --noEmit` passed; ESLint passed for all 9 changed source files. [Run details](https://github.com/jabery123/glowtime-matchmaker/actions/runs/52525141491).
+- No schema or migration changes. No staging/production, Auth, SMS or deployment changes. No live browser acceptance, real-role/RLS test or database concurrency test was performed.
+
 # AI work log
 
 ## 2026-12-19 Hark: Supabase staging and migration reconciliation (branch hark/staging-migrations)

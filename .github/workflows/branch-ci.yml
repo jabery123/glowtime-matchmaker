@@ -5,6 +5,7 @@ on:
     branches:
       - integration/feature-stack-staging-0017
       - mvp/launch-readiness
+      - base44/phase1-booking-operations
       - preview/salonos-orchid-integration
   workflow_dispatch:
 
@@ -34,16 +35,24 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: TypeScript
-        run: bunx tsc --noEmit -p .
-
       - name: Vitest
         run: bunx vitest run
+
+      # Vite/TanStack Router generates src/routeTree.gen.ts from file routes during build.
+      - name: Production build
+        run: bun run build
+
+      - name: TypeScript
+        run: bunx tsc --noEmit -p .
 
       - name: ESLint changed files
         shell: bash
         run: |
-          git fetch origin hark/staging-migrations
+          BASE_BRANCH="hark/staging-migrations"
+          if [ "$GITHUB_REF_NAME" = "base44/phase1-booking-operations" ]; then
+            BASE_BRANCH="preview/salonos-orchid-integration"
+          fi
+          git fetch origin "$BASE_BRANCH"
           BASE="$(git merge-base HEAD FETCH_HEAD)"
           mapfile -t FILES < <(git diff --name-only --diff-filter=ACMR "$BASE"...HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' | grep -Ev '^(src/routeTree\.gen\.ts|src/integrations/supabase/types\.ts)$' || true)
           if [ "${#FILES[@]}" -eq 0 ]; then
@@ -53,5 +62,4 @@ jobs:
           printf 'Linting %s changed source files\n' "${#FILES[@]}"
           bunx eslint "${FILES[@]}"
 
-      - name: Production build
-        run: bun run build
+

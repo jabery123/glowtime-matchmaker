@@ -91,8 +91,7 @@ export interface Suggestion extends Plan {
   tags: Tag[];
 }
 
-const MAX_ORDERS = 24;
-const ANCHOR_STEP = 30;
+const MAX_ORDERS = 720;
 const DEFAULT_MAX_WAITING = 30;
 
 export function weekdayOf(day: string): number {
@@ -282,7 +281,9 @@ export function findPlans(data: EngineData, wanted: Wanted[], options: SearchOpt
     MAX_ORDERS,
   );
   const maxWaiting = options.maxWaiting ?? DEFAULT_MAX_WAITING;
-  const anchorStep = Math.max(data.step, ANCHOR_STEP);
+  // The scan advances by the salon's own step. A coarser anchor skipped the 15-minute
+  // starts that a 15-minute salon must offer.
+  const anchorStep = data.step;
   const found = new Map<string, Plan>();
 
   for (const day of options.days) {

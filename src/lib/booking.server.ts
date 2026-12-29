@@ -95,7 +95,7 @@ export async function loadCatalog(slug: string) {
   const { data: salon, error } = await db
     .from("salons")
     .select(
-      "id, name, slug, tagline, phone, address, city, slot_step_min, parallel_enabled, show_durations",
+      "id, name, slug, tagline, phone, address, city, slot_step_min, parallel_enabled, show_durations, customer_cancel_min_before",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -145,6 +145,7 @@ export async function loadCatalog(slug: string) {
       step: salon.slot_step_min,
       parallelEnabled: salon.parallel_enabled,
       showDurations: salon.show_durations,
+      customerCancelMinBefore: salon.customer_cancel_min_before,
     },
     lines: check(lines),
     services: liveServices.map((s) => ({
