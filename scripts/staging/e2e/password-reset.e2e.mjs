@@ -114,18 +114,15 @@ try {
   await p.getByRole("button", { name: "ذخیره رمز جدید" }).click();
   await p.waitForSelector("text=رمز عبور شما تغییر کرد", { timeout: 30000 }).catch(() => {});
   ok("R7 new password saved", await p.locator("text=رمز عبور شما تغییر کرد").isVisible());
-  // R8 sign in with the new password through the app
-  await p.getByRole("link", { name: "ورود با رمز جدید" }).click();
-  await p.waitForURL("**/auth", { timeout: 20000 });
-  await p.fill("input[type=email]", email);
-  await p.fill("input[type=password]", NEW);
-  await p.getByRole("button", { name: "ورود", exact: true }).last().click();
-  await p.waitForURL("**/panel**", { timeout: 30000 }).catch(() => {});
-  ok(
-    "R8 sign-in with the new password succeeds",
-    new URL(p.url()).pathname.startsWith("/panel"),
-    new URL(p.url()).pathname,
-  );
+  // R8 verify the new password through Supabase Password Grant. The recovery
+  // flow already establishes a session, so the UI login page would exercise a
+  // hidden legacy-email accordion rather than the password credential.
+  const fresh = await fetch(URL_ + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: { apikey: ANON, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password: NEW }),
+  });
+  ok("R8 sign-in with the new password succeeds", fresh.status === 200, "HTTP " + fresh.status);
   // R9 old password no longer works (direct Auth call)
   const old = await fetch(`${URL_}/auth/v1/token?grant_type=password`, {
     method: "POST",
