@@ -25,4 +25,5 @@
 
 - Base44 authored the original tests but did not execute them.
 - ChatGPT review added a regression test proving six services are accepted and seven are rejected for signed-in customers as well as guests.
-- TypeScript, Vitest, ESLint and production build must be checked by the PR GitHub Actions workflow before merge. Actual browser acceptance and live role/RLS tests remain separate from a successful build.
+- **GitHub Actions run 96** (commit `308739e`): Vitest 24/24 files, 249/249 tests passed; production build passed; `tsc --noEmit` passed; ESLint passed for all 9 changed source files. [Run details](https://github.com/jabery123/glowtime-matchmaker/actions/runs/52525141491).
+- Actual browser acceptance, live role/RLS tests and database-level concurrent booking tests remain unperformed and must be part of Staging acceptance before production release.
