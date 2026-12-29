@@ -494,7 +494,7 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - نسخه مستقر VPS: `5a1455460973409796ca57feba115981438f18c1`; Deploy run `52631560534` و CI run `52631560633` موفق؛ HTTP health check 200 و Nginx فعال؛ HTTPS هنوز فعال نیست.
 - سند مادر `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` به‌عنوان مرجع ترتیب و اولویت فازها حفظ شد؛ وضعیت جاری و وظایف در `docs/PROJECT_MASTER_PLAN.md` و `docs/OPEN_ISSUES_AND_TASKS.md` ثبت می‌شوند.
 - نیازمندی Super Admin: ورود امن و credential تحویلی، صف سالن‌های pending، فهرست سالن‌های approved/active و جزئیات، فهرست سراسری مشتریان با حداقل‌سازی داده و audit، مدیریت کاربران/اعضا، داشبورد شمارنده‌های واقعی. پنل سالن و CRM سالن از پنل مرکزی تفکیک شدند.
-- بررسی مستندات موجود نشان داد ADMIN-001 تا ADMIN-004 از قبل در فهرست وظایف آمده‌اند؛ آن‌ها تکرار نشدند. roadmap تکراری Phase 0 اصلاح و dashboard metrics به آن اضافه شد.
+- بررسی مستندات موجود نشان داد ADM-001 تا ADM-005 از قبل در فهرست وظایف آمده‌اند و تمام شش نیاز اصلی پنل (ورود، صف بررسی، سالن‌های فعال، مشتریان، کاربران/اعضا، شاخص‌های مدیریتی) را پوشش می‌دهند؛ شناسه تکراری ایجاد نشد. roadmap تکراری Phase 0 اصلاح و dashboard metrics به آن اضافه شد.
 - هیچ کد اجرایی، Migration، Auth setting، داده Staging/Production، main یا deploy تغییر نکرد.
 - تست این مرحله: بررسی مستقیم Branch inventory و اسناد GitHub؛ تست مرورگری پنل مرکزی و credential اجرا نشده‌اند.
 - نقطه ادامه: اجرای پذیرش پنل مرکزی روی VPS؛ اول تأیید/تحویل امن دسترسی مدیر، سپس pending/approved salon flows، بعد تعیین دامنه و دسترسی مشتریان پلتفرم و مدیریت اعضا.
