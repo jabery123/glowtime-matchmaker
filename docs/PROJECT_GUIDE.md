@@ -426,3 +426,12 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 ## وضعیت تحویل نسخه — 2026-12-30
 
 برای وضعیت جاری و محدودیت‌های نسخه یکپارچه، مرجع واحد `docs/PROJECT_MASTER_PLAN.md` و صورت‌جلسه تحویل `docs/RELEASE_HANDOVER.md` است. آخرین Branch CI روی HEAD تحویل موفق است (25 فایل / 263 تست، build، typecheck و lint). ارسال ایمیل بازیابی در Staging با محدودیت نرخ 429 مواجه شده، اما مسیر ذخیره رمز و ورود با رمز جدید موفق بوده است. هیچ Migration یا تغییر Production در این مرحله انجام نشده است.
+
+
+## Build and hosting independence — 2026-12-30
+
+- Vite is configured directly with the official TanStack Start, React and Tailwind plugins plus Vite TypeScript path resolution. The build no longer imports or installs a Lovable Vite configuration package.
+- Supabase browser authentication uses the standard browser storage supplied by Supabase; the Lovable editor session broker has been removed.
+- Mobile/password sign-in and legacy email/password sign-in remain. Google and Lovable OAuth buttons and the Lovable OAuth SDK have been removed; no Supabase Auth provider settings were changed.
+- Lovable-only error telemetry, editor metadata and package-manager exceptions have been removed. Supabase environment errors now describe the application's own environment variables.
+- This code path is intended to build and run independently of Lovable. CI validation is tracked under OPS-001; no Production or Supabase configuration was changed.
