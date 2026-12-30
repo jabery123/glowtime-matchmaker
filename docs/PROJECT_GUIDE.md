@@ -432,6 +432,6 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 
 - Vite is configured directly with the official TanStack Start, React and Tailwind plugins plus Vite TypeScript path resolution. The build no longer imports or installs a Lovable Vite configuration package.
 - Supabase browser authentication uses the standard browser storage supplied by Supabase; the Lovable editor session broker has been removed.
-- Mobile/password sign-in and legacy email/password sign-in remain. Google and Lovable OAuth buttons and the Lovable OAuth SDK have been removed; no Supabase Auth provider settings were changed.
+- Mobile/password sign-in and legacy email/password sign-in remain. The Lovable OAuth SDK and button have been removed. Legacy Google sign-in now uses Supabase's native OAuth API; no Supabase Auth provider settings were changed.
 - Lovable-only error telemetry, editor metadata and package-manager exceptions have been removed. Supabase environment errors now describe the application's own environment variables.
 - This code path is intended to build and run independently of Lovable. CI validation is tracked under OPS-001; no Production or Supabase configuration was changed.
