@@ -496,3 +496,13 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Nitro output verified in CI at `.output/server/index.mjs` and `.output/nitro.json`, matching the existing Dockerfile runtime contract.
 - Subsequent commits only updated project documentation and task status; no application source or build configuration changed after the successful run.
 - PR #17 remains unmerged and targets `preview/salonos-orchid-integration`; no deployment was triggered.
+
+
+## 2026-12-30 — Read-only Staging security and migration reconciliation
+
+- Project: `salonos-staging` (`hafrlbsrjbusxciaidjb`, PostgreSQL 17.12, ACTIVE_HEALTHY). No SQL writes, migrations, Auth changes, secret changes, deployments or production access were performed.
+- **ARC-004:** compared all 19 SQL files `drizzle/migrations/0000–0018` against the 19 hashes in `drizzle.__drizzle_migrations` using the matching journal timestamps. Result: **19/19 SHA-256 matches; zero mismatches**.
+- **SEC-001:** `drizzle.__drizzle_migrations` has RLS disabled, but the `drizzle` schema has no USAGE for `anon` or `authenticated`, neither role has SELECT privilege on the ledger table, and the table ACL lists only `postgres`. No public-schema views were found. No Data API exposure was demonstrated; no privilege or RLS change was made.
+- **RLS overview:** all 23 ordinary tables in `public` have RLS enabled. No anon INSERT/UPDATE/DELETE policies were found. Public read policies are limited to intended published salon/catalog data; tenant-facing authenticated policies use salon membership / manager / front-desk checks.
+- **SEC-002 inventory:** 58 public SECURITY DEFINER functions: 4 executable by anon (busy intervals, salon closures, public-salon boolean and approved public details), 44 executable by authenticated, and 10 limited to service-role/internal paths. All 58 have a fixed `search_path`. Four mutable-search-path functions are SECURITY INVOKER, not SECURITY DEFINER. Leaked Password Protection remains disabled and requires a separate owner decision.
+- **Confirmed follow-up:** `public.is_own_specialist(_salon,_specialist)` checks email equality but does not require `salon_members.status = 'active'` or use `member_is_me`. It is referenced by SELECT policies on `specialist_services`, `time_off`, `work_days`, and `work_hours`. A former/invited specialist may therefore retain read access to their associated scheduling data. SEC-002 remains In Progress. No code or database fix was applied; a scoped fix requires owner approval.
