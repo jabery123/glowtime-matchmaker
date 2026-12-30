@@ -506,3 +506,19 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - **RLS overview:** all 23 ordinary tables in `public` have RLS enabled. No anon INSERT/UPDATE/DELETE policies were found. Public read policies are limited to intended published salon/catalog data; tenant-facing authenticated policies use salon membership / manager / front-desk checks.
 - **SEC-002 inventory:** 58 public SECURITY DEFINER functions: 4 executable by anon (busy intervals, salon closures, public-salon boolean and approved public details), 44 executable by authenticated, and 10 limited to service-role/internal paths. All 58 have a fixed `search_path`. Four mutable-search-path functions are SECURITY INVOKER, not SECURITY DEFINER. Leaked Password Protection remains disabled and requires a separate owner decision.
 - **Confirmed follow-up:** `public.is_own_specialist(_salon,_specialist)` checks email equality but does not require `salon_members.status = 'active'` or use `member_is_me`. It is referenced by SELECT policies on `specialist_services`, `time_off`, `work_days`, and `work_hours`. A former/invited specialist may therefore retain read access to their associated scheduling data. SEC-002 remains In Progress. No code or database fix was applied; a scoped fix requires owner approval.
+
+
+## 2026-12-31 — Hark: Phase 3 CRM customer foundation
+
+- Branch `task/phase3-crm-customer-foundation` from `preview/salonos-orchid-integration` (27e9443).
+- Found: no customer table; customers only as `bookings.customer_phone` / `customer_user_id`; front
+  desk access exists (0018 `is_salon_front_desk`); last migration on preview 0018.
+- Added migration `0019_crm_customer_foundation.sql` (+ journal idx 19), NOT applied anywhere:
+  `salon_customers`, `crm_phone_key`, booking triggers, `salon_customer_list`,
+  `salon_customer_visits`, `salon_customer_notes` with RLS. Server layer `crm.server.ts` /
+  `crm.functions.ts`; `types.ts` regenerated with postgres-meta from a local DB at 0019 (additions only).
+- Tests run: PGlite check-0019 48/48; local API check (GoTrue + PostgREST + Postgres 17) 23/23;
+  Vitest 26 files / 272 tests (new crm-server 9); ESLint on new files 0; build ok; tsc 0 after build.
+- Note: PR #18 also prepares a `0019_*`; whichever merges second must be renumbered (journal idx).
+- Pre-existing: preview's committed `routeTree.gen.ts` lacks the walk-in route, so `tsc` on a clean
+  checkout fails until `vite build` regenerates it (not changed here).

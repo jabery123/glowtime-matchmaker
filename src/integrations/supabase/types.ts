@@ -311,6 +311,84 @@ export type Database = {
           },
         ];
       };
+      salon_customer_notes: {
+        Row: {
+          author_user_id: string | null;
+          body: string;
+          created_at: string;
+          customer_id: string;
+          id: string;
+          salon_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_user_id?: string | null;
+          body: string;
+          created_at?: string;
+          customer_id: string;
+          id?: string;
+          salon_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          author_user_id?: string | null;
+          body?: string;
+          created_at?: string;
+          customer_id?: string;
+          id?: string;
+          salon_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salon_customer_notes_customer_id_salon_id_fkey";
+            columns: ["customer_id", "salon_id"];
+            isOneToOne: false;
+            referencedRelation: "salon_customers";
+            referencedColumns: ["id", "salon_id"];
+          },
+        ];
+      };
+      salon_customers: {
+        Row: {
+          created_at: string;
+          display_name: string;
+          id: string;
+          phone_key: string;
+          salon_id: string;
+          updated_at: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          display_name?: string;
+          id?: string;
+          phone_key: string;
+          salon_id: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          display_name?: string;
+          id?: string;
+          phone_key?: string;
+          salon_id?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salon_customers_salon_id_fkey";
+            columns: ["salon_id"];
+            isOneToOne: false;
+            referencedRelation: "salons";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       salon_field_reviews: {
         Row: {
           field_key: string;
@@ -1171,6 +1249,7 @@ export type Database = {
         Args: { p_day: string; p_items: Json; p_salon: string; p_user: string };
         Returns: string;
       };
+      crm_phone_key: { Args: { _phone: string }; Returns: string };
       define_specialist_service: {
         Args: {
           _cleanup?: number;
@@ -1213,11 +1292,22 @@ export type Database = {
         };
         Returns: string;
       };
+      invite_member_user: {
+        Args: {
+          _permissions?: Json;
+          _role: string;
+          _salon: string;
+          _specialist?: string;
+          _user: string;
+        };
+        Returns: string;
+      };
       is_own_specialist: {
         Args: { _salon: string; _specialist: string };
         Returns: boolean;
       };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_salon_front_desk: { Args: { _salon: string }; Returns: boolean };
       is_salon_manager: { Args: { _salon: string }; Returns: boolean };
       is_salon_staff: { Args: { _salon: string }; Returns: boolean };
       log_salon_status: {
@@ -1328,6 +1418,31 @@ export type Database = {
       review_salon: {
         Args: { _action: string; _note?: string; _salon: string };
         Returns: string;
+      };
+      salon_customer_list: {
+        Args: { _limit?: number; _salon: string; _search?: string };
+        Returns: {
+          completed: number;
+          display_name: string;
+          has_account: boolean;
+          id: string;
+          last_day: string;
+          phone: string;
+          visits: number;
+        }[];
+      };
+      salon_customer_visits: {
+        Args: { _customer: string };
+        Returns: {
+          booking_id: string;
+          code: string;
+          created_at: string;
+          day: string;
+          items: Json;
+          start_min: number;
+          status: string;
+          total: number;
+        }[];
       };
       salon_is_public: { Args: { _salon: string }; Returns: boolean };
       salon_local_now: { Args: Record<PropertyKey, never>; Returns: string };

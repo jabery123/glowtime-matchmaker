@@ -134,6 +134,13 @@
       "when": 1798304015577,
       "tag": "0018_front_desk_and_account_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798673991010,
+      "tag": "0019_crm_customer_foundation",
+      "breakpoints": true
     }
   ]
 }
