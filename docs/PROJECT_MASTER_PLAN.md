@@ -233,3 +233,8 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 5. صفحه مشتریان فقط پس از تصویب دامنه دسترسی و تست tenant/privacy ساخته یا تکمیل شود.
 
 **مرجع اولویت‌بندی:** محدوده و ترتیب فازها از سند مادر `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` گرفته می‌شود؛ وضعیت واقعی، اولویت کارهای باقی‌مانده و معیار خروج فقط در `docs/PROJECT_MASTER_PLAN.md` ثبت می‌شود؛ `roadmap.md` چک‌لیست اجرایی مشتق‌شده است و نباید فازبندی موازی یا متناقض بسازد.
+
+
+## 2026-12-30 — OPS-001 implementation checkpoint
+
+The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable Vite wrapper with direct Vite/TanStack plugins, removes Lovable SDK and preview-auth coupling, preserves mobile/password and legacy email/password sign-in, and removes the Lovable OAuth UI. Build/CI verification is pending; do not mark OPS-001 complete until the branch CI passes.
