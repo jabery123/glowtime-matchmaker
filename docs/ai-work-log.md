@@ -477,3 +477,13 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - credential مدیر از مخزن قابل استخراج نیست و عمداً در Git نوشته نشد؛ ADM-01 برای شناسایی حساب مجاز Staging و تأیید ورود واقعی باقی است.
 - صفحه سراسری مشتریان مرکزی در نسخه فعلی وجود ندارد؛ فهرست مشتریان tenant-scoped سالن Phase 1 و CRM کامل Phase 3 تفکیک شدند؛ دسترسی سراسری مدیر به اطلاعات شخصی تا تصویب حریم خصوصی غیرفعال می‌ماند.
 - فقط اسناد تغییر کردند؛ کد، Auth، دیتابیس، Migration، Staging و Production دست‌نخورده ماندند.
+
+
+## 2026-12-30 — Remove Lovable build/runtime coupling (ChatGPT)
+
+- Dedicated branch: `task/remove-lovable-build-dependency`, based on `preview/salonos-orchid-integration`.
+- Replaced `@lovable.dev/vite-tanstack-config` with direct `vite`, `@tanstack/react-start/plugin/vite`, `@vitejs/plugin-react`, `@tailwindcss/vite` and `vite-tsconfig-paths` plugins. Preserved the Nitro `node-server` preset and TanStack server entry.
+- Removed `@lovable.dev/cloud-auth-js`, its Google/Lovable OAuth UI, Lovable-only integration and preview session broker. Mobile/password and legacy email/password sign-in remain; no Supabase Auth settings were modified.
+- Removed Lovable error telemetry, editor metadata, package-manager release-age exceptions and Lovable-specific Supabase setup messages. Updated the Bun lockfile workspace dependency declarations.
+- Updated project guide and task register. No database, secret, Production, VPS deployment or protected branch was changed.
+- Validation status at this log entry: pending CI/build/typecheck/lint and lockfile frozen-install verification.
