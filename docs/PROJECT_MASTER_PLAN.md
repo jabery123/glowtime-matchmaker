@@ -237,4 +237,4 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 
 ## 2026-12-30 — OPS-001 implementation checkpoint
 
-The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable Vite wrapper with direct Vite/TanStack plugins, removes Lovable SDK and preview-auth coupling, preserves mobile/password and legacy email/password sign-in, and removes the Lovable OAuth UI. Build/CI verification is pending; do not mark OPS-001 complete until the branch CI passes.
+The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable Vite wrapper with direct Vite/TanStack plugins, removes Lovable SDK and preview-auth coupling, preserves mobile/password and legacy email/password sign-in, and moves legacy Google OAuth to Supabase native auth. Build/CI verification is pending; do not mark OPS-001 complete until the branch CI passes.
