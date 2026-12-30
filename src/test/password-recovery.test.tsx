@@ -13,10 +13,10 @@ const auth = vi.hoisted(() => ({
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
   signInWithPassword: vi.fn(),
+  signInWithOAuth: vi.fn(),
   signUp: vi.fn(),
   signOut: vi.fn(),
 }));
-const oauth = vi.hoisted(() => vi.fn());
 const saveProfile = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/registration.functions", () => ({ updateMyProfile: saveProfile }));
 
@@ -28,6 +28,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       resetPasswordForEmail: (...a: unknown[]) => auth.resetPasswordForEmail(...a),
       updateUser: (...a: unknown[]) => auth.updateUser(...a),
       signInWithPassword: (...a: unknown[]) => auth.signInWithPassword(...a),
+      signInWithOAuth: (...a: unknown[]) => auth.signInWithOAuth(...a),
       signUp: (...a: unknown[]) => auth.signUp(...a),
       signOut: (...a: unknown[]) => auth.signOut(...a),
       onAuthStateChange: (cb: (event: string, session: Session) => void) => {
@@ -37,8 +38,6 @@ vi.mock("@/integrations/supabase/client", () => ({
     },
   },
 }));
-vi.mock("@/integrations/lovable", () => ({ lovable: { auth: { signInWithOAuth: oauth } } }));
-vi.mock("@lovable.dev/cloud-auth-js/react", () => ({ LovableMark: () => null }));
 // Pages render outside a router here: links become plain anchors, navigation is recorded.
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock("@tanstack/react-router", async (importOriginal) => {
@@ -108,9 +107,9 @@ beforeEach(() => {
     auth.resetPasswordForEmail,
     auth.updateUser,
     auth.signInWithPassword,
+    auth.signInWithOAuth,
     auth.signUp,
     auth.signOut,
-    oauth,
     navigate,
   ])
     fn.mockReset();
@@ -129,7 +128,10 @@ beforeEach(() => {
     auth.signOut,
   ])
     fn.mockResolvedValue(ok);
-  oauth.mockResolvedValue({ redirected: true });
+  auth.signInWithOAuth.mockResolvedValue({
+    data: { url: "https://accounts.google.com/oauth" },
+    error: null,
+  });
   setUrl("/");
 });
 
@@ -542,7 +544,7 @@ describe("existing sign-in and sign-up still work", () => {
     expect(saveProfile).not.toHaveBeenCalled();
   });
 
-  it("older accounts still sign in with email, Google and Lovable", async () => {
+  it("older accounts still sign in with email and native Google OAuth", async () => {
     auth.signInWithPassword.mockResolvedValue({ error: null });
     render(<AuthPage />);
     fireEvent.change(screen.getByPlaceholderText("ایمیل"), { target: { value: "s@example.com" } });
@@ -558,11 +560,10 @@ describe("existing sign-in and sign-up still work", () => {
     );
     fireEvent.click(screen.getByText("ادامه با گوگل"));
     await waitFor(() =>
-      expect(oauth).toHaveBeenCalledWith("google", {
-        redirect_uri: `${window.location.origin}/auth`,
+      expect(auth.signInWithOAuth).toHaveBeenCalledWith({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth` },
       }),
     );
-    fireEvent.click(screen.getByText("ادامه با Lovable"));
-    await waitFor(() => expect(oauth).toHaveBeenCalledWith("lovable", expect.anything()));
   });
 });
