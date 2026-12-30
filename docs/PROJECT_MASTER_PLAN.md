@@ -2,8 +2,8 @@
 
 > **تنها مرجع معتبر وضعیت، اولویت‌ها و برنامه اجرایی پروژه.**
 > آخرین به‌روزرسانی: 2026-12-30
-> شاخه کاری: `integration/salonos-complete-baseline`
-> نسخه تحویل: `release/salonos-phase1-handover` · مبنای کد: `b6c57d117e0dc8cf1f1aac592684af2a433bbe9d` · Branch CI: `52628242642`
+> شاخه کاری این مأموریت: `task/remove-lovable-build-dependency` · PR #17 به `preview/salonos-orchid-integration` (باز، ادغام‌نشده)
+> شاخه مرجع تحویل: `release/salonos-phase1-handover`؛ این PR هنوز به شاخه تحویل یا `main` ادغام نشده است.
 > مبنای اولیه: `preview/salonos-orchid-integration` در `aff8c130a0a8bd733ace61d1e37e32ac4a411de5`
 > آرشیو تاریخچه: `archive/salonos-complete-history` · آخرین Commit آرشیو: `ffe2bfed4254dcea11b685b3c7d41bfb2141fadc` · 249 Commit record
 
@@ -23,7 +23,7 @@ SalonOS یک SaaS چندمستاجری مدیریت و زمان‌بندی سا�
 | Hosting | Nitro Node server، Docker Compose، Arvan VPS و Nginx |
 | Environments | Staging جدا از Production؛ هیچ اتصال/تغییر Production در این مأموریت انجام نشده است |
 
-**وابستگی باقی‌مانده:** `vite.config.ts` هنوز از `@lovable.dev/vite-tanstack-config` استفاده می‌کند و لایه preview auth سازگاری Lovable دارد. اپلیکیشن روی Arvan مستقل اجرا شده، اما حذف کامل وابستگی build-time هنوز انجام نشده و در Phase 0 ثبت است.
+**وضعیت وابستگی Lovable: حذف‌شده در شاخه کاری PR #17 و تأییدشده در CI.** پیکربندی Vite/TanStack/Nitro مستقل شده، پکیج‌ها و SDK/preview-auth/editor coupling حذف شده‌اند و خروجی Docker قبلی حفظ شده است. این تغییر هنوز به شاخه تحویل یا `main` ادغام نشده؛ بنابراین فقط در شاخه PR قابل استفاده است.
 
 ## 2. تصمیمات قطعی مالک محصول
 
@@ -42,7 +42,7 @@ SalonOS یک SaaS چندمستاجری مدیریت و زمان‌بندی سا�
 
 **دارایی‌های موجود:** ساختار TanStack/Supabase، RLS، RPCهای رزرو و عضویت، ورود موبایل+رمز، نقش‌های سالن، ثبت‌نام سالن و پنل مدیر مرکزی، CI و استقرار Preview. Staging migrationهای 0000–0018 را ثبت کرده است.
 
-**باقی‌مانده:** تطبیق hash migrationها با فایل‌ها؛ بررسی هشدارهای امنیتی؛ تعیین تکلیف حساب‌های قدیمی و مسیرهای ایمیل/Google؛ بررسی کامل ورود مدیر مرکزی؛ رفع وابستگی build-time Lovable؛ تست مرورگر. تعویض کلید محرمانه Staging که در گزارش Actions افشا شد، پیش‌نیاز اجرای مجدد تست‌هاست.
+**باقی‌مانده:** بررسی هشدارهای امنیتی و توابع/RLS (SEC-002 در جریان؛ مورد `is_own_specialist` ثبت شده)؛ تعیین تکلیف حساب‌های قدیمی و مسیرهای ایمیل/Google؛ تکمیل پذیرش مدیر مرکزی؛ تست‌های مرورگر، جداسازی tenant و هم‌زمانی. تطبیق hash migrationها (ARC-004) با نتیجه 19/19 انجام شد. حذف وابستگی Lovable در شاخه PR #17 پیاده‌سازی و CI آن موفق شده، اما تا ادغام PR به شاخه تحویل منتقل نشده است؛ ادغام به Preview باعث اجرای خودکار deploy-arvan می‌شود و تا مجوز جداگانه deploy انجام نمی‌شود. مالک فعلاً چرخش کلید Staging را به تعویق انداخته و ریسک استفاده محدود پیش‌انتشار را پذیرفته؛ تست‌هایی که به کلید چرخیده‌شده وابسته‌اند اجرا نمی‌شوند.
 
 ### Phase 1 — راه‌اندازی سالن و عملیات اصلی رزرو
 **وضعیت: In Progress**
@@ -93,12 +93,12 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 - `booking_requires_verified_phone=false` در Staging؛ رزرو و استفاده عملیاتی به OTP وابسته نیست.
 - نقش‌ها و دسترسی‌ها در RPC/RLS بررسی می‌شوند؛ UI به‌تنهایی مرز امنیت نیست.
 - توابع عمومی حساس، SECURITY DEFINER و search_path نیازمند audit هستند.
-- جدول Drizzle migration ledger در Staging RLS خاموش دارد، اما query دسترسی anon/authenticated را نشان نداد؛ دسترسی API هنوز اثبات نشده است.
+- جدول Drizzle migration ledger در Staging RLS خاموش دارد؛ بررسی catalog نشان داد schema `drizzle` برای `anon` و `authenticated` USAGE ندارد و `has_table_privilege` برای SELECT روی جدول نیز برای هر دو false است؛ ACL جدول فقط `postgres` را نشان می‌دهد. هیچ viewای در schema عمومی وجود ندارد. بنابراین دسترسی Data API برای نقش‌های عمومی/کاربر احراز‌شده در بررسی جاری اثبات نشد و SEC-001 از نظر exposure فعلی Verified است؛ RLS همچنان به‌عنوان دفاع در عمق و tooling migration باید در بازبینی بعدی ارزیابی شود.
 
 ## 6. وضعیت Migrationها
 
 - شاخه مبنا 19 فایل Drizzle و journal شماره 0000 تا 0018 دارد.
-- Staging `drizzle.__drizzle_migrations` دارای 19 ردیف است؛ زمان‌های ثبت‌شده با `when`های journal منطبق‌اند.
+- Staging `drizzle.__drizzle_migrations` دارای 19 ردیف است؛ زمان‌های ثبت‌شده با `when`های journal منطبق‌اند. تطبیق خواندنی SHA-256 تمام 19 فایل `drizzle/migrations/0000–0018` با hashهای ledger در 2026-12-30 انجام شد: **19/19 تطبیق، صفر اختلاف**.
 - Supabase CLI ledger یک رکورد 0018 نشان می‌دهد؛ این جدول جدا از Drizzle ledger است و نباید با آن اشتباه شود.
 - 0009–0014 نسخه‌های پورت‌شده قابلیت‌های Hark روی زنجیره main هستند؛ شماره‌های قدیمی 0007–0012 را دوباره اعمال نکنید.
 - 0015–0017 اصلاح مجوزهای Supabase و محدودیت Storage هستند.
@@ -123,7 +123,7 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 - PR #12: تست مرورگر Staging تاریخی 33/33؛ قبل از اجرای Migration 0018.
 
 **هنوز تأیید نشده:**
-- مرورگر کامل در شاخه یکپارچه؛ اجرای مرورگر در run `52560310655` به علت خطای مسیرخوانی تنظیمات Auth اجرا نشد. مسیر خواندن اصلاح شده و workflow اکنون فقط دستی و پس از تأیید چرخش کلید اجرا می‌شود.
+- مرورگر کامل روی HEAD فعلی هنوز تأیید نشده است؛ workflow مرورگر Staging به علت پیش‌نیازهای امنیتی و تصمیم فعلی مالک اجرا نمی‌شود. اجرای آن پس از تصمیم جدید مالک و تکمیل پیش‌نیازها انجام خواهد شد.
 - اسکریپت‌های browser مربوط به موبایل و رزرو علاوه بر کلید Staging به `STAGING_DATABASE_URL` نیاز دارند؛ این secret در محیط فعلی موجود نبود.
 - ثبت‌نام/ورود، ایجاد سالن، بررسی مدیر مرکزی و تأیید سالن در سناریوی end-to-end فعلی.
 - تست رزرو مهمان/مشتری، پذیرش، لغو، هم‌زمانی دیتابیس و tenant isolation روی HEAD جاری.
@@ -135,13 +135,13 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 
 ## 8. نواقص امنیتی و فنی اولویت‌دار
 
-0. **حادثه امنیتی Staging (P0):** در run `52560310655` کلید محرمانه Staging به علت انتقال متغیر مشتق‌شده به `GITHUB_ENV` در log چاپ شد. کلید باید در Supabase تعویض/ابطال و GitHub Actions secret `SALONOS_ENV` به‌روزرسانی شود؛ log همان run نیز حذف شود. چون `SALONOS_ENV` در deploy Preview Arvan هم استفاده می‌شود، پس از چرخش کلید Preview باید مجدداً با همین secret به‌روز شود. workflow تست تا آن زمان manual-only و gated است. مقدار هیچ کلیدی در اسناد ثبت نمی‌شود.
+0. **حادثه امنیتی Staging (P0، پذیرفته‌شده موقت توسط مالک):** در run `52560310655` کلید محرمانه Staging در log چاپ شد. مالک فعلاً چرخش/ابطال کلید و حذف log را به تعویق انداخته و ریسک استفاده محدود پیش‌انتشار، بدون داده حساس و بدون Production را پذیرفته است. این پذیرش به معنی رفع حادثه نیست؛ پیش از ورود داده واقعی یا Production باید کلید rotate/revoke، secret `SALONOS_ENV` به‌روزرسانی و log افشاشده حذف شود. workflowهای وابسته به چرخش کلید تا آن زمان اجرا نشوند.
 
-1. Supabase advisor: RLS خاموش روی `drizzle.__drizzle_migrations` (Critical). privilege query فعلی دسترسی anon/auth را نشان نداد؛ بررسی exposure و ابزار migration لازم است.
-2. چهار تابع SECURITY DEFINER قابل فراخوانی anon و 44 تابع قابل فراخوانی authenticated؛ دسترسی عمومی برخی توابع خواندنی عمدی است اما همه باید body/permission audit شوند.
-3. چهار تابع با search_path mutable؛ بررسی و در صورت نیاز Migration اصلاحی.
+1. **SEC-001 — Verified (read-only):** RLS روی `drizzle.__drizzle_migrations` خاموش است، اما schema usage و table SELECT privilege برای `anon` و `authenticated` هر دو false است؛ ACL جدول فقط `postgres` دارد. فعلاً exposure از Data API مشاهده نشد؛ هیچ تغییری اعمال نشده است.
+2. **SEC-002 — In Progress:** 58 تابع SECURITY DEFINER در `public` وجود دارد: 4 تابع برای `anon` قابل اجرا هستند و فقط بازه‌های اشغال/تعطیلی سالن عمومی، وضعیت عمومی‌بودن سالن و فیلدهای عمومی تأییدشده را برمی‌گردانند؛ 44 تابع برای `authenticated` و 10 تابع فقط برای `service_role`/مسیرهای داخلی قابل اجرا هستند. هر 58 تابع `search_path` ثابت دارند. مورد قابل اصلاح: `is_own_specialist` فقط با email تطبیق می‌دهد و `status='active'` یا `member_is_me` را کنترل نمی‌کند؛ این تابع در policyهای SELECT جدول‌های `specialist_services`, `time_off`, `work_days`, `work_hours` استفاده شده و می‌تواند پس از لغو عضویت نیز خواندن داده‌های مرتبط را ممکن کند. اصلاح کد/DB هنوز انجام نشده است.
+3. چهار تابع دیگر با `search_path` mutable (`member_permissions_json`, `profiles_guard`, `require_user`, `salon_local_now`) SECURITY INVOKER هستند، نه SECURITY DEFINER؛ ریسک آن‌ها جداگانه و با اولویت پایین‌تر بررسی شود.
 4. Leaked Password Protection در Auth غیرفعال است؛ تغییر تنظیمات نیازمند تأیید مالک.
-5. وابستگی build-time `@lovable.dev/vite-tanstack-config` و سازگاری preview auth باید از پروژه مستقل شود.
+5. **OPS-001 — Verified در شاخه PR #17:** وابستگی build-time، SDK و preview-auth Lovable حذف شده‌اند؛ تا ادغام PR این وضعیت فقط در شاخه task برقرار است.
 6. ظرفیت stations در engine و RPC enforce نمی‌شود.
 7. Trigger ساعت سالن باید در Migration آینده با busy_end هم‌راستا شود.
 
@@ -153,10 +153,10 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 
 - **ChatGPT / Hark:** معماری، ادغام، رفع خطا، امنیت، Migration review، تست و کنترل کیفیت.
 - **Base44:** فقط قابلیت بزرگ و مستقل که واقعاً در مخزن وجود ندارد؛ از محیط قبلی در صورت دسترسی استفاده شود.
-- **Lovable:** فقط تکمیل UI/گردش‌کار بزرگ موجود در صورت نیاز؛ وابستگی اجباری پروژه نیست.
+- **Lovable:** برای build، auth یا استقرار SalonOS وابستگی ندارد؛ استفاده احتمالی از آن صرفاً ابزار بیرونی و اختیاری است و فقط با تأیید صریح مالک.
 - **GitHub:** منبع حقیقت؛ همه تغییرات روی شاخه مستقل و PR. هیچ ابزار حق جایگزینی کامل پروژه بدون بررسی ندارد.
 
-دستور اجباری برای پرامپت‌های Base44 و Lovable:
+دستور اجباری برای پرامپت‌های ابزارهای بیرونی:
 > اگر به GitHub و مخزن اصلی دسترسی نوشتن داری، تغییرات را روی شاخه کاری مستقل ثبت کن و PR بساز. اگر دسترسی نوشتن نداری، سورس کامل و تغییرات را به شکل ZIP قابل بررسی تحویل بده. در هیچ شرایطی کل پروژه را بدون بررسی جایگزین نکن.
 
 ## 11. فاصله تا فازهای بعدی
@@ -167,14 +167,15 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 
 ## 12. نقطه ادامه
 
-1. تعویض/ابطال کلید محرمانه Staging، به‌روزرسانی GitHub secret `SALONOS_ENV` و حذف log افشاشده؛ سپس به‌روزرسانی Preview Arvan.
-2. پس از تأیید چرخش کلید، اجرای دستی workflow مرورگر؛ در صورت نیاز افزودن `STAGING_DATABASE_URL` به GitHub Actions secrets.
-3. تکمیل audit توابع/RLS و تطبیق hash migrationها فقط خواندنی.
-4. طراحی و اجرای concurrency test در محیط ایزوله.
-5. پس از تأیید مالک، طراحی Migration برای DB trigger busy_end و بررسی امنیت جدول Drizzle.
-6. Git Bundle/ZIP آفلاین هنوز ساخته نشده است؛ آرشیو فعلی شامل SHA/Tree و 249 رکورد Commit قابل بازیابی از GitHub است.
+1. **چرخش کلید Staging فعلاً با تصمیم مالک به تعویق افتاده است.** استفاده فقط محدود به پیش‌انتشار و بدون داده حساس مجاز است؛ هیچ workflow وابسته به کلید چرخیده‌شده اجرا نشود. پیش از داده واقعی یا Production، چرخش و پاک‌سازی گزارش افشاشده الزامی است.
+2. **انجام‌شده در 2026-12-30:** ARC-004 تطبیق SHA-256 هر 19 فایل migration با ledger و SEC-001 بررسی exposure جدول Drizzle؛ هر دو فقط‌خواندنی و بدون تغییر DB بودند.
+3. ادامه SEC-002: اصلاح مجوز/منطق `is_own_specialist` در سطح کد و migration فقط پس از تأیید مالک؛ سپس بازبینی نهایی تمام توابع و آزمون role.
+4. طراحی و اجرای concurrency test فقط در محیط ایزوله و بدون تغییر Production/Staging.
+5. تست مرورگر Staging تا رفع پیش‌نیازهای امنیتی و تصمیم مالک مسدود می‌ماند؛ تست مرکزی‌ای که مالک گفته خودش انجام می‌دهد به‌عنوان کار انجام‌شده گزارش نشود.
+6. هر Migration اصلاحی برای trigger `busy_end` یا جدول Drizzle فقط پس از ارائه طرح و اخذ اجازه جداگانه مالک.
+7. Git Bundle/ZIP آفلاین هنوز ساخته نشده است؛ آرشیو فعلی شامل SHA/Tree و 249 رکورد Commit قابل بازیابی از GitHub است.
 
-**آخرین به‌روزرسانی:** 2026-12-29 · **کد مبنای فعلی:** `bdf6aaf1a278103fe9ebe33fe5573191590bbbab`.
+**آخرین به‌روزرسانی:** 2026-12-30 · وضعیت و شواهد این شاخه در PR #17 و Work Log ثبت شده‌اند؛ SHA جاری از ref شاخه در GitHub خوانده شود.
 
 
 ## 9. نقطه تحویل نسخه یکپارچه — 2026-12-30
@@ -233,3 +234,8 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 5. صفحه مشتریان فقط پس از تصویب دامنه دسترسی و تست tenant/privacy ساخته یا تکمیل شود.
 
 **مرجع اولویت‌بندی:** محدوده و ترتیب فازها از سند مادر `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` گرفته می‌شود؛ وضعیت واقعی، اولویت کارهای باقی‌مانده و معیار خروج فقط در `docs/PROJECT_MASTER_PLAN.md` ثبت می‌شود؛ `roadmap.md` چک‌لیست اجرایی مشتق‌شده است و نباید فازبندی موازی یا متناقض بسازد.
+
+
+## 2026-12-30 — OPS-001 implementation checkpoint
+
+The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable Vite wrapper with direct Vite/TanStack plugins, removes Lovable SDK and preview-auth coupling, preserves mobile/password and legacy email/password sign-in, and moves legacy Google OAuth to Supabase native auth. CI passed on 2026-12-30 on the final task branch head (25 test files / 263 tests, production build, TypeScript and changed-file ESLint). OPS-001 is Verified.

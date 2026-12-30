@@ -290,8 +290,7 @@ CHECK) and the catalog screen (`/panel/:slug/catalog`).
 
 Publishing note: changes in an isolated draft affect only that draft. Acceptance applies recorded migrations to the app, but never transfers draft rows and never publishes. Draft commits do not sync to GitHub until acceptance or an explicitly requested PR action.
 
-Sign-in note: Google / Lovable sign-in can fail silently for visitors behind some proxies or blocked
-IP ranges (seen from Iran); it is a network issue, not an app bug.
+Historical note: the former Lovable OAuth button/broker has been removed. Legacy Google sign-in in the task branch uses Supabase native OAuth; provider availability still depends on Supabase Auth configuration and network reachability.
 
 Written and tested in code, waiting for schema proposal 0006 and the owner's check (branch
 `feature/specialist-self-service-v2`, based on `fix/public-duration-leak`): specialist sign-in with permissions, stations, specialist workspace
@@ -412,17 +411,26 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 - Setup dashboard from PR #15 is integrated and covered by tests/build/typecheck/lint on the integration branch; browser acceptance remains pending.
 - Scheduling now uses one-minute starts, includes specialist/service cleanup in busy_end, permits the next booking exactly at busy_end and requires cleanup to fit the specialist work window. Vitest/CI verified; live browser acceptance remains pending.
 - Supabase flags RLS disabled on `drizzle.__drizzle_migrations`; read-only grants check found no anon/authenticated schema/table grants, so current API exposure was not demonstrated. Review before any change.
-- Lovable-specific build compatibility remains in `vite.config.ts` and preview auth storage; independent Arvan deployment works, but complete removal is an open Phase 0 task.
+- **Superseded historical note:** Lovable-specific build compatibility and preview-auth coupling were removed on `task/remove-lovable-build-dependency` (PR #17). Native Vite/TanStack/Nitro configuration builds the standalone `.output/server/index.mjs`; OPS-001 is Verified on that branch. PR #17 remains unmerged, so the release branch does not receive this change until an authorized merge.
 - Full browser journeys, current-head RLS/tenant-isolation tests and live database concurrency tests remain unverified.
 
 
 ## 2026-12-29 Staging verification checkpoint
 
 - Staging API suite: 68 passed, 0 failed, 2 skipped for missing custom SMTP. Test-owned users, salons, admin rows and Storage object were cleaned; post-run counts returned to the pre-test totals.
-- The browser workflow must not be run until the exposed Staging secret key is rotated, GitHub secret `SALONOS_ENV` is updated, and the Arvan Preview receives the updated Staging environment. The workflow is manual-only and masks derived credentials.
+- Owner decision (2026-12-30): Staging key rotation and exposed-log cleanup are deferred; limited pre-launch use without sensitive/real data is accepted temporarily. Do not run workflows that require the rotated key. Rotation, secret update and log cleanup remain mandatory before real data or Production.
 - No migration, Auth configuration, Production data, main branch or Production deployment was changed.
 
 
 ## وضعیت تحویل نسخه — 2026-12-30
 
 برای وضعیت جاری و محدودیت‌های نسخه یکپارچه، مرجع واحد `docs/PROJECT_MASTER_PLAN.md` و صورت‌جلسه تحویل `docs/RELEASE_HANDOVER.md` است. آخرین Branch CI روی HEAD تحویل موفق است (25 فایل / 263 تست، build، typecheck و lint). ارسال ایمیل بازیابی در Staging با محدودیت نرخ 429 مواجه شده، اما مسیر ذخیره رمز و ورود با رمز جدید موفق بوده است. هیچ Migration یا تغییر Production در این مرحله انجام نشده است.
+
+
+## Build and hosting independence — 2026-12-30
+
+- Vite is configured directly with the official TanStack Start, React, Tailwind and Nitro Vite plugins plus Vite TypeScript path resolution and an explicit `@` alias for legacy JSX imports. Nitro emits the standalone `.output/server/index.mjs` Node server used by the existing Dockerfile. The build no longer imports or installs a Lovable Vite configuration package.
+- Supabase browser authentication uses the standard browser storage supplied by Supabase; the Lovable editor session broker has been removed.
+- Mobile/password sign-in and legacy email/password sign-in remain. The Lovable OAuth SDK and button have been removed. Legacy Google sign-in now uses Supabase's native OAuth API; no Supabase Auth provider settings were changed.
+- Lovable-only error telemetry, editor metadata and package-manager exceptions have been removed. Supabase environment errors now describe the application's own environment variables.
+- This code path builds and runs independently of Lovable. CI passed on final task-branch commit `cc4d7058e71e84d1c7a1b3e1b138610bc76d9410`: 25 test files / 263 tests, production build, TypeScript and changed-file ESLint. OPS-001 is Verified on PR #17; PR is open and unmerged. No Production, Supabase configuration, migration, Auth setting or deployment was changed.

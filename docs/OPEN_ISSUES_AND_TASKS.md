@@ -1,13 +1,13 @@
 # SalonOS — فهرست نواقص و وظایف باز
 
-> وضعیت‌ها فقط یکی از این مقادیر است: Completed، Verified، In Progress، Blocked، Pending Approval. مرجع وضعیت و اولویت: `docs/PROJECT_MASTER_PLAN.md`.
+> وضعیت‌ها: Completed، Verified، In Progress، Blocked، Pending Approval؛ `Deferred by Owner` فقط برای موردی که مالک صریحاً به تعویق انداخته است. مرجع وضعیت و اولویت: `docs/PROJECT_MASTER_PLAN.md`.
 
 | ID | عنوان | فاز | اولویت | وضعیت | وابستگی | ابزار مناسب | معیار پذیرش | PR / Commit |
 |---|---|---|---|---|---|---|---|---|
 | ARC-001 | موجودی 24 شاخه، 16 PR، Migrationها و snapshot SHAها | 0 | P0 | Verified | دسترسی GitHub | ChatGPT/GitHub | تمام refها و tree SHAها در آرشیو ثبت باشند | archive / ffe2bfed |
 | ARC-002 | ساخت Git Bundle یا ZIP آفلاین کامل | 0 | P2 | Blocked | محیط دارای Git و DNS دسترس‌پذیر | Git / ChatGPT Work | bundle با git bundle verify یا ZIPهای SHAدار بازیابی‌پذیر | فعلاً انجام نشده |
 | ARC-003 | فهرست کامل Commitهای قابل دسترسی و شاخه‌ای | 0 | P1 | Verified | GitHub compare API | ChatGPT/GitHub | SHA، پیام، تاریخ، tree، parent و منبع تمام commitها در JSON ثبت شود | commit-history.json / 249 records |
-| ARC-004 | تطبیق SHA-256 فایل‌های migration با hashهای Drizzle | 0 | P1 | In Progress | دسترسی خواندنی Staging و فایل‌های SQL | ChatGPT/Hark | هر 19 فایل با ردیف ledger تطبیق و اختلاف صفر/مستند شود | journal 0000–0018 |
+| ARC-004 | تطبیق SHA-256 فایل‌های migration با hashهای Drizzle | 0 | P1 | Verified | دسترسی خواندنی Staging و فایل‌های SQL | ChatGPT/Supabase/GitHub | هر 19 فایل با ردیف ledger تطبیق و اختلاف صفر/مستند شود | Staging ledger + `drizzle/migrations/0000–0018`; 19/19 match on 2026-12-30 |
 | STG-001 | موجودی خواندنی Staging و وضعیت Migration 0018 | 0 | P0 | Verified | Supabase read-only | ChatGPT/Supabase | 19 ردیف Drizzle و catalog با شواهد ثبت شود | 2026-12-29 |
 | STG-002 | اجرای API integration suite روی Staging و پاک‌سازی داده‌ها | 0/1 | P0 | Verified | کلید Staging و service API | ChatGPT/GitHub Actions | 68 PASS، صفر FAIL، دو SMTP-SKIP؛ پاک‌سازی کاربران/سالن/Storage تأیید شود | run 52560310655 / bdf6aaf |
 | SET-001 | داشبورد Setup و معیارهای تکمیل | 1 | P0 | Verified | CI integration | ChatGPT/Base44 | Vitest/TS/Build/ESLint موفق؛ browser جداگانه pending | PR #15 / e3e540d |
@@ -16,22 +16,22 @@
 | SCH-002 | مرز cleanup اختصاصی متخصص/خدمت و پنجره کاری | 1 | P0 | Verified | SCH-001 | ChatGPT/Hark | duration 20 + cleanup 5 → busy_end 10:25؛ شروع 10:25 مجاز؛ cleanup خارج شیفت رد شود | e3e540d |
 | DB-001 | هم‌راستاسازی trigger ساعت سالن با busy_end | 1 | P1 | Pending Approval | Migration جدید و تأیید مالک | ChatGPT/Hark | trigger در DB نیز busy_end را داخل ساعت سالن enforce کند | Staging trigger audit |
 | BOOK-001 | تست اتمیک رزرو مهمان/مشتری و race condition | 1 | P0 | Blocked | کلید Staging چرخانده شود؛ STAGING_DATABASE_URL لازم است | ChatGPT/Hark | دو درخواست متعارض هم‌زمان حداکثر یک رزرو معتبر بسازند و فقط یک رزرو ثبت شود | exclusion constraint / PR #16 |
-| SEC-001 | بررسی RLS خاموش جدول drizzle.__drizzle_migrations | 0 | P0 | Pending Approval | بررسی schema exposure و tooling | ChatGPT/Hark/Supabase | دسترسی API، role grants و نیاز RLS مستند؛ هیچ تغییر بدون مجوز | Staging catalog 2026-12-29 |
-| SEC-002 | Audit توابع SECURITY DEFINER و search_path | 0 | P1 | Pending Approval | فهرست advisor و تست role | ChatGPT/Hark | هر تابع anon/auth توجیه و body/permission تست شود | Supabase advisor 2026-12-29 |
+| SEC-001 | بررسی RLS خاموش جدول drizzle.__drizzle_migrations | 0 | P0 | Verified (read-only; no exposure found) | بررسی schema exposure و tooling | ChatGPT/Supabase | schema USAGE و table SELECT privilege برای anon/authenticated false؛ ACL جدول فقط postgres؛ بدون تغییر DB | Staging catalog 2026-12-30 |
+| SEC-002 | Audit توابع SECURITY DEFINER و search_path | 0 | P1 | In Progress | فهرست advisor و تست role | ChatGPT/Supabase | 58 تابع فهرست شدند؛ 4 anon، 44 authenticated، 10 internal/service-only؛ همه search_path ثابت؛ مورد باز: `is_own_specialist` فاقد شرط عضویت فعال و در 4 policy خواندن داده متخصص استفاده شده؛ اصلاح/تست role pending | Supabase security issues + catalog read-only 2026-12-30 |
 | SEC-003 | Leaked Password Protection در Auth | 0 | P2 | Pending Approval | تصمیم مالک و ارزیابی اثر | Supabase | تنظیم فقط پس از تأیید جداگانه تغییر کند | Supabase advisor |
-| SEC-007 | چرخش کلید محرمانه Staging و حذف گزارش Actions افشاشده | 0 | P0 | Blocked | اقدام مالک در Supabase و GitHub | Owner / Supabase / GitHub | کلید قبلی revoke؛ `SALONOS_ENV` با کلید جدید؛ run 52560310655 حذف؛ Preview فقط پس از به‌روزرسانی secret redeploy شود | run 52560310655 / workflow staging-e2e |
+| SEC-007 | چرخش کلید محرمانه Staging و حذف گزارش Actions افشاشده | 0 | P0 | Deferred by Owner (temporary risk accepted) | تصمیم مالک؛ پیش از داده واقعی/Production اجباری | Owner / Supabase / GitHub | کلید قبلی revoke؛ `SALONOS_ENV` با کلید جدید؛ run 52560310655 حذف؛ Preview فقط پس از به‌روزرسانی secret redeploy شود | run 52560310655 / workflow staging-e2e |
 | AUTH-001 | تثبیت سیاست OTP غیراجباری تا اتصال SMS | 0 | P0 | Verified | تصمیم مالک و Staging setting false | ChatGPT | اسناد مرجع عدم قفل نقش‌ها را یکسان بیان کنند | Staging 2026-12-29 |
 | AUTH-002 | مهاجرت امن حساب‌های legacy و حذف مسیرهای ایمیل/Google | 0 | P1 | Blocked | OTP واقعی یا روش اثبات موردتأیید مالک | ChatGPT/Hark | همان user_id و memberships حفظ؛ بدون حساب تکراری؛ تست بازیابی | PR #14 candidate |
 | AUTH-003 | تست ورود مدیر مرکزی و بازبینی سالن | 0/1 | P1 | In Progress | چرخش کلید Staging؛ سپس browser | ChatGPT/Hark | admin بدون signup عمومی؛ role server-side؛ review/audit کامل در UI و API | PR #3/#8/#13؛ API tests run 52560310655 |
 | PH1-001 | تست مرورگر مسیرهای ثبت‌نام تا رزرو در Staging | 1 | P0 | Blocked | چرخش کلید Staging و `STAGING_DATABASE_URL` | ChatGPT/Hark | تمام مسیرها با حساب تست و evidence؛ داده‌ها پاک‌سازی و ثبت شوند | PR #13/#16؛ workflow staging-e2e |
 | PH1-002 | تست tenant isolation با دو سالن | 1 | P0 | In Progress | تکمیل browser و ماتریس RLS | ChatGPT/Hark | هیچ read/write بین سالن‌ها؛ RLS و RPC در همه مسیرهای حساس تست شوند | API suite run 52560310655؛ migrations 0009–0018 |
 | PH1-003 | enforce ظرفیت منابع/ایستگاه‌ها | 1 | P1 | Pending Approval | تصمیم مدل منابع و رزرو اتمیک | ChatGPT/Hark یا Base44 | ظرفیت اتاق/صندلی/تخت در پیشنهاد و RPC یکسان enforce شود | stations موجود؛ engine ناقص |
-| PH1-004 | تست تقویم شمسی، موبایل و RTL | 1 | P1 | Blocked | چرخش کلید Staging و اجرای مجدد browser workflow | ChatGPT/Lovable | مسیرهای اصلی در موبایل و RTL بدون overflow/تاریخ اشتباه | PR #2/#5/#13 |
-| OPS-001 | حذف وابستگی اجباری build-time به Lovable | 0 | P1 | Pending Approval | شناخت config رسمی TanStack/Vite و CI | ChatGPT/Hark | build/deploy بدون package/config Lovable و بدون افت preview auth | package.json / vite.config.ts |
+| PH1-004 | تست تقویم شمسی، موبایل و RTL | 1 | P1 | Blocked | پیش‌نیازهای امن اجرای browser workflow و دسترسی تست | ChatGPT / Browser | مسیرهای اصلی در موبایل و RTL بدون overflow/تاریخ اشتباه | PR #2/#5/#13 |
+| OPS-001 | حذف وابستگی build/auth اجباری به Lovable | 0 | P1 | Verified (PR #17; unmerged) | CI روی شاخه task | ChatGPT | نصب، build و auth بدون SDK/config/preview broker Lovable؛ حفظ خروجی Docker و native Supabase OAuth | PR #17؛ CI run 52645610543 |
 | PH2-001 | اتصال پنل SMS و OTP واقعی | 2 | P1 | Blocked | انتخاب/دسترسی ارائه‌دهنده پیامک | ChatGPT/Hark | ارسال/تأیید/محدودسازی/بازیابی؛ تا آن زمان OTP اجباری نشود | PR #14 research |
 | PH2-002 | بیعانه، پرداخت، استرداد و حسابداری | 2 | P1 | Pending Approval | قرارداد سالن و درگاه هر سالن | ChatGPT/Base44 | پرداخت اتمیک، webhook idempotent، دفتر مالی قابل تطبیق | هنوز پیاده‌سازی نشده |
-| PH3-001 | CRM، پرونده مشتری، وفاداری و لیست انتظار | 3 | P2 | Pending Approval | تکمیل Phase 1/2 و سیاست حریم خصوصی | Base44/Lovable | داده tenant-scoped، consent و history audit | هنوز پیاده‌سازی نشده |
-| PH3-002 | نظرات واقعی، گالری و دایرکتوری | 3 | P2 | Pending Approval | رزرو تأییدشده و storage policy | Base44/Lovable | فقط مشتری مراجعه‌کرده نظر بدهد؛ تصاویر امن و واقعی | هنوز پیاده‌سازی نشده |
+| PH3-001 | CRM، پرونده مشتری، وفاداری و لیست انتظار | 3 | P2 | Pending Approval | تکمیل Phase 1/2 و سیاست حریم خصوصی | ابزار توسعه مستقل با تأیید مالک | داده tenant-scoped، consent و history audit | هنوز پیاده‌سازی نشده |
+| PH3-002 | نظرات واقعی، گالری و دایرکتوری | 3 | P2 | Pending Approval | رزرو تأییدشده و storage policy | ابزار توسعه مستقل با تأیید مالک | فقط مشتری مراجعه‌کرده نظر بدهد؛ تصاویر امن و واقعی | هنوز پیاده‌سازی نشده |
 
 
 ## نقطه تحویل 2026-12-30
@@ -39,7 +39,7 @@
 - نسخه یکپارچه و گزارش تحویل: `docs/RELEASE_HANDOVER.md`؛ شاخه تحویل `release/salonos-phase1-handover`.
 - CI آخرین HEAD: run `52628242642` موفق؛ 25 فایل / 263 تست، Build، TypeScript و ESLint موفق.
 - اجرای Staging browser run `52628242657`: ارسال ایمیل بازیابی با HTTP 429 محدود شد؛ مراحل ساخت رمز و ورود با رمز جدید موفق‌اند. ارسال ایمیل واقعی در Staging نیازمند SMTP مناسب است و مانع محیطی محسوب می‌شود.
-- کلید Staging برای استفاده محدود پیش‌انتشار با پذیرش ریسک مالک ادامه می‌یابد؛ پیش از داده واقعی/Production باید rotate شود. این مورد مانع تحویل شاخه نیست، اما مانع ورود داده واقعی است.
+- طبق تصمیم مالک در 2026-12-30، چرخش کلید Staging فعلاً به تعویق افتاده و استفاده محدود پیش‌انتشار بدون داده حساس پذیرفته شده است؛ این تصمیم حادثه را رفع نمی‌کند و پیش از داده واقعی/Production باید rotate/revoke، secret به‌روزرسانی و log حذف شود. workflowهای وابسته به کلید چرخیده‌شده اجرا نشوند.
 - PR #16 و قابلیت‌های PR #15 در شاخه تحویل موجودند؛ ادغام مجدد آن‌ها لازم نیست. PR #14 / Migration 0019 به علت تعارض با سیاست OTP غیراجباری کنار گذاشته شد.
 - مواردی که برای انتشار عمومی همچنان P0/P1 هستند: پذیرش کامل مرورگر روی HEAD تحویل، تست هم‌زمانی دیتابیس، ماتریس tenant isolation، بررسی توابع SECURITY DEFINER و Trigger مربوط به busy_end.
 
@@ -77,7 +77,7 @@
 - **اولویت:** P1
 - **وضعیت:** Pending Approval
 - **وابستگی:** تعیین اینکه مدیر مرکزی به داده سراسری دسترسی دارد یا فقط آمار/پرونده هر سالن؛ سیاست حریم خصوصی و tenant isolation
-- **ابزار مناسب:** ChatGPT برای معماری/امنیت؛ Lovable فقط در صورت نیاز به UI مستقل و پس از تصویب دامنه
+- **ابزار مناسب:** ChatGPT برای معماری/امنیت؛ ابزار UI بیرونی فقط در صورت نیاز و با تأیید صریح مالک
 - **معیار پذیرش:** فهرست مشتریان سالن در محدوده مجوز owner/manager/receptionist با جست‌وجو و سوابق رزرو؛ عدم نشت بین سالن‌ها؛ دسترسی مرکزی سراسری فقط در صورت تصویب صریح و با audit و حداقل‌سازی اطلاعات.
 - **لینک:** `docs/PRODUCT_DECISIONS_AND_ROADMAP.md`, `docs/PROJECT_MASTER_PLAN.md`
 
@@ -86,6 +86,6 @@
 - **اولویت:** P1
 - **وضعیت:** Pending
 - **وابستگی:** ADM-02 و تعریف معیارهای عملیاتی
-- **ابزار مناسب:** ChatGPT؛ Lovable برای تکمیل UI فقط اگر نقص واقعی تأیید شد
+- **ابزار مناسب:** ChatGPT؛ ابزار UI بیرونی فقط در صورت تأیید صریح مالک و بدون وابستگی runtime/build
 - **معیار پذیرش:** نمای مدیریتی سالن‌های فعال، در انتظار، نیازمند تکمیل، رد/تعلیق و مسیر ورود به پرونده هر سالن؛ KPIها فقط از داده معتبر محاسبه شوند.
 - **لینک:** `src/routes/_authenticated/admin.index.tsx`

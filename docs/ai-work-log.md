@@ -477,3 +477,32 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - credential مدیر از مخزن قابل استخراج نیست و عمداً در Git نوشته نشد؛ ADM-01 برای شناسایی حساب مجاز Staging و تأیید ورود واقعی باقی است.
 - صفحه سراسری مشتریان مرکزی در نسخه فعلی وجود ندارد؛ فهرست مشتریان tenant-scoped سالن Phase 1 و CRM کامل Phase 3 تفکیک شدند؛ دسترسی سراسری مدیر به اطلاعات شخصی تا تصویب حریم خصوصی غیرفعال می‌ماند.
 - فقط اسناد تغییر کردند؛ کد، Auth، دیتابیس، Migration، Staging و Production دست‌نخورده ماندند.
+
+
+## 2026-12-30 — Remove Lovable build/runtime coupling (ChatGPT)
+
+- Dedicated branch: `task/remove-lovable-build-dependency`, based on `preview/salonos-orchid-integration`.
+- Replaced `@lovable.dev/vite-tanstack-config` with direct `vite`, `@tanstack/react-start/plugin/vite`, `@vitejs/plugin-react`, `@tailwindcss/vite` and `vite-tsconfig-paths` plugins. Preserved the Nitro `node-server` preset and TanStack server entry.
+- Removed `@lovable.dev/cloud-auth-js`, the Lovable OAuth button/integration and preview session broker. Mobile/password and legacy email/password sign-in remain; legacy Google sign-in now calls Supabase native OAuth. No Supabase Auth settings were modified.
+- Removed Lovable error telemetry, editor metadata, package-manager release-age exceptions and Lovable-specific Supabase setup messages. Updated the Bun lockfile workspace dependency declarations.
+- Updated project guide and task register. No database, secret, Production, VPS deployment or protected branch was changed.
+- Validation status at this log entry: pending CI/build/typecheck/lint and lockfile frozen-install verification.
+
+
+## 2026-12-30 — Final validation
+
+- Final application code validated by GitHub Actions run `52645402844` (Branch CI, run 158), commit `b0b638383f96c14258d7a003655356011b4ab0ff`.
+- Result: SUCCESS — Bun frozen-lockfile install; 25 test files / 263 tests; production build; TypeScript; ESLint on all 7 changed source files.
+- Nitro output verified in CI at `.output/server/index.mjs` and `.output/nitro.json`, matching the existing Dockerfile runtime contract.
+- Subsequent commits only updated project documentation and task status; no application source or build configuration changed after the successful run.
+- PR #17 remains unmerged and targets `preview/salonos-orchid-integration`; no deployment was triggered.
+
+
+## 2026-12-30 — Read-only Staging security and migration reconciliation
+
+- Project: `salonos-staging` (`hafrlbsrjbusxciaidjb`, PostgreSQL 17.12, ACTIVE_HEALTHY). No SQL writes, migrations, Auth changes, secret changes, deployments or production access were performed.
+- **ARC-004:** compared all 19 SQL files `drizzle/migrations/0000–0018` against the 19 hashes in `drizzle.__drizzle_migrations` using the matching journal timestamps. Result: **19/19 SHA-256 matches; zero mismatches**.
+- **SEC-001:** `drizzle.__drizzle_migrations` has RLS disabled, but the `drizzle` schema has no USAGE for `anon` or `authenticated`, neither role has SELECT privilege on the ledger table, and the table ACL lists only `postgres`. No public-schema views were found. No Data API exposure was demonstrated; no privilege or RLS change was made.
+- **RLS overview:** all 23 ordinary tables in `public` have RLS enabled. No anon INSERT/UPDATE/DELETE policies were found. Public read policies are limited to intended published salon/catalog data; tenant-facing authenticated policies use salon membership / manager / front-desk checks.
+- **SEC-002 inventory:** 58 public SECURITY DEFINER functions: 4 executable by anon (busy intervals, salon closures, public-salon boolean and approved public details), 44 executable by authenticated, and 10 limited to service-role/internal paths. All 58 have a fixed `search_path`. Four mutable-search-path functions are SECURITY INVOKER, not SECURITY DEFINER. Leaked Password Protection remains disabled and requires a separate owner decision.
+- **Confirmed follow-up:** `public.is_own_specialist(_salon,_specialist)` checks email equality but does not require `salon_members.status = 'active'` or use `member_is_me`. It is referenced by SELECT policies on `specialist_services`, `time_off`, `work_days`, and `work_hours`. A former/invited specialist may therefore retain read access to their associated scheduling data. SEC-002 remains In Progress. No code or database fix was applied; a scoped fix requires owner approval.
