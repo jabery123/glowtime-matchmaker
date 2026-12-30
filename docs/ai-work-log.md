@@ -483,7 +483,7 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 
 - Dedicated branch: `task/remove-lovable-build-dependency`, based on `preview/salonos-orchid-integration`.
 - Replaced `@lovable.dev/vite-tanstack-config` with direct `vite`, `@tanstack/react-start/plugin/vite`, `@vitejs/plugin-react`, `@tailwindcss/vite` and `vite-tsconfig-paths` plugins. Preserved the Nitro `node-server` preset and TanStack server entry.
-- Removed `@lovable.dev/cloud-auth-js`, its Google/Lovable OAuth UI, Lovable-only integration and preview session broker. Mobile/password and legacy email/password sign-in remain; no Supabase Auth settings were modified.
+- Removed `@lovable.dev/cloud-auth-js`, the Lovable OAuth button/integration and preview session broker. Mobile/password and legacy email/password sign-in remain; legacy Google sign-in now calls Supabase native OAuth. No Supabase Auth settings were modified.
 - Removed Lovable error telemetry, editor metadata, package-manager release-age exceptions and Lovable-specific Supabase setup messages. Updated the Bun lockfile workspace dependency declarations.
 - Updated project guide and task register. No database, secret, Production, VPS deployment or protected branch was changed.
 - Validation status at this log entry: pending CI/build/typecheck/lint and lockfile frozen-install verification.
