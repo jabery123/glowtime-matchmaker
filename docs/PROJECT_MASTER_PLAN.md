@@ -93,12 +93,12 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 - `booking_requires_verified_phone=false` در Staging؛ رزرو و استفاده عملیاتی به OTP وابسته نیست.
 - نقش‌ها و دسترسی‌ها در RPC/RLS بررسی می‌شوند؛ UI به‌تنهایی مرز امنیت نیست.
 - توابع عمومی حساس، SECURITY DEFINER و search_path نیازمند audit هستند.
-- جدول Drizzle migration ledger در Staging RLS خاموش دارد، اما query دسترسی anon/authenticated را نشان نداد؛ دسترسی API هنوز اثبات نشده است.
+- جدول Drizzle migration ledger در Staging RLS خاموش دارد؛ بررسی catalog نشان داد schema `drizzle` برای `anon` و `authenticated` USAGE ندارد و `has_table_privilege` برای SELECT روی جدول نیز برای هر دو false است؛ ACL جدول فقط `postgres` را نشان می‌دهد. هیچ viewای در schema عمومی وجود ندارد. بنابراین دسترسی Data API برای نقش‌های عمومی/کاربر احراز‌شده در بررسی جاری اثبات نشد و SEC-001 از نظر exposure فعلی Verified است؛ RLS همچنان به‌عنوان دفاع در عمق و tooling migration باید در بازبینی بعدی ارزیابی شود.
 
 ## 6. وضعیت Migrationها
 
 - شاخه مبنا 19 فایل Drizzle و journal شماره 0000 تا 0018 دارد.
-- Staging `drizzle.__drizzle_migrations` دارای 19 ردیف است؛ زمان‌های ثبت‌شده با `when`های journal منطبق‌اند.
+- Staging `drizzle.__drizzle_migrations` دارای 19 ردیف است؛ زمان‌های ثبت‌شده با `when`های journal منطبق‌اند. تطبیق خواندنی SHA-256 تمام 19 فایل `drizzle/migrations/0000–0018` با hashهای ledger در 2026-12-30 انجام شد: **19/19 تطبیق، صفر اختلاف**.
 - Supabase CLI ledger یک رکورد 0018 نشان می‌دهد؛ این جدول جدا از Drizzle ledger است و نباید با آن اشتباه شود.
 - 0009–0014 نسخه‌های پورت‌شده قابلیت‌های Hark روی زنجیره main هستند؛ شماره‌های قدیمی 0007–0012 را دوباره اعمال نکنید.
 - 0015–0017 اصلاح مجوزهای Supabase و محدودیت Storage هستند.
@@ -137,9 +137,9 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 
 0. **حادثه امنیتی Staging (P0، پذیرفته‌شده موقت توسط مالک):** در run `52560310655` کلید محرمانه Staging در log چاپ شد. مالک فعلاً چرخش/ابطال کلید و حذف log را به تعویق انداخته و ریسک استفاده محدود پیش‌انتشار، بدون داده حساس و بدون Production را پذیرفته است. این پذیرش به معنی رفع حادثه نیست؛ پیش از ورود داده واقعی یا Production باید کلید rotate/revoke، secret `SALONOS_ENV` به‌روزرسانی و log افشاشده حذف شود. workflowهای وابسته به چرخش کلید تا آن زمان اجرا نشوند.
 
-1. Supabase advisor: RLS خاموش روی `drizzle.__drizzle_migrations` (Critical). privilege query فعلی دسترسی anon/auth را نشان نداد؛ بررسی exposure و ابزار migration لازم است.
-2. چهار تابع SECURITY DEFINER قابل فراخوانی anon و 44 تابع قابل فراخوانی authenticated؛ دسترسی عمومی برخی توابع خواندنی عمدی است اما همه باید body/permission audit شوند.
-3. چهار تابع با search_path mutable؛ بررسی و در صورت نیاز Migration اصلاحی.
+1. **SEC-001 — Verified (read-only):** RLS روی `drizzle.__drizzle_migrations` خاموش است، اما schema usage و table SELECT privilege برای `anon` و `authenticated` هر دو false است؛ ACL جدول فقط `postgres` دارد. فعلاً exposure از Data API مشاهده نشد؛ هیچ تغییری اعمال نشده است.
+2. **SEC-002 — In Progress:** 58 تابع SECURITY DEFINER در `public` وجود دارد: 4 تابع برای `anon` قابل اجرا هستند و فقط بازه‌های اشغال/تعطیلی سالن عمومی، وضعیت عمومی‌بودن سالن و فیلدهای عمومی تأییدشده را برمی‌گردانند؛ 44 تابع برای `authenticated` و 10 تابع فقط برای `service_role`/مسیرهای داخلی قابل اجرا هستند. هر 58 تابع `search_path` ثابت دارند. مورد قابل اصلاح: `is_own_specialist` فقط با email تطبیق می‌دهد و `status='active'` یا `member_is_me` را کنترل نمی‌کند؛ این تابع در policyهای SELECT جدول‌های `specialist_services`, `time_off`, `work_days`, `work_hours` استفاده شده و می‌تواند پس از لغو عضویت نیز خواندن داده‌های مرتبط را ممکن کند. اصلاح کد/DB هنوز انجام نشده است.
+3. چهار تابع دیگر با `search_path` mutable (`member_permissions_json`, `profiles_guard`, `require_user`, `salon_local_now`) SECURITY INVOKER هستند، نه SECURITY DEFINER؛ ریسک آن‌ها جداگانه و با اولویت پایین‌تر بررسی شود.
 4. Leaked Password Protection در Auth غیرفعال است؛ تغییر تنظیمات نیازمند تأیید مالک.
 5. **OPS-001 — Verified در شاخه PR #17:** وابستگی build-time، SDK و preview-auth Lovable حذف شده‌اند؛ تا ادغام PR این وضعیت فقط در شاخه task برقرار است.
 6. ظرفیت stations در engine و RPC enforce نمی‌شود.
@@ -168,13 +168,14 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 ## 12. نقطه ادامه
 
 1. **چرخش کلید Staging فعلاً با تصمیم مالک به تعویق افتاده است.** استفاده فقط محدود به پیش‌انتشار و بدون داده حساس مجاز است؛ هیچ workflow وابسته به کلید چرخیده‌شده اجرا نشود. پیش از داده واقعی یا Production، چرخش و پاک‌سازی گزارش افشاشده الزامی است.
-2. تکمیل audit فقط‌خواندنی توابع/RLS و تطبیق hash migrationها با فایل‌ها؛ ثبت یافته‌ها با شناسه وظیفه و شواهد.
-3. طراحی و اجرای concurrency test فقط در محیط ایزوله و بدون تغییر Production/Staging.
+2. **انجام‌شده در 2026-12-30:** ARC-004 تطبیق SHA-256 هر 19 فایل migration با ledger و SEC-001 بررسی exposure جدول Drizzle؛ هر دو فقط‌خواندنی و بدون تغییر DB بودند.
+3. ادامه SEC-002: اصلاح مجوز/منطق `is_own_specialist` در سطح کد و migration فقط پس از تأیید مالک؛ سپس بازبینی نهایی تمام توابع و آزمون role.
+4. طراحی و اجرای concurrency test فقط در محیط ایزوله و بدون تغییر Production/Staging.
 4. تست مرورگر Staging تا رفع پیش‌نیازهای امنیتی و تصمیم مالک مسدود می‌ماند؛ تست مرکزی‌ای که مالک گفته خودش انجام می‌دهد به‌عنوان کار انجام‌شده گزارش نشود.
 5. هر Migration اصلاحی برای trigger `busy_end` یا جدول Drizzle فقط پس از ارائه طرح و اخذ اجازه جداگانه مالک.
 6. Git Bundle/ZIP آفلاین هنوز ساخته نشده است؛ آرشیو فعلی شامل SHA/Tree و 249 رکورد Commit قابل بازیابی از GitHub است.
 
-**آخرین به‌روزرسانی:** 2026-12-29 · **کد مبنای فعلی:** `bdf6aaf1a278103fe9ebe33fe5573191590bbbab`.
+**آخرین به‌روزرسانی:** 2026-12-30 · وضعیت و شواهد این شاخه در PR #17 و Work Log ثبت شده‌اند؛ SHA جاری از ref شاخه در GitHub خوانده شود.
 
 
 ## 9. نقطه تحویل نسخه یکپارچه — 2026-12-30
