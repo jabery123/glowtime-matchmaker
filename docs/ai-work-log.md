@@ -487,3 +487,12 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Removed Lovable error telemetry, editor metadata, package-manager release-age exceptions and Lovable-specific Supabase setup messages. Updated the Bun lockfile workspace dependency declarations.
 - Updated project guide and task register. No database, secret, Production, VPS deployment or protected branch was changed.
 - Validation status at this log entry: pending CI/build/typecheck/lint and lockfile frozen-install verification.
+
+
+## 2026-12-30 — Final validation
+
+- Final application code validated by GitHub Actions run `52645402844` (Branch CI, run 158), commit `b0b638383f96c14258d7a003655356011b4ab0ff`.
+- Result: SUCCESS — Bun frozen-lockfile install; 25 test files / 263 tests; production build; TypeScript; ESLint on all 7 changed source files.
+- Nitro output verified in CI at `.output/server/index.mjs` and `.output/nitro.json`, matching the existing Dockerfile runtime contract.
+- Subsequent commits only updated project documentation and task status; no application source or build configuration changed after the successful run.
+- PR #17 remains unmerged and targets `preview/salonos-orchid-integration`; no deployment was triggered.
