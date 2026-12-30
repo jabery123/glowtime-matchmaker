@@ -1,13 +1,13 @@
 # SalonOS — فهرست نواقص و وظایف باز
 
-> وضعیت‌ها فقط یکی از این مقادیر است: Completed، Verified، In Progress، Blocked، Pending Approval. مرجع وضعیت و اولویت: `docs/PROJECT_MASTER_PLAN.md`.
+> وضعیت‌ها: Completed، Verified، In Progress، Blocked، Pending Approval؛ `Deferred by Owner` فقط برای موردی که مالک صریحاً به تعویق انداخته است. مرجع وضعیت و اولویت: `docs/PROJECT_MASTER_PLAN.md`.
 
 | ID | عنوان | فاز | اولویت | وضعیت | وابستگی | ابزار مناسب | معیار پذیرش | PR / Commit |
 |---|---|---|---|---|---|---|---|---|
 | ARC-001 | موجودی 24 شاخه، 16 PR، Migrationها و snapshot SHAها | 0 | P0 | Verified | دسترسی GitHub | ChatGPT/GitHub | تمام refها و tree SHAها در آرشیو ثبت باشند | archive / ffe2bfed |
 | ARC-002 | ساخت Git Bundle یا ZIP آفلاین کامل | 0 | P2 | Blocked | محیط دارای Git و DNS دسترس‌پذیر | Git / ChatGPT Work | bundle با git bundle verify یا ZIPهای SHAدار بازیابی‌پذیر | فعلاً انجام نشده |
 | ARC-003 | فهرست کامل Commitهای قابل دسترسی و شاخه‌ای | 0 | P1 | Verified | GitHub compare API | ChatGPT/GitHub | SHA، پیام، تاریخ، tree، parent و منبع تمام commitها در JSON ثبت شود | commit-history.json / 249 records |
-| ARC-004 | تطبیق SHA-256 فایل‌های migration با hashهای Drizzle | 0 | P1 | In Progress | دسترسی خواندنی Staging و فایل‌های SQL | ChatGPT/Hark | هر 19 فایل با ردیف ledger تطبیق و اختلاف صفر/مستند شود | journal 0000–0018 |
+| ARC-004 | تطبیق SHA-256 فایل‌های migration با hashهای Drizzle | 0 | P1 | Verified | دسترسی خواندنی Staging و فایل‌های SQL | ChatGPT/Supabase/GitHub | هر 19 فایل با ردیف ledger تطبیق و اختلاف صفر/مستند شود | Staging ledger + `drizzle/migrations/0000–0018`; 19/19 match on 2026-12-30 |
 | STG-001 | موجودی خواندنی Staging و وضعیت Migration 0018 | 0 | P0 | Verified | Supabase read-only | ChatGPT/Supabase | 19 ردیف Drizzle و catalog با شواهد ثبت شود | 2026-12-29 |
 | STG-002 | اجرای API integration suite روی Staging و پاک‌سازی داده‌ها | 0/1 | P0 | Verified | کلید Staging و service API | ChatGPT/GitHub Actions | 68 PASS، صفر FAIL، دو SMTP-SKIP؛ پاک‌سازی کاربران/سالن/Storage تأیید شود | run 52560310655 / bdf6aaf |
 | SET-001 | داشبورد Setup و معیارهای تکمیل | 1 | P0 | Verified | CI integration | ChatGPT/Base44 | Vitest/TS/Build/ESLint موفق؛ browser جداگانه pending | PR #15 / e3e540d |
@@ -16,8 +16,8 @@
 | SCH-002 | مرز cleanup اختصاصی متخصص/خدمت و پنجره کاری | 1 | P0 | Verified | SCH-001 | ChatGPT/Hark | duration 20 + cleanup 5 → busy_end 10:25؛ شروع 10:25 مجاز؛ cleanup خارج شیفت رد شود | e3e540d |
 | DB-001 | هم‌راستاسازی trigger ساعت سالن با busy_end | 1 | P1 | Pending Approval | Migration جدید و تأیید مالک | ChatGPT/Hark | trigger در DB نیز busy_end را داخل ساعت سالن enforce کند | Staging trigger audit |
 | BOOK-001 | تست اتمیک رزرو مهمان/مشتری و race condition | 1 | P0 | Blocked | کلید Staging چرخانده شود؛ STAGING_DATABASE_URL لازم است | ChatGPT/Hark | دو درخواست متعارض هم‌زمان حداکثر یک رزرو معتبر بسازند و فقط یک رزرو ثبت شود | exclusion constraint / PR #16 |
-| SEC-001 | بررسی RLS خاموش جدول drizzle.__drizzle_migrations | 0 | P0 | Pending Approval | بررسی schema exposure و tooling | ChatGPT/Hark/Supabase | دسترسی API، role grants و نیاز RLS مستند؛ هیچ تغییر بدون مجوز | Staging catalog 2026-12-29 |
-| SEC-002 | Audit توابع SECURITY DEFINER و search_path | 0 | P1 | Pending Approval | فهرست advisor و تست role | ChatGPT/Hark | هر تابع anon/auth توجیه و body/permission تست شود | Supabase advisor 2026-12-29 |
+| SEC-001 | بررسی RLS خاموش جدول drizzle.__drizzle_migrations | 0 | P0 | Verified (read-only; no exposure found) | بررسی schema exposure و tooling | ChatGPT/Supabase | schema USAGE و table SELECT privilege برای anon/authenticated false؛ ACL جدول فقط postgres؛ بدون تغییر DB | Staging catalog 2026-12-30 |
+| SEC-002 | Audit توابع SECURITY DEFINER و search_path | 0 | P1 | In Progress | فهرست advisor و تست role | ChatGPT/Supabase | 58 تابع فهرست شدند؛ 4 anon، 44 authenticated، 10 internal/service-only؛ همه search_path ثابت؛ مورد باز: `is_own_specialist` فاقد شرط عضویت فعال و در 4 policy خواندن داده متخصص استفاده شده؛ اصلاح/تست role pending | Supabase security issues + catalog read-only 2026-12-30 |
 | SEC-003 | Leaked Password Protection در Auth | 0 | P2 | Pending Approval | تصمیم مالک و ارزیابی اثر | Supabase | تنظیم فقط پس از تأیید جداگانه تغییر کند | Supabase advisor |
 | SEC-007 | چرخش کلید محرمانه Staging و حذف گزارش Actions افشاشده | 0 | P0 | Deferred by Owner (temporary risk accepted) | تصمیم مالک؛ پیش از داده واقعی/Production اجباری | Owner / Supabase / GitHub | کلید قبلی revoke؛ `SALONOS_ENV` با کلید جدید؛ run 52560310655 حذف؛ Preview فقط پس از به‌روزرسانی secret redeploy شود | run 52560310655 / workflow staging-e2e |
 | AUTH-001 | تثبیت سیاست OTP غیراجباری تا اتصال SMS | 0 | P0 | Verified | تصمیم مالک و Staging setting false | ChatGPT | اسناد مرجع عدم قفل نقش‌ها را یکسان بیان کنند | Staging 2026-12-29 |
