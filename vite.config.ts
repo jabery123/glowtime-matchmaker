@@ -10,15 +10,12 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     tsconfigPaths(),
-    tanstackStart(),
-    nitro({ config: { preset: "node-server" } }),
+    tanstackStart({ server: { entry: "server" } }),
+    nitro({ preset: "node-server" }),
     react(),
   ],
   resolve: {
     // Keep the @/ alias available to legacy JSX files as well as TypeScript files.
     alias: { "@": resolve(process.cwd(), "src") },
-  },
-  tanstackStart: {
-    server: { entry: "server" },
   },
 });
