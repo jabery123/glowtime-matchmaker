@@ -27,7 +27,7 @@
 | PH1-002 | تست tenant isolation با دو سالن | 1 | P0 | In Progress | تکمیل browser و ماتریس RLS | ChatGPT/Hark | هیچ read/write بین سالن‌ها؛ RLS و RPC در همه مسیرهای حساس تست شوند | API suite run 52560310655؛ migrations 0009–0018 |
 | PH1-003 | enforce ظرفیت منابع/ایستگاه‌ها | 1 | P1 | Pending Approval | تصمیم مدل منابع و رزرو اتمیک | ChatGPT/Hark یا Base44 | ظرفیت اتاق/صندلی/تخت در پیشنهاد و RPC یکسان enforce شود | stations موجود؛ engine ناقص |
 | PH1-004 | تست تقویم شمسی، موبایل و RTL | 1 | P1 | Blocked | چرخش کلید Staging و اجرای مجدد browser workflow | ChatGPT/Lovable | مسیرهای اصلی در موبایل و RTL بدون overflow/تاریخ اشتباه | PR #2/#5/#13 |
-| OPS-001 | حذف وابستگی اجباری build-time به Lovable | 0 | P1 | In Progress | شناخت config رسمی TanStack/Vite و CI | ChatGPT/Hark | build/deploy بدون package/config Lovable و بدون افت preview auth | package.json / vite.config.ts |
+| OPS-001 | حذف وابستگی اجباری build-time به Lovable | 0 | P1 | Verified | شناخت config رسمی TanStack/Vite و CI | ChatGPT/Hark | build/deploy بدون package/config Lovable و بدون افت preview auth | package.json / vite.config.ts |
 | PH2-001 | اتصال پنل SMS و OTP واقعی | 2 | P1 | Blocked | انتخاب/دسترسی ارائه‌دهنده پیامک | ChatGPT/Hark | ارسال/تأیید/محدودسازی/بازیابی؛ تا آن زمان OTP اجباری نشود | PR #14 research |
 | PH2-002 | بیعانه، پرداخت، استرداد و حسابداری | 2 | P1 | Pending Approval | قرارداد سالن و درگاه هر سالن | ChatGPT/Base44 | پرداخت اتمیک، webhook idempotent، دفتر مالی قابل تطبیق | هنوز پیاده‌سازی نشده |
 | PH3-001 | CRM، پرونده مشتری، وفاداری و لیست انتظار | 3 | P2 | Pending Approval | تکمیل Phase 1/2 و سیاست حریم خصوصی | Base44/Lovable | داده tenant-scoped، consent و history audit | هنوز پیاده‌سازی نشده |
