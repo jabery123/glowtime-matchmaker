@@ -544,3 +544,4 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - CI: triggerها به Preview، `integration/**`، `task/**` و PR به Preview؛ چک‌های PGlite 0018/0019/0020 اضافه شد.
 - پاک‌سازی کد: حذف `getMySalons`/`listManagedSalons` بی‌مصرف؛ `STATUS_LABEL` مشترک؛ `routeTree.gen.ts` بازتولید شد (رفع مشکل tsc روی نسخه تازه).
 - نتایج محلی: tsc 0 خطا؛ Vitest ۲۷ فایل / ۲۷۵ تست موفق؛ ESLint فایل‌های تغییرکرده 0؛ vite build موفق؛ PGlite check-0018 ۳۰/۳۰، check-0019 ۱۳/۱۳، check-0020 ۴۸/۴۸؛ API محلی (GoTrue v2.200.0 + PostgREST + Postgres 17، زنجیره 0000–0020) check-0020-api ۲۳/۲۳. تست مرورگر صفحات CRM اجرا نشده است.
+- پاک‌سازی GitHub: PR نهایی #20 (Draft، مقصد Preview). PRهای #1–#13، #15، #18، #19 با توضیح بسته شدند. ۱۷ شاخه پس از ساخت Tag `archive/branch/<نام>` حذف شدند؛ ۱۴ شاخه باقی ماند (فهرست در سند مادر بند 0.1). `main` دست نخورد.
