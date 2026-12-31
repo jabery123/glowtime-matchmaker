@@ -63,6 +63,10 @@ jobs:
             test -d .git
             previous_commit="$(git rev-parse HEAD)"
             previous_image_id="$(docker image inspect salonos:arvan-vps --format '{{.Id}}' 2>/dev/null || true)"
+            if [ -z "$previous_image_id" ]; then
+              echo "Refusing deployment: no previous VPS image is available for rollback."
+              exit 1
+            fi
             printf '%s' "$SALONOS_ENV" > .env.production
             chmod 600 .env.production
             grep -q '^SUPABASE_URL=https://hafrlbsrjbusxciaidjb\.supabase\.co' .env.production || {
