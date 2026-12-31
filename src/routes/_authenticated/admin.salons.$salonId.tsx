@@ -174,6 +174,11 @@ function AdminSalon() {
           موارد نیازمند بررسی تا «تأیید» نشوند، سالن تأیید نمی‌شود؛ «نیازمند اصلاح» هم مانع تأیید
           است.
         </p>
+        <p className="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-6 text-amber-950">
+          انتخاب وضعیت در فهرست به‌تنهایی ذخیره نمی‌شود. پس از انتخاب، دلیل بررسی را وارد کنید و
+          «ثبت بررسی مدارک» را بزنید؛ سپس می‌توانید سالن را تأیید کنید. این بررسی دستی با تأیید پیامکی
+          شماره موبایل متفاوت است.
+        </p>
         {reviewFields.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">موردی برای بررسی ثبت نشده است.</p>
         ) : (
@@ -249,7 +254,7 @@ function AdminSalon() {
               disabled={reason.trim().length < 3 || saveReviews.isPending}
               onClick={() => saveReviews.mutate()}
             >
-              ثبت بررسی
+              ثبت بررسی مدارک
             </button>
           </div>
         )}
@@ -297,7 +302,11 @@ function AdminSalon() {
             <button
               key={a}
               className={a === "approve" || a === "reinstate" ? primaryButton : outlineButton}
-              disabled={decide.isPending || (needsReason(a) && note.trim().length < 3)}
+              disabled={
+                decide.isPending ||
+                (needsReason(a) && note.trim().length < 3) ||
+                (a === "approve" && Object.keys(reviews).length > 0)
+              }
               onClick={() => decide.mutate(a)}
             >
               {ACTION_LABEL[a]}

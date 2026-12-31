@@ -31,6 +31,8 @@ type PgError = { code?: string; message: string } | null;
 
 function refused(error: NonNullable<PgError>): Result {
   if (error.code === "42501") return { ok: false, reason: "forbidden" };
+  if (error.code === "23514" && error.message.includes("missing before approval"))
+    return { ok: false, reason: "review_required" };
   if (["22023", "23514", "22P02", "P0002", "23503"].includes(error.code ?? ""))
     return { ok: false, reason: "invalid" };
   if (error.code === "23505") return { ok: false, reason: "taken" };

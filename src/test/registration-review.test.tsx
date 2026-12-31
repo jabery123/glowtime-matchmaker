@@ -15,6 +15,9 @@ const fields = [
 describe("what blocks submission or approval (0008 tokens)", () => {
   it("keeps 'present' and 'verified' apart for the owner mobile", () => {
     expect(describeMissing("owner_mobile", fields)).toMatchObject({ reason: "missing" });
+    expect(describeMissing("owner_mobile:not_reviewed", fields).text).toBe(
+      "موبایل مالک: هنوز بررسی نشده است",
+    );
     expect(describeMissing("owner_mobile:unverified", fields).text).toBe(
       "موبایل مالک: شماره موبایل تأیید نشده است",
     );
