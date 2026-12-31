@@ -5,15 +5,15 @@ const COLUMNS = [
   {
     title: "سالن‌ها",
     links: [
-      { label: "کشف سالن‌ها", to: "/", hash: "salons" },
+      { label: "کشف سالن‌ها", to: "/salons" },
       { label: "ثبت سالن", to: "/auth" },
     ],
   },
   {
     title: "SalonOS",
     links: [
-      { label: "چرا SalonOS", to: "/", hash: "why" },
-      { label: "برای مدیران سالن", to: "/", hash: "for-salons" },
+      { label: "چرا SalonOS", to: "/", hash: "value_strip" },
+      { label: "برای مدیران سالن", to: "/", hash: "activation" },
       { label: "ورود مدیران", to: "/auth" },
     ],
   },

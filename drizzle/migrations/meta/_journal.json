@@ -155,6 +155,13 @@
       "when": 1798760391010,
       "tag": "0021_booking_capacity_cleanup_customer_overlap",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798760392010,
+      "tag": "0022_homepage_content_management",
+      "breakpoints": true
     }
   ]
 }
