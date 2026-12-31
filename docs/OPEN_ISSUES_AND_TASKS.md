@@ -30,7 +30,7 @@
 | OPS-001 | حذف وابستگی build/auth اجباری به Lovable | 0 | P1 | Verified (PR #17; unmerged) | CI روی شاخه task | ChatGPT | نصب، build و auth بدون SDK/config/preview broker Lovable؛ حفظ خروجی Docker و native Supabase OAuth | PR #17؛ CI run 52645610543 |
 | PH2-001 | اتصال پنل SMS و OTP واقعی | 2 | P1 | Blocked | انتخاب/دسترسی ارائه‌دهنده پیامک | ChatGPT/Hark | ارسال/تأیید/محدودسازی/بازیابی؛ تا آن زمان OTP اجباری نشود | PR #14 research |
 | PH2-002 | بیعانه، پرداخت، استرداد و حسابداری | 2 | P1 | Pending Approval | قرارداد سالن و درگاه هر سالن | ChatGPT/Base44 | پرداخت اتمیک، webhook idempotent، دفتر مالی قابل تطبیق | هنوز پیاده‌سازی نشده |
-| PH3-001 | CRM، پرونده مشتری، وفاداری و لیست انتظار | 3 | P2 | Pending Approval | تکمیل Phase 1/2 و سیاست حریم خصوصی | ابزار توسعه مستقل با تأیید مالک | داده tenant-scoped، consent و history audit | هنوز پیاده‌سازی نشده |
+| PH3-001 | CRM، پرونده مشتری، وفاداری و لیست انتظار | 3 | P2 | In Progress (زیرساخت پایه در PR؛ Migration 0019 اجرا نشده) | بازبینی PR، تصمیم شماره Migration در کنار PR #18، تأیید مالک برای Staging؛ سیاست حریم خصوصی | ChatGPT/Hark | داده tenant-scoped، consent و history audit | پایه: `salon_customers`، سوابق از رزرو واقعی، یادداشت خصوصی پذیرش (0019)؛ شاخه `task/phase3-crm-customer-foundation`؛ UI، consent، وفاداری، لیست انتظار و نظرسنجی هنوز ساخته نشده |
 | PH3-002 | نظرات واقعی، گالری و دایرکتوری | 3 | P2 | Pending Approval | رزرو تأییدشده و storage policy | ابزار توسعه مستقل با تأیید مالک | فقط مشتری مراجعه‌کرده نظر بدهد؛ تصاویر امن و واقعی | هنوز پیاده‌سازی نشده |
 
 

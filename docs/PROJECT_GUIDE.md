@@ -434,3 +434,30 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
 - Mobile/password sign-in and legacy email/password sign-in remain. The Lovable OAuth SDK and button have been removed. Legacy Google sign-in now uses Supabase's native OAuth API; no Supabase Auth provider settings were changed.
 - Lovable-only error telemetry, editor metadata and package-manager exceptions have been removed. Supabase environment errors now describe the application's own environment variables.
 - This code path builds and runs independently of Lovable. CI passed on final task-branch commit `cc4d7058e71e84d1c7a1b3e1b138610bc76d9410`: 25 test files / 263 tests, production build, TypeScript and changed-file ESLint. OPS-001 is Verified on PR #17; PR is open and unmerged. No Production, Supabase configuration, migration, Auth setting or deployment was changed.
+
+
+## CRM customer foundation — 2026-12-31 (Phase 3, migration 0020 — renumbered from 0019 in consolidation, NOT applied)
+
+- Branch `task/phase3-crm-customer-foundation` (base `preview/salonos-orchid-integration`).
+- `salon_customers`: one row per customer per salon, unique `(salon_id, phone_key)`; `phone_key` =
+  `crm_phone_key(customer_phone)` (Persian/Arabic digits, spaces, +98/0098/98 normalised to `09…`).
+  Filled once from existing bookings by 0020, then by triggers on `bookings` (insert, and
+  `customer_user_id` set by `create_customer_booking`). Holds latest name and the linked customer
+  account if any; no account is created, no booking row is copied or changed. A person who used two
+  different mobiles is two customers (no merge rule yet).
+- History: `salon_customer_visits(_customer)` reads `bookings` + `booking_items` (+ service and
+  specialist names, archived ones included): day, start, items, status, `total` (booked sum; no
+  payments table). `salon_customer_list(_salon, _search, _limit)` gives visits / completed / last day.
+  Both SECURITY DEFINER with an explicit `is_salon_front_desk` check; others get no rows; anon none.
+- `salon_customer_notes`: private notes (1–2000 chars) per customer and salon; composite FK
+  `(customer_id, salon_id)` keeps a note in the customer's salon. RLS: read/write by the salon's front
+  desk (active owner/manager/receptionist); edit/delete by the author or a manager; author forced to
+  `auth.uid()`; salon/customer/author immutable; column grants only `salon_id, customer_id, body`
+  (insert) and `body` (update). Customers, specialists, other salons and platform admins: no access
+  (central access is ADM-03, owner decision).
+- Server: `src/lib/crm.server.ts` / `crm.functions.ts` (caller's token; `getSalonCustomers`,
+  `getSalonCustomer`, `add/edit/removeSalonCustomerNote`). No UI yet.
+- Extension: consultation forms, preferences, loyalty, waitlist and reviews should reference
+  `salon_customers (id, salon_id)` the same way the notes do.
+- Checks: `docs/schema-proposals/check-0020.mjs` (PGlite) and `check-0020-api.mjs` (local GoTrue +
+  PostgREST stand-in, never Staging/Production).

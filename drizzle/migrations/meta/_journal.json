@@ -141,6 +141,13 @@
       "when": 1798647355913,
       "tag": "0019_active_specialist_read_access",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798673991010,
+      "tag": "0020_crm_customer_foundation",
+      "breakpoints": true
     }
   ]
 }

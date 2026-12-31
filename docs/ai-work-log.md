@@ -516,3 +516,18 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Opened draft PR #18 targeting `preview/salonos-orchid-integration`; `main` is untouched. PR: https://github.com/jabery123/glowtime-matchmaker/pull/18
 - SEC-002 task row updated to show migration prepared and database role/RLS verification still pending. Paid Supabase branch was explicitly skipped per owner direction.
 - Remaining verification: execute migration and role/RLS regression checks only through the already available project workflow when the owner authorizes that specific database operation; until then the migration remains un-applied. Concurrency tests will be designed to run against an isolated local PostgreSQL instance or existing no-cost test harness, not a paid Supabase branch.
+
+## 2026-12-31 — Hark: Phase 3 CRM customer foundation
+
+- Branch `task/phase3-crm-customer-foundation` from `preview/salonos-orchid-integration` (27e9443).
+- Found: no customer table; customers only as `bookings.customer_phone` / `customer_user_id`; front
+  desk access exists (0018 `is_salon_front_desk`); last migration on preview 0018.
+- Added migration `0019_crm_customer_foundation.sql` (+ journal idx 19), NOT applied anywhere:
+  `salon_customers`, `crm_phone_key`, booking triggers, `salon_customer_list`,
+  `salon_customer_visits`, `salon_customer_notes` with RLS. Server layer `crm.server.ts` /
+  `crm.functions.ts`; `types.ts` regenerated with postgres-meta from a local DB at 0019 (additions only).
+- Tests run: PGlite check-0019 48/48; local API check (GoTrue + PostgREST + Postgres 17) 23/23;
+  Vitest 26 files / 272 tests (new crm-server 9); ESLint on new files 0; build ok; tsc 0 after build.
+- Note: PR #18 also prepares a `0019_*`; whichever merges second must be renumbered (journal idx).
+- Pre-existing: preview's committed `routeTree.gen.ts` lacks the walk-in route, so `tsc` on a clean
+  checkout fails until `vite build` regenerates it (not changed here).
