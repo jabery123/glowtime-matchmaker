@@ -545,3 +545,17 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - پاک‌سازی کد: حذف `getMySalons`/`listManagedSalons` بی‌مصرف؛ `STATUS_LABEL` مشترک؛ `routeTree.gen.ts` بازتولید شد (رفع مشکل tsc روی نسخه تازه).
 - نتایج محلی: tsc 0 خطا؛ Vitest ۲۷ فایل / ۲۷۵ تست موفق؛ ESLint فایل‌های تغییرکرده 0؛ vite build موفق؛ PGlite check-0018 ۳۰/۳۰، check-0019 ۱۳/۱۳، check-0020 ۴۸/۴۸ (پس از رفع ترتیب «آخرین نام» در backfill وقتی created_at برابر است؛ خطای تصادفی CI run 52877533232)؛ API محلی (GoTrue v2.200.0 + PostgREST + Postgres 17، زنجیره 0000–0020) check-0020-api ۲۳/۲۳. تست مرورگر صفحات CRM اجرا نشده است.
 - پاک‌سازی GitHub: PR نهایی #20 (Draft، مقصد Preview). PRهای #1–#13، #15، #18، #19 با توضیح بسته شدند. ۱۷ شاخه پس از ساخت Tag `archive/branch/<نام>` حذف شدند؛ ۱۴ شاخه باقی ماند (فهرست در سند مادر بند 0.1). `main` دست نخورد.
+
+
+## 2026-12-31 — پذیرش PR20، Migrationهای CRM/SEC و Deploy نهایی Preview
+
+- PR #20 از `integration/salonos-clean-consolidated` به `preview/salonos-orchid-integration` با Merge Commit `904228474d77d7c7d3137a4504a12a02a1e5776b` ادغام شد.
+- Migration `0019_active_specialist_read_access` در Staging با زمان ثبت 2026-12-31 05:13:55 UTC و Migration `0020_crm_customer_foundation` با زمان 2026-12-31 05:14:19 UTC اعمال شدند. Production تغییر نکرد.
+- Dockerfile و docker-compose برای انتقال feature flag در زمان Build اصلاح شدند؛ `VITE_SALONOS_FEATURES=crm` فقط برای Preview فعال شد.
+- Commit نهایی Preview/VPS: `e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4`.
+- Branch CI run `52909730449` و Deploy run `52909730512` هر دو completed/success شدند.
+- Deploy logs: Commit سرور با workflow برابر، container بالا، `APP_HTTP_STATUS=200` و `NGINX_STATUS=active`.
+- Build شامل route و server bundleهای CRM بود. آزمون نرمال‌سازی موبایل فارسی، +98 و 0098 به قالب 09… موفق بود.
+- محدودیت باقی‌مانده: Browser E2E CRM و مسیرهای اصلی، دسترسی عمومی hostname و HTTPS در این مرحله مستقلاً تأیید نشدند.
+- موجودی 14 شاخه و مقایسه با Preview نشان داد کد OTP در شاخه جدا، handoff صفحه خانه، دو workflow یکتای main و مستندات/آرشیوهای قدیمی هنوز خارج از نسخه مستقرند؛ جزئیات و تصمیم نگهداری در `docs/PROJECT_MASTER_PLAN.md` ثبت شد.
+- اسناد `docs/PROJECT_MASTER_PLAN.md`، `roadmap.md` و `docs/OPEN_ISSUES_AND_TASKS.md` در شاخه مستنداتی جداگانه برای همگام‌سازی با وضعیت واقعی به‌روزرسانی شدند. این تغییرات هنوز در Preview ادغام نشده‌اند و Deploy جدیدی ایجاد نکرده‌اند.
