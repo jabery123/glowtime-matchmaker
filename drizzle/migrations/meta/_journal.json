@@ -134,6 +134,13 @@
       "when": 1798304015577,
       "tag": "0018_front_desk_and_account_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798647355913,
+      "tag": "0019_active_specialist_read_access",
+      "breakpoints": true
     }
   ]
 }

@@ -506,3 +506,13 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - **RLS overview:** all 23 ordinary tables in `public` have RLS enabled. No anon INSERT/UPDATE/DELETE policies were found. Public read policies are limited to intended published salon/catalog data; tenant-facing authenticated policies use salon membership / manager / front-desk checks.
 - **SEC-002 inventory:** 58 public SECURITY DEFINER functions: 4 executable by anon (busy intervals, salon closures, public-salon boolean and approved public details), 44 executable by authenticated, and 10 limited to service-role/internal paths. All 58 have a fixed `search_path`. Four mutable-search-path functions are SECURITY INVOKER, not SECURITY DEFINER. Leaked Password Protection remains disabled and requires a separate owner decision.
 - **Confirmed follow-up:** `public.is_own_specialist(_salon,_specialist)` checks email equality but does not require `salon_members.status = 'active'` or use `member_is_me`. It is referenced by SELECT policies on `specialist_services`, `time_off`, `work_days`, and `work_hours`. A former/invited specialist may therefore retain read access to their associated scheduling data. SEC-002 remains In Progress. No code or database fix was applied; a scoped fix requires owner approval.
+
+
+## 2026-12-30 — SEC-002 remediation prepared (no paid test branch)
+
+- Owner confirmed proceeding without provisioning a paid Supabase database branch; no international payment or new subscription is required.
+- Created migration `drizzle/migrations/0019_active_specialist_read_access.sql` on `task/sec-002-active-specialist-access`. It keeps the existing `is_own_specialist(uuid, uuid)` signature, SECURITY DEFINER mode, fixed `search_path`, and existing ACL while requiring `salon_members.status = 'active'` and calling `member_is_me(m.user_id, m.email)`.
+- Registered migration 0019 in Drizzle journal. It has NOT been executed against Staging or Production. No DB writes, deployments, Auth/SMS settings, or secrets changed.
+- Opened draft PR #18 targeting `preview/salonos-orchid-integration`; `main` is untouched. PR: https://github.com/jabery123/glowtime-matchmaker/pull/18
+- SEC-002 task row updated to show migration prepared and database role/RLS verification still pending. Paid Supabase branch was explicitly skipped per owner direction.
+- Remaining verification: execute migration and role/RLS regression checks only through the already available project workflow when the owner authorizes that specific database operation; until then the migration remains un-applied. Concurrency tests will be designed to run against an isolated local PostgreSQL instance or existing no-cost test harness, not a paid Supabase branch.
