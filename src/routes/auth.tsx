@@ -5,7 +5,11 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { explainPasswordError } from "@/lib/auth-messages";
 import { explainPhoneAuthError, toAuthPhone } from "@/lib/phone-auth";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
+import {
+  MIN_PASSWORD_LENGTH,
+  normalizePasswordDigits,
+  signInWithAnyDigits,
+} from "@/lib/password-rules";
 import { cleanMobile } from "@/lib/registration-rules";
 import { cn } from "@/lib/utils";
 
@@ -90,16 +94,15 @@ function PhoneForm({ onDone }: { onDone: () => void }) {
     setMessage(null);
     try {
       if (mode === "signIn") {
-        const { error } = await supabase.auth.signInWithPassword({
-          phone: toAuthPhone(mobile),
-          password,
-        });
+        const { error } = await signInWithAnyDigits(password, (pw) =>
+          supabase.auth.signInWithPassword({ phone: toAuthPhone(mobile), password: pw }),
+        );
         if (error) return setMessage(explainPhoneAuthError(error.message));
         return onDone();
       }
       const { data, error } = await supabase.auth.signUp({
         phone: toAuthPhone(mobile),
-        password,
+        password: normalizePasswordDigits(password),
         options: { data: {} },
       });
       if (error) return setMessage(explainPhoneAuthError(error.message));
@@ -219,7 +222,9 @@ function EmailForm({ onDone }: { onDone: () => void }) {
     setBusy(true);
     setMessage(null);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const { error } = await signInWithAnyDigits(password, (pw) =>
+        supabase.auth.signInWithPassword({ email: email.trim(), password: pw }),
+      );
       if (error) return setMessage(explainPasswordError(error.message));
       onDone();
     } finally {
