@@ -1,5 +1,7 @@
 # SalonOS — صورت‌جلسه تحویل نسخه یکپارچه فعلی
 
+> **به‌روزرسانی 2026-12-31:** شاخه مرجع کد اکنون `preview/salonos-orchid-integration` (HEAD `27e9443`) است که PR #17 را دارد و روی VPS مستقر است (run `52649585863`). شاخه `integration/salonos-complete-baseline` نام‌برده در این سند از Preview عقب‌تر است و فقط اسناد قدیمی‌تر دارد. یکپارچه‌سازی بعدی در `integration/salonos-clean-consolidated` و PR نهایی به Preview آماده شده است (ادغام‌نشده). وضعیت جاری قابلیت‌ها: `docs/PROJECT_MASTER_PLAN.md` بند 0. متن زیر سابقه تحویل 2026-12-30 است و بازنویسی نشده.
+
 **نسخه:** 0.1.0-phase1-handover  
 **تاریخ:** 2026-12-30  
 **شاخه مرجع کد:** `integration/salonos-complete-baseline`  

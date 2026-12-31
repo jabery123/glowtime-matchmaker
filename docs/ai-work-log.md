@@ -531,3 +531,16 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - Note: PR #18 also prepares a `0019_*`; whichever merges second must be renumbered (journal idx).
 - Pre-existing: preview's committed `routeTree.gen.ts` lacks the walk-in route, so `tsc` on a clean
   checkout fails until `vite build` regenerates it (not changed here).
+
+## 2026-12-31 — Hark — یکپارچه‌سازی و پاک‌سازی مخزن (`integration/salonos-clean-consolidated`)
+
+- مبنا: `preview/salonos-orchid-integration` @ `27e9443` (بازخوانی مستقیم از GitHub پیش از شروع).
+- ادغام PR #18 (SEC-002، Migration 0019) و PR #19 (CRM). شماره CRM به 0020 تغییر کرد؛ journal: idx 19 SEC-002، idx 20 CRM. تعارض 0019 برطرف شد. هیچ Migration روی Staging/Production اعمال نشد.
+- CRM: صفحات «مشتریان سالن» و «پرونده مشتری» (سوابق از رزرو واقعی + یادداشت خصوصی) ساخته شد؛ همه پشت پرچم مرکزی `crm` در `src/lib/features.ts`، پیش‌فرض خاموش. وقتی خاموش است Server Functionها پاسخ «بدون دسترسی» می‌دهند.
+- SEC-002: چک PGlite جدید `check-0019.mjs` (۱۳ مورد). پیش از 0019: متخصص حذف‌شده و دعوت‌شده (تطبیق ایمیل) زمان مرخصی را می‌دیدند و متخصص فعالِ فقط‌موبایل نمی‌دید؛ پس از 0019 فقط عضویت فعال.
+- PR #15: کد در Preview (نسخه جدیدتر) موجود؛ پیشنهاد افق رزرو/حداقل فاصله به `docs/schema-proposals/proposal-booking-horizon-and-lead.sql` منتقل شد.
+- PR #14: ادغام نشد؛ قطعات قابل استفاده و دلیل در سند مادر بند 0.5 ثبت شد.
+- اسناد شاخه‌های release/integration تطبیق شد (نگاشت شناسه‌های ADM در OPEN_ISSUES).
+- CI: triggerها به Preview، `integration/**`، `task/**` و PR به Preview؛ چک‌های PGlite 0018/0019/0020 اضافه شد.
+- پاک‌سازی کد: حذف `getMySalons`/`listManagedSalons` بی‌مصرف؛ `STATUS_LABEL` مشترک؛ `routeTree.gen.ts` بازتولید شد (رفع مشکل tsc روی نسخه تازه).
+- نتایج محلی: tsc 0 خطا؛ Vitest ۲۷ فایل / ۲۷۵ تست موفق؛ ESLint فایل‌های تغییرکرده 0؛ vite build موفق؛ PGlite check-0018 ۳۰/۳۰، check-0019 ۱۳/۱۳، check-0020 ۴۸/۴۸؛ API محلی (GoTrue v2.200.0 + PostgREST + Postgres 17، زنجیره 0000–0020) check-0020-api ۲۳/۲۳. تست مرورگر صفحات CRM اجرا نشده است.

@@ -456,8 +456,35 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
   (insert) and `body` (update). Customers, specialists, other salons and platform admins: no access
   (central access is ADM-03, owner decision).
 - Server: `src/lib/crm.server.ts` / `crm.functions.ts` (caller's token; `getSalonCustomers`,
-  `getSalonCustomer`, `add/edit/removeSalonCustomerNote`). No UI yet.
+  `getSalonCustomer`, `add/edit/removeSalonCustomerNote`). UI (2026-12-31): `/panel/$slug/customers`
+  and `/panel/$slug/customers/$customerId`, linked from the bookings page. Everything is behind the
+  `crm` feature flag (OFF by default) until 0020 is applied.
 - Extension: consultation forms, preferences, loyalty, waitlist and reviews should reference
   `salon_customers (id, salon_id)` the same way the notes do.
 - Checks: `docs/schema-proposals/check-0020.mjs` (PGlite) and `check-0020-api.mjs` (local GoTrue +
   PostgREST stand-in, never Staging/Production).
+
+
+## Consolidation — 2026-12-31 (`integration/salonos-clean-consolidated`)
+
+- Base: `preview/salonos-orchid-integration` @ `27e9443`. Merged PR #18 (SEC-002, migration 0019) and
+  PR #19 (CRM, renumbered to migration 0020). Journal: idx 19 `0019_active_specialist_read_access`,
+  idx 20 `0020_crm_customer_foundation`. Neither is applied anywhere.
+- Feature flags: `src/lib/features.ts` is the only switch. A feature is ON only when its key is in
+  `VITE_SALONOS_FEATURES` (comma separated) at build time; the Dockerfile does not pass it, so Preview /
+  VPS builds keep every flag OFF. Use `isFeatureEnabled("<key>")` in both the server function (answer
+  as "no access" when off) and the UI (hide links, show a "not active yet" page). Do not scatter env
+  checks elsewhere. Current keys: `crm`.
+- `STATUS_LABEL` for bookings moved to `src/lib/booking-status.ts` (shared by bookings and CRM pages).
+- Dead code removed: `getMySalons` / `listManagedSalons` (superseded by `getMyStaffSalons` /
+  `listMySalons`).
+- `src/routeTree.gen.ts` is committed regenerated (walk-in route ID corrected to `$slug_`); after
+  adding a route run `vite build` (or the dev server) and commit the generated file.
+- CI (`branch-ci.yml`): runs on Preview, `integration/**`, `task/**` and PRs into Preview; adds PGlite
+  contract checks `check-0018`, `check-0019`, `check-0020`.
+- Checks: `docs/schema-proposals/check-0019.mjs` (SEC-002: active / removed / invited / outsider /
+  anon, re-activation, inactive services, function ACL).
+- PR #15's booking-horizon proposal kept as `docs/schema-proposals/proposal-booking-horizon-and-lead.sql`
+  (unnumbered, not a migration).
+- Deleted branches keep a tag `archive/branch/<name>` on their last commit (restore with
+  `git push origin archive/branch/<name>:refs/heads/<name>`).
