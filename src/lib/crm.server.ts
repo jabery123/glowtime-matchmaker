@@ -115,7 +115,7 @@ export async function loadSalonCustomer(db: Db, slug: string, customerId: string
     .maybeSingle();
   if (error) fail(error);
   if (!customer) return null;
-  const [visits, notes] = await Promise.all([
+  const [visits, notes, manager] = await Promise.all([
     db.rpc("salon_customer_visits", { _customer: customer.id }),
     db
       .from("salon_customer_notes")
@@ -123,9 +123,11 @@ export async function loadSalonCustomer(db: Db, slug: string, customerId: string
       .eq("customer_id", customer.id)
       .eq("salon_id", salon.id)
       .order("created_at", { ascending: false }),
+    db.rpc("is_salon_manager", { _salon: salon.id }),
   ]);
   if (visits.error) fail(visits.error);
   if (notes.error) fail(notes.error);
+  if (manager.error) fail(manager.error);
   return {
     salon,
     customer: {
@@ -134,6 +136,7 @@ export async function loadSalonCustomer(db: Db, slug: string, customerId: string
       phone: customer.phone_key,
       hasAccount: customer.user_id !== null,
     },
+    canManageNotes: manager.data === true,
     visits: (visits.data ?? []).map((v): CrmVisit => ({
       bookingId: v.booking_id,
       code: v.code,
@@ -184,10 +187,34 @@ export async function addCustomerNote(
   return data ? { ok: true, id: data.id } : { ok: false, reason: "forbidden" };
 }
 
-/** Edit a note (its author, or a manager of the salon). Other notes are invisible: not_found. */
-export async function editCustomerNote(db: Db, noteId: string, body: string): Promise<NoteResult> {
+/** Resolve visibility first, then distinguish a visible but non-editable note from a missing note. */
+async function canChangeNote(db: Db, noteId: string, me: string): Promise<"allowed" | "forbidden" | "not_found"> {
+  const { data: note, error } = await db
+    .from("salon_customer_notes")
+    .select("id, salon_id, author_user_id")
+    .eq("id", noteId)
+    .maybeSingle();
+  if (error) fail(error);
+  if (!note) return "not_found";
+  if (note.author_user_id === me) return "allowed";
+  const { data: manager, error: roleError } = await db.rpc("is_salon_manager", {
+    _salon: note.salon_id,
+  });
+  if (roleError) fail(roleError);
+  return manager === true ? "allowed" : "forbidden";
+}
+
+/** Edit a note (its author, or a manager of the salon). */
+export async function editCustomerNote(
+  db: Db,
+  noteId: string,
+  body: string,
+  me: string,
+): Promise<NoteResult> {
   const text = cleanNote(body);
   if (!text) return { ok: false, reason: "invalid" };
+  const permission = await canChangeNote(db, noteId, me);
+  if (permission !== "allowed") return { ok: false, reason: permission };
   const { data, error } = await db
     .from("salon_customer_notes")
     .update({ body: text })
@@ -198,7 +225,13 @@ export async function editCustomerNote(db: Db, noteId: string, body: string): Pr
 }
 
 /** Delete a note (its author, or a manager of the salon). */
-export async function removeCustomerNote(db: Db, noteId: string): Promise<NoteResult> {
+export async function removeCustomerNote(
+  db: Db,
+  noteId: string,
+  me: string,
+): Promise<NoteResult> {
+  const permission = await canChangeNote(db, noteId, me);
+  if (permission !== "allowed") return { ok: false, reason: permission };
   const { data, error } = await db
     .from("salon_customer_notes")
     .delete()

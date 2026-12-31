@@ -15,7 +15,7 @@ import {
 } from "@/lib/crm.functions";
 import { NOTE_MAX } from "@/lib/crm-rules";
 import { isFeatureEnabled } from "@/lib/features";
-import { clock, jalaliDateTime, jalaliLong, toman } from "@/lib/format";
+import { clock, faDigits, jalaliDateTime, jalaliLongWithYear, toman } from "@/lib/format";
 
 const customerQuery = (slug: string, customerId: string) =>
   queryOptions({
@@ -88,7 +88,7 @@ function CustomerPage() {
       <CrmBackLink slug={slug} />
       <h1 className="mt-4 text-2xl font-extrabold">{customer.name || "بدون نام"}</h1>
       <p className="mt-1 text-muted-foreground" dir="ltr">
-        {customer.phone}
+        {faDigits(customer.phone)}
       </p>
 
       <section className="mt-8">
@@ -101,7 +101,7 @@ function CustomerPage() {
               <li key={v.bookingId} className="rounded-2xl border bg-card p-4">
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="font-bold">
-                    {jalaliLong(v.day)}
+                    {jalaliLongWithYear(v.day)}
                     {v.start !== null && ` · ${clock(v.start)}`}
                   </span>
                   <span className="text-muted-foreground">
@@ -181,14 +181,16 @@ function CustomerPage() {
                           ویرایش
                         </button>
                       )}
-                      <button
-                        type="button"
-                        className="font-bold text-destructive"
-                        disabled={deleteNote.isPending}
-                        onClick={() => deleteNote.mutate(n.id)}
-                      >
-                        حذف
-                      </button>
+                      {(n.mine || data.canManageNotes) && (
+                        <button
+                          type="button"
+                          className="font-bold text-destructive"
+                          disabled={deleteNote.isPending}
+                          onClick={() => deleteNote.mutate(n.id)}
+                        >
+                          حذف
+                        </button>
+                      )}
                     </span>
                   </div>
                 </>

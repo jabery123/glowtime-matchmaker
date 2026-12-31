@@ -53,12 +53,12 @@ export const editSalonCustomerNote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ noteId: z.guid(), body }).parse(d))
   .handler(async ({ data, context }) =>
-    off() ? DISABLED : editCustomerNote(context.supabase, data.noteId, data.body),
+    off() ? DISABLED : editCustomerNote(context.supabase, data.noteId, data.body, context.userId),
   );
 
 export const removeSalonCustomerNote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ noteId: z.guid() }).parse(d))
   .handler(async ({ data, context }) =>
-    off() ? DISABLED : removeCustomerNote(context.supabase, data.noteId),
+    off() ? DISABLED : removeCustomerNote(context.supabase, data.noteId, context.userId),
   );

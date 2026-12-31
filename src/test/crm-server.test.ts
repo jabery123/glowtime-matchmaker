@@ -214,16 +214,80 @@ describe("CRM private notes", () => {
     }
   });
 
-  it("editing or deleting someone else's note changes nothing (row hidden by RLS)", async () => {
-    const { db } = fakeDb({
+  it("returns forbidden for a visible note owned by another staff member", async () => {
+    const { db, calls } = fakeDb({
       frontDesk: true,
       answers: {
-        "salon_customer_notes.update": { data: [] },
-        "salon_customer_notes.delete": { data: [] },
+        "salon_customer_notes.select": {
+          data: { id: "n1", salon_id: "salon-a", author_user_id: "other" },
+        },
+        "rpc.is_salon_manager": { data: false },
       },
     });
-    expect(await editCustomerNote(db, "n1", "تازه")).toEqual({ ok: false, reason: "not_found" });
-    expect(await removeCustomerNote(db, "n1")).toEqual({ ok: false, reason: "not_found" });
-    expect(await editCustomerNote(db, "n1", " ")).toEqual({ ok: false, reason: "invalid" });
+    expect(await editCustomerNote(db, "n1", "تازه", "me")).toEqual({
+      ok: false,
+      reason: "forbidden",
+    });
+    expect(await removeCustomerNote(db, "n1", "me")).toEqual({
+      ok: false,
+      reason: "forbidden",
+    });
+    expect(calls.some((c) => c.op === "salon_customer_notes.update")).toBe(false);
+    expect(calls.some((c) => c.op === "salon_customer_notes.delete")).toBe(false);
+  });
+
+  it("allows the note author and an authorized manager to change notes", async () => {
+    const author = fakeDb({
+      frontDesk: true,
+      answers: {
+        "salon_customer_notes.select": {
+          data: { id: "n1", salon_id: "salon-a", author_user_id: "me" },
+        },
+        "salon_customer_notes.update": { data: [{ id: "n1" }] },
+        "salon_customer_notes.delete": { data: [{ id: "n1" }] },
+      },
+    });
+    expect(await editCustomerNote(author.db, "n1", "ویرایش", "me")).toEqual({
+      ok: true,
+      id: "n1",
+    });
+    expect(await removeCustomerNote(author.db, "n1", "me")).toEqual({
+      ok: true,
+      id: "n1",
+    });
+
+    const manager = fakeDb({
+      frontDesk: true,
+      answers: {
+        "salon_customer_notes.select": {
+          data: { id: "n2", salon_id: "salon-a", author_user_id: "other" },
+        },
+        "rpc.is_salon_manager": { data: true },
+        "salon_customer_notes.delete": { data: [{ id: "n2" }] },
+      },
+    });
+    expect(await removeCustomerNote(manager.db, "n2", "manager")).toEqual({
+      ok: true,
+      id: "n2",
+    });
+  });
+
+  it("keeps an invisible or missing note as not_found and rejects invalid text", async () => {
+    const { db } = fakeDb({
+      frontDesk: true,
+      answers: { "salon_customer_notes.select": { data: null } },
+    });
+    expect(await editCustomerNote(db, "n1", "تازه", "me")).toEqual({
+      ok: false,
+      reason: "not_found",
+    });
+    expect(await removeCustomerNote(db, "n1", "me")).toEqual({
+      ok: false,
+      reason: "not_found",
+    });
+    expect(await editCustomerNote(db, "n1", " ", "me")).toEqual({
+      ok: false,
+      reason: "invalid",
+    });
   });
 });

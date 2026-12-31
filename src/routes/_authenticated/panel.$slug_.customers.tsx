@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { CrmBackLink, CrmUnavailable } from "@/components/panel/CrmNotice";
 import { getSalonCustomers } from "@/lib/crm.functions";
 import { isFeatureEnabled } from "@/lib/features";
-import { faNumber, jalaliLong } from "@/lib/format";
+import { faDigits, faNumber, jalaliLongWithYear } from "@/lib/format";
 
 const customersQuery = (slug: string, search: string) =>
   queryOptions({
@@ -61,12 +61,12 @@ function CustomersPage() {
                 <span className="min-w-0">
                   <span className="block truncate font-bold">{c.name || "بدون نام"}</span>
                   <span className="block text-sm text-muted-foreground" dir="ltr">
-                    {c.phone}
+                    {faDigits(c.phone)}
                   </span>
                 </span>
                 <span className="shrink-0 text-left text-xs text-muted-foreground">
                   {faNumber(c.visits)} نوبت
-                  {c.lastDay && <span className="block">آخرین: {jalaliLong(c.lastDay)}</span>}
+                  {c.lastDay && <span className="block">آخرین: {jalaliLongWithYear(c.lastDay)}</span>}
                 </span>
               </Link>
             </li>
