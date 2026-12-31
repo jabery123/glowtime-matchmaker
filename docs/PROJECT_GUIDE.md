@@ -488,3 +488,17 @@ covers recovery link → new password → sign-in. Email delivery needs custom S
   (unnumbered, not a migration).
 - Deleted branches keep a tag `archive/branch/<name>` on their last commit (restore with
   `git push origin archive/branch/<name>:refs/heads/<name>`).
+
+
+## وضعیت جاری نسخه مستقر — 2026-12-31 (مرجع: سند مادر)
+
+این بخش بر تمام snapshotهای تاریخی بالاتر مقدم است. برای وضعیت جاری و اولویت اجرا فقط به `docs/PROJECT_MASTER_PLAN.md` و برای چک‌لیست به `roadmap.md` رجوع کنید.
+
+- شاخه مرجع: `preview/salonos-orchid-integration`.
+- Commit مستقر روی VPS: `e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4`.
+- PR #20 ادغام شده است؛ Migrationهای 0019 و 0020 روی Staging اعمال شده‌اند.
+- CRM در Build نسخه Preview/VPS از طریق `VITE_SALONOS_FEATURES=crm` فعال شده است؛ پذیرش تعاملی CRM در مرورگر هنوز pending است.
+- Deploy run `52909730512` و Branch CI run `52909730449` موفق‌اند؛ HTTP داخلی VPS برابر 200 و Nginx فعال گزارش شده است.
+- دسترسی عمومی hostname/HTTPS و Browser E2E نسخه جاری مستقلاً تأیید نشده‌اند.
+- شاخه‌های باقی‌مانده، کدهای خارج از Preview و تصمیم عدم ادغام PR #14 در سند مادر بخش 2 ثبت شده‌اند.
+- Production و `main` تغییر نکرده‌اند.
