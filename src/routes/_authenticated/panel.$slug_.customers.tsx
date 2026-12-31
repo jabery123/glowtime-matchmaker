@@ -66,7 +66,9 @@ function CustomersPage() {
                 </span>
                 <span className="shrink-0 text-left text-xs text-muted-foreground">
                   {faNumber(c.visits)} نوبت
-                  {c.lastDay && <span className="block">آخرین: {jalaliLongWithYear(c.lastDay)}</span>}
+                  {c.lastDay && (
+                    <span className="block">آخرین: {jalaliLongWithYear(c.lastDay)}</span>
+                  )}
                 </span>
               </Link>
             </li>
