@@ -14,20 +14,20 @@
 - **PR #24:** «Phase 1: integrate booking hardening and homepage CMS (0021–0022)»؛ باز و Draft، ۷ Commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration` @ `e6b41a0`.
 - PR #24 جایگزین مسیرهای جداگانه PR22 و PR23 شده و تغییرات هر دو را در یک شاخه قرار داده است؛ هیچ PR یا شاخه قدیمی مبنای توسعه جدید نیست.
 - **CI روی HEAD فعلی:** run `52997702014` موفق؛ Vitest، Production build، TypeScript، Migration contract checks (PGlite) و ESLint فایل‌های تغییرکرده همگی سبز.
-- PR #24 هنوز Merge نشده و Preview/VPS/Production تغییر نکرده‌اند. ادغام فقط با مجوز جداگانه مالک انجام می‌شود.
+- PR #24 هنوز Merge نشده و Preview/VPS/Production شامل اصلاحات جدید این شاخه نشده‌اند. ادغام فقط با مجوز جداگانه مالک انجام می‌شود.
 
 ### 0.2 Migrationها
 | شماره | فایل | وضعیت در شاخه جاری | وضعیت محیط واقعی |
 |---|---|---|---|
 | 0000–0018 | `drizzle/migrations/` | موجود در مبنا | وضعیت پیشین Staging طبق سوابق قبلی؛ در این مأموریت تغییری نکرده |
-| 0019 | `0019_active_specialist_read_access.sql` | در journal با idx 19 | در این مأموریت اجرا نشده |
-| 0020 | `0020_crm_customer_foundation.sql` | در journal با idx 20 | در این مأموریت اجرا نشده |
-| 0021 | `0021_booking_capacity_cleanup_customer_overlap.sql` | در journal با idx 21 | اجرا نشده |
-| 0022 | `0022_homepage_content_management.sql` | در journal با idx 22 | اجرا نشده |
+| 0019 | `0019_active_specialist_read_access.sql` | در journal با idx 19 | در Staging ثبت شده؛ Production در این بررسی خوانده نشده |
+| 0020 | `0020_crm_customer_foundation.sql` | در journal با idx 20 | در Staging ثبت شده؛ Production در این بررسی خوانده نشده |
+| 0021 | `0021_booking_capacity_cleanup_customer_overlap.sql` | در journal با idx 21 | در Staging اجرا نشده؛ Production در این بررسی خوانده نشده |
+| 0022 | `0022_homepage_content_management.sql` | در journal با idx 22 | در Staging اجرا نشده؛ Production در این بررسی خوانده نشده |
 
 - پیوستگی Journal بررسی شد: idx 21 به 0021 و idx 22 به 0022 اشاره می‌کند؛ ترتیب فایل‌ها صحیح است.
 - CI فعلی سبز است، اما این نتیجه به‌تنهایی جایگزین اجرای مستقل Migration 0022 و آزمون RLS/RPC روی PostgreSQL محلی ایزوله نیست.
-- هیچ Migration روی Staging یا Production اجرا نشود مگر با مجوز جداگانه مالک.
+- Migrationهای 0019 و 0020 در Staging ثبت شده‌اند؛ 0021 و 0022 اجرا نشده‌اند. هیچ Migration جدیدی بدون مجوز جداگانه مالک اجرا نشود.
 ### 0.3 Feature Flagها (کنترل مرکزی: `src/lib/features.ts`)
 | کلید | قابلیت | پیش‌فرض | شرط روشن‌کردن |
 |---|---|---|---|
@@ -361,7 +361,7 @@ The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable
 ## وضعیت جاری مأموریت PR24 — ثبت 2026-12-31
 
 - مبنای توسعه فقط `integration/phase1-pr22-pr23` است؛ از شاخه‌های قدیمی برای توسعه موازی استفاده نشود.
-- Migrationهای 0019 تا 0022 در Journal موجودند و هنوز روی Staging/Production اجرا نشده‌اند.
+- وضعیت واقعی Staging طبق فهرست Supabase: 0018، 0019 و 0020 ثبت شده‌اند؛ 0021 و 0022 هنوز اجرا نشده‌اند. وضعیت Production در این بررسی خوانده نشده است.
 - موتور پیشنهاد فعلی `EngineData` و `engineData()` فقط اشغال متخصص را بارگذاری می‌کنند؛ ظرفیت ایستگاه و اشغال آن وارد محاسبه پیشنهاد نشده است. Migration 0021 ظرفیت را در زمان INSERT در دیتابیس enforce می‌کند، بنابراین ممکن است پیشنهاد غیرقابل رزرو نمایش داده شود و ثبت نهایی با خطای ظرفیت رد شود.
 - بارگذاری ظرفیت و تخصیص ایستگاه، سازگاری خدمت/ایستگاه، محاسبه overlap با ظرفیت بیش از یک، و UI مدیریت منابع از اولویت‌های باز Phase 1 هستند.
 - HOME-CMS شامل صفحه اصلی پویا، پنل مرکزی، پیش‌نویس/انتشار/بازگردانی و فهرست عمومی `/salons` است؛ اما تست مستقل Migration 0022 و پذیرش مرورگر هنوز انجام نشده است.
