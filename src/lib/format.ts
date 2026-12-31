@@ -42,7 +42,7 @@ export const jalaliLong = (day: string) => longDay.format(asDate(day));
 /** CRM date label with the Jalali year, without changing existing shared date labels. */
 export const jalaliLongWithYear = (day: string) => longDayWithYear.format(asDate(day));
 /** Convert ASCII digits in a phone string to Persian digits without losing leading zeroes. */
-export const faDigits = (value: string) => value.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+export const faDigits = (value: string) => value.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)] ?? d);
 export const jalaliParts = (day: string) => ({
   weekday: weekdayName.format(asDate(day)),
   day: dayOfMonth.format(asDate(day)),
