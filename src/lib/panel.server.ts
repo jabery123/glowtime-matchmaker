@@ -16,16 +16,6 @@ function fail(error: { message: string } | null): never {
   throw new Error("Could not load panel data");
 }
 
-export async function listManagedSalons(db: Db) {
-  const { data, error } = await db
-    .from("salon_members")
-    .select("salons(name, slug, city)")
-    .eq("role", "manager")
-    .order("created_at");
-  if (error) fail(error);
-  return data.flatMap((row) => (row.salons ? [row.salons] : []));
-}
-
 /** The salon behind a slug, only when the caller manages it. */
 async function managedSalon(db: Db, slug: string) {
   const { data: salon, error } = await db

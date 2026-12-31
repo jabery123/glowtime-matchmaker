@@ -23,3 +23,13 @@ export const nextStatuses = (current: BookingStatus) => NEXT[current];
 export const canChangeStatus = (from: BookingStatus, to: BookingStatus) => NEXT[from].includes(to);
 export const isBookingStatus = (value: string): value is BookingStatus =>
   (BOOKING_STATUSES as readonly string[]).includes(value);
+
+/** How each status reads in the panel. */
+export const STATUS_LABEL: Record<BookingStatus, string> = {
+  confirmed: "ثبت‌شده",
+  checked_in: "پذیرش شد",
+  in_progress: "در حال انجام",
+  completed: "انجام شد",
+  cancelled: "لغو شد",
+  no_show: "نیامد",
+};

@@ -1,8 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { NOTE_MAX } from "./crm-rules";
 
 /*
- * CRM customer foundation (migration 0019). Every call uses the signed-in caller's client: the
+ * CRM customer foundation (migration 0020). Every call uses the signed-in caller's client: the
  * database decides who is the salon's front desk (active owner / manager / receptionist) and row-level
  * security keeps other salons' customers and notes out. Nothing here trusts the browser for the salon,
  * the caller's role or a note's author. Visit history is read from the real bookings, never copied.
@@ -10,7 +11,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 type Db = SupabaseClient<Database>;
 
-export const NOTE_MAX = 2000;
+export { NOTE_MAX };
 
 export interface CrmCustomer {
   id: string;
