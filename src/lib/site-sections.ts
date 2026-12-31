@@ -68,7 +68,7 @@ export function itemsOf(
     )
     .map((item) => ({
       title: item.title,
-      note: typeof item.note === "string" ? item.note : undefined,
+      ...(typeof item.note === "string" ? { note: item.note } : {}),
     }))
     .slice(0, MAX_ITEMS);
 }

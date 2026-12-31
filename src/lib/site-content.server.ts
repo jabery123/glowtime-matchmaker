@@ -54,6 +54,30 @@ export type SiteResult =
   | { ok: true }
   | { ok: false; reason: "forbidden" | "invalid" | "failed" };
 
+type SectionChangeItem = { title: string; note?: string | undefined };
+type SectionChangeData = {
+  items?: SectionChangeItem[] | undefined;
+  steps?: SectionChangeItem[] | undefined;
+  limit?: number | undefined;
+  allHref?: string | undefined;
+  allLabel?: string | undefined;
+  primaryLabel?: string | undefined;
+  primaryHref?: string | undefined;
+  secondaryLabel?: string | undefined;
+  secondaryHref?: string | undefined;
+};
+
+export type HomeSectionChanges = {
+  title?: string | null | undefined;
+  subtitle?: string | null | undefined;
+  body?: string | null | undefined;
+  image_url?: string | null | undefined;
+  cta_label?: string | null | undefined;
+  cta_href?: string | null | undefined;
+  enabled?: boolean | undefined;
+  data?: SectionChangeData | undefined;
+};
+
 const db = (client: SupabaseClient) => client as any;
 
 export async function isPlatformAdmin(client: SupabaseClient): Promise<boolean> {
@@ -203,12 +227,7 @@ export async function updateSection(
   client: SupabaseClient,
   input: {
     id: string;
-    changes: Partial<
-      Pick<
-        HomeSection,
-        "title" | "subtitle" | "body" | "image_url" | "cta_label" | "cta_href" | "enabled"
-      >
-    > & { data?: SectionData };
+    changes: HomeSectionChanges;
   },
 ): Promise<SiteResult> {
   if (!(await isPlatformAdmin(client))) return { ok: false, reason: "forbidden" };
@@ -216,7 +235,7 @@ export async function updateSection(
   for (const key of ["title", "subtitle", "body", "image_url", "cta_label", "cta_href"] as const) {
     if (key in input.changes) patch[key] = clean(input.changes[key]);
   }
-  if (typeof input.changes.enabled === "boolean") patch.enabled = input.changes.enabled;
+  if (typeof input.changes.enabled === "boolean") patch["enabled"] = input.changes.enabled;
   if (input.changes.data) {
     const items = Array.isArray(input.changes.data.items)
       ? input.changes.data.items.slice(0, MAX_ITEMS)
@@ -224,7 +243,7 @@ export async function updateSection(
     const steps = Array.isArray(input.changes.data.steps)
       ? input.changes.data.steps.slice(0, MAX_ITEMS)
       : undefined;
-    patch.data = { ...input.changes.data, ...(items ? { items } : {}), ...(steps ? { steps } : {}) };
+    patch["data"] = { ...input.changes.data, ...(items ? { items } : {}), ...(steps ? { steps } : {}) };
   }
   if (Object.keys(patch).length === 0) return { ok: false, reason: "invalid" };
   const { error } = await db(client).from("site_sections").update(patch).eq("id", input.id);

@@ -48,3 +48,23 @@ declare module "@/components/home/FinalCta" {
   const FinalCta: import("react").ComponentType;
   export default FinalCta;
 }
+
+declare module "@/components/site/SalonCard" {
+  const SalonCard: import("react").ComponentType<{
+    salon: {
+      slug: string;
+      name: string;
+      city: string | null;
+      area: string;
+      tagline: string;
+      image?: string;
+      services?: string[];
+      price_from?: number;
+      specialists_count?: number;
+      featured?: boolean;
+    };
+    serviceNames?: string[];
+    vip?: boolean;
+  }>;
+  export default SalonCard;
+}

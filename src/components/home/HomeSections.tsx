@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Image } from "@/components/ui/image";
-import { SectionCard } from "@/components/site/SalonCard";
+import SalonCard from "@/components/site/SalonCard";
 import { cn } from "@/lib/utils";
 import { itemsOf } from "@/lib/site-sections";
 import type { FeaturedSalon, HomeSection } from "@/lib/site-content.server";
@@ -44,11 +43,11 @@ function StandardBlock({ section }: { section: HomeSection }) {
         <Heading section={section} />
         {section.image_url && (
           <div className="arch-soft mt-8 overflow-hidden border border-border">
-            <Image
+            <img
               src={section.image_url}
               alt={section.title ?? ""}
-              className="h-[240px] w-full sm:h-[320px]"
-              fittingType="fill"
+              loading="lazy"
+              className="h-[240px] w-full object-cover sm:h-[320px]"
             />
           </div>
         )}
@@ -106,7 +105,7 @@ function FeaturedBlock({ section, featured }: Props) {
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((salon) => (
               <li key={salon.salon_id}>
-                <SectionCard
+                <SalonCard
                   salon={{
                     slug: salon.slug,
                     name: salon.name,

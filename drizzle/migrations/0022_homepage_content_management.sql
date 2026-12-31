@@ -183,7 +183,7 @@ begin
     ('featured_salons', 'سالن‌های منتخب', 'چند سالن، انتخاب‌شده توسط تیم SalonOS', 'فهرست کامل سالن‌ها در صفحه مستقل سالن‌ها است.', 5, '{"limit":3,"allHref":"/salons","allLabel":"دیدن همه سالن‌ها"}'),
     ('activation', 'ثبت سالن در SalonOS', 'از ثبت‌نام تا فعال‌سازی، در چند دقیقه', 'اطلاعات سالن را وارد کنید، مدارک را بفرستید و بعد از تأیید، پنل شما فعال می‌شود.', 6, '{"steps":[{"title":"ثبت‌نام","note":"نام سالن، شهر و شماره تماس"},{"title":"تکمیل اطلاعات","note":"خدمات، متخصص و ساعت کاری"},{"title":"تأیید و فعال‌سازی","note":"بررسی توسط تیم SalonOS"}]}'),
     ('pwa', 'نصب روی گوشی و کامپیوتر', 'بدون فروشگاه اپ، همیشه در دسترس', 'SalonOS یک وب‌اپ نصب‌شدنی است؛ روی اندروید و ویندوز از مرورگر نصب می‌شود.', 7, '{"items":[{"title":"اندروید","note":"منوی مرورگر ← افزودن به صفحه اصلی"},{"title":"ویندوز","note":"آیکن نصب در نوار آدرس کروم یا اِج"}]}'),
-    ('final_cta', 'همین حالا شروع کنید', null, 'سالن خود را در SalonOS ثبت کنید یا سالن‌های فعال را ببینید.', 8, '{"primaryLabel":"ثبت سالن","primaryHref":"/salons/new","secondaryLabel":"دیدن سالن‌ها","secondaryHref":"/salons"}')
+    ('final_cta', 'همین حالا شروع کنید', null, 'سالن خود را در SalonOS ثبت کنید یا سالن‌های فعال را ببینید.', 8, '{"primaryLabel":"ثبت سالن","primaryHref":"/auth?next=salon-register","secondaryLabel":"دیدن سالن‌ها","secondaryHref":"/salons"}')
   ) as s(kind, title, subtitle, body, sort, data)
   cross join (values (v_pub), (v_draft)) as v(id);
 

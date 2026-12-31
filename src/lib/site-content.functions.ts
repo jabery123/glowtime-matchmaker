@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { MAX_ITEMS, SECTION_KINDS } from "./site-sections";
@@ -31,9 +33,20 @@ const data = z
   })
   .strict();
 
+function createPublicSupabaseClient() {
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) {
+    throw new Error("SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are required.");
+  }
+  return createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 /** The published homepage; safe for every visitor. */
-export const getPublishedHome = createServerFn({ method: "GET" }).handler(async ({ context }) =>
-  loadPublishedHome(context.supabase),
+export const getPublishedHome = createServerFn({ method: "GET" }).handler(async () =>
+  loadPublishedHome(createPublicSupabaseClient()),
 );
 
 /** The draft and the version history; null unless the caller is a platform admin. */
@@ -46,7 +59,9 @@ export const addHomeSection = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ kind: z.enum(SECTION_KINDS), title: z.string().max(160).optional() }).parse(d),
   )
-  .handler(async ({ data: input, context }) => createSection(context.supabase, input));
+  .handler(async ({ data: input, context }) =>
+    createSection(context.supabase, { kind: input.kind, title: input.title ?? null }),
+  );
 
 export const saveHomeSection = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

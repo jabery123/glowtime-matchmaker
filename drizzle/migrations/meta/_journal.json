@@ -148,6 +148,13 @@
       "when": 1798673991010,
       "tag": "0020_crm_customer_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798760392010,
+      "tag": "0022_homepage_content_management",
+      "breakpoints": true
     }
   ]
 }

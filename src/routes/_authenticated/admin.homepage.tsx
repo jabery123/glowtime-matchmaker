@@ -19,7 +19,7 @@ import {
   saveFeaturedSalons,
   saveHomeSection,
 } from "@/lib/site-content.functions";
-import type { HomeSection, SiteResult } from "@/lib/site-content.server";
+import type { HomeSection, HomeSectionChanges, SiteResult } from "@/lib/site-content.server";
 
 export const Route = createFileRoute("/_authenticated/admin/homepage")({
   head: () => ({
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/admin/homepage")({
   component: AdminHomepage,
 });
 
-const RESULT_ERROR: Record<string, string> = {
+const RESULT_ERROR: Record<Extract<SiteResult, { ok: false }>["reason"], string> = {
   forbidden: "این کار فقط برای مدیر مرکزی مجاز است.",
   invalid: "اطلاعات وارد‌شده معتبر نیست.",
   failed: "ذخیره نشد. دوباره تلاش کنید.",
@@ -65,7 +65,7 @@ function AdminHomepage() {
   };
   const after = (result: SiteResult) => {
     if (!result.ok) {
-      toast.error(RESULT_ERROR[result.reason] ?? RESULT_ERROR.failed);
+      toast.error(RESULT_ERROR[result.reason] ?? RESULT_ERROR["failed"]);
       return;
     }
     toast.success("ذخیره شد.");
@@ -82,7 +82,7 @@ function AdminHomepage() {
     mutationFn: publish,
     onSuccess: (result) => {
       if (!result.ok) {
-        toast.error(RESULT_ERROR[result.reason] ?? RESULT_ERROR.failed);
+        toast.error(RESULT_ERROR[result.reason] ?? RESULT_ERROR["failed"]);
         return;
       }
       toast.success("نسخه تأییدشده منتشر شد.");
@@ -94,7 +94,7 @@ function AdminHomepage() {
     mutationFn: restore,
     onSuccess: (result) => {
       if (!result.ok) {
-        toast.error(RESULT_ERROR[result.reason] ?? RESULT_ERROR.failed);
+        toast.error(RESULT_ERROR[result.reason] ?? RESULT_ERROR["failed"]);
         return;
       }
       toast.success("نسخه قبلی در پیش‌نویس بازگردانی شد. برای انتشار، دوباره منتشر کنید.");
@@ -104,14 +104,18 @@ function AdminHomepage() {
 
   if (isError) return <Message text="بارگذاری نشد. صفحه را دوباره باز کنید." />;
   if (isPending) return <Message text="در حال بارگذاری…" />;
-  if (data === null) return <Message text="این بخش فقط برای مدیر مرکزی SalonOS است." />;
+  if (data == null) return <Message text="این بخش فقط برای مدیر مرکزی SalonOS است." />;
 
   const sections = data.sections;
   const move = (index: number, direction: -1 | 1) => {
     const next = [...sections];
     const target = index + direction;
     if (target < 0 || target >= next.length) return;
-    [next[index], next[target]] = [next[target], next[index]];
+    const current = next[index];
+    const adjacent = next[target];
+    if (!current || !adjacent) return;
+    next[index] = adjacent;
+    next[target] = current;
     ordering.mutate({ data: { ids: next.map((section) => section.id) } });
   };
 
@@ -362,7 +366,7 @@ function AdminHomepage() {
   );
 }
 
-type Changes = Parameters<typeof saveHomeSection>[0]["data"]["changes"];
+type Changes = HomeSectionChanges;
 
 function SectionForm({
   section,
@@ -391,8 +395,10 @@ function SectionForm({
       .filter(Boolean)
       .slice(0, 8)
       .map((line) => {
-        const parts = line.split("|");
-        return { title: parts[0].trim(), note: parts.slice(1).join("|").trim() || undefined };
+        const [rawTitle = "", ...noteParts] = line.split("|");
+        const title = rawTitle.trim();
+        const note = noteParts.join("|").trim();
+        return { title, ...(note ? { note } : {}) };
       });
 
   return (

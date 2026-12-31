@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -50,13 +49,12 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const { services, cities, home, preview } = Route.useLoaderData();
-  const [city, setCity] = useState("");
-  const [service, setService] = useState("");
-
+  const navigate = useNavigate();
   const onSearch = (next: { city: string; service: string }) => {
-    setCity(next.city);
-    setService(next.service);
-    document.getElementById("featured-salons")?.scrollIntoView({ behavior: "smooth" });
+    void navigate({
+      to: "/salons",
+      search: { city: next.city || undefined, service: next.service || undefined },
+    });
   };
 
   return (
@@ -80,14 +78,6 @@ function HomePage() {
           home.sections.map((section) => (
             <HomeSectionBlock key={section.id} section={section} featured={home.featured} />
           ))
-        )}
-        {(city || service) && (
-          <p className="mx-auto max-w-6xl px-5 pb-10 text-center text-xs text-brand-muted">
-            فیلترها را در صفحه سالن‌ها ببینید:{" "}
-            <Link to="/salons" className="font-medium text-brand-gold-deep">
-              فهرست کامل سالن‌ها
-            </Link>
-          </p>
         )}
       </main>
       <SiteFooter />
