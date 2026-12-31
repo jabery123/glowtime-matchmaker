@@ -172,7 +172,7 @@ function CustomerPage() {
                   <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>{jalaliDateTime(n.createdAt)}</span>
                     <span className="flex gap-2">
-                      {n.mine && (
+                      {(n.mine || data.canManageNotes) && (
                         <button
                           type="button"
                           className="font-bold text-primary"
