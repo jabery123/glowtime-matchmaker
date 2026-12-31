@@ -59,11 +59,11 @@ INSERT INTO public.salon_customers (salon_id, phone_key, display_name, user_id, 
 SELECT k.salon_id, k.phone_key,
        (SELECT b.customer_name FROM public.bookings b
          WHERE b.salon_id = k.salon_id AND public.crm_phone_key(b.customer_phone) = k.phone_key
-         ORDER BY b.created_at DESC LIMIT 1),
+         ORDER BY b.created_at DESC, b.day DESC, b.id LIMIT 1),
        (SELECT b.customer_user_id FROM public.bookings b
          WHERE b.salon_id = k.salon_id AND public.crm_phone_key(b.customer_phone) = k.phone_key
            AND b.customer_user_id IS NOT NULL
-         ORDER BY b.created_at DESC LIMIT 1),
+         ORDER BY b.created_at DESC, b.day DESC, b.id LIMIT 1),
        k.first_at
   FROM (SELECT salon_id, public.crm_phone_key(customer_phone) AS phone_key, min(created_at) AS first_at
           FROM public.bookings

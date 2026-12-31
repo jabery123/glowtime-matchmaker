@@ -122,6 +122,8 @@ const fp = async () =>
   select b::text t from bookings b union all select i::text from booking_items i union all
   select m::text from salon_members m) x`)
   ).rows[0].v;
+// Same created_at on every test booking: "latest" must still be decided (by day), never by chance.
+await su(`update bookings set created_at = '2026-12-01T00:00:00Z' where code like 'CRM%'`);
 const before = await fp();
 await apply(files.find((f) => f.startsWith("0020")));
 console.log("applied 0000-0020");
