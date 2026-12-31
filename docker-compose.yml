@@ -7,6 +7,8 @@ services:
         # Do not use legacy VITE_* values that may be stale or truncated in deployment secrets.
         VITE_SUPABASE_URL: ${SUPABASE_URL}
         VITE_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+        # This compose file is used by the preview-only Arvan deployment workflow.
+        VITE_SALONOS_FEATURES: crm
     image: salonos:arvan-vps
     container_name: salonos
     restart: unless-stopped
