@@ -1,6 +1,6 @@
 # مدیریت صفحه اصلی (فاز ۱)
 
-شاخه: `task/phase1-homepage-content-management` از `preview/salonos-orchid-integration`.
+شاخه مبنای یکپارچه: `integration/phase1-pr22-pr23`؛ این قابلیت از PR23 در PR24 یکپارچه شده است.
 
 ## چه چیزی ساخته شد
 
@@ -19,5 +19,5 @@
 
 ## اجرا نشده
 
-`bunx vitest run`، `bun run lint`، `bun run build` و `drizzle-kit generate` اجرا نشدند.
+CI شاخه یکپارچه PR24 روی HEAD `648662b468193de2d38142db21d304c2ad23e79e` موفق است (Vitest، Build، TypeScript، PGlite contract checks و ESLint فایل‌های تغییرکرده). تست مستقل Migration 0022/RLS/RPC و پذیرش مرورگر هنوز اجرا نشده‌اند.
 Migration 0022 روی هیچ محیطی اجرا نشده است. پس از اجرا تایپ‌های Supabase باید بازتولید شوند.
