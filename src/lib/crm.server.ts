@@ -188,7 +188,11 @@ export async function addCustomerNote(
 }
 
 /** Resolve visibility first, then distinguish a visible but non-editable note from a missing note. */
-async function canChangeNote(db: Db, noteId: string, me: string): Promise<"allowed" | "forbidden" | "not_found"> {
+async function canChangeNote(
+  db: Db,
+  noteId: string,
+  me: string,
+): Promise<"allowed" | "forbidden" | "not_found"> {
   const { data: note, error } = await db
     .from("salon_customer_notes")
     .select("id, salon_id, author_user_id")
