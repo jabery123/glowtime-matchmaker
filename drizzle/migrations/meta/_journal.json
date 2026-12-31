@@ -148,6 +148,13 @@
       "when": 1798673991010,
       "tag": "0020_crm_customer_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798760391010,
+      "tag": "0021_booking_capacity_cleanup_customer_overlap",
+      "breakpoints": true
     }
   ]
 }
