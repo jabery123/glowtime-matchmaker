@@ -229,11 +229,7 @@ export async function editCustomerNote(
 }
 
 /** Delete a note (its author, or a manager of the salon). */
-export async function removeCustomerNote(
-  db: Db,
-  noteId: string,
-  me: string,
-): Promise<NoteResult> {
+export async function removeCustomerNote(db: Db, noteId: string, me: string): Promise<NoteResult> {
   const permission = await canChangeNote(db, noteId, me);
   if (permission !== "allowed") return { ok: false, reason: permission };
   const { data, error } = await db
