@@ -144,7 +144,11 @@ function AdminHomepage() {
       </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <Link to="/" search={{ preview: "draft" }} className="rounded-full border px-4 py-2 text-xs font-bold">
+        <Link
+          to="/"
+          search={{ preview: "draft" }}
+          className="rounded-full border px-4 py-2 text-xs font-bold"
+        >
           پیش‌نمایش پیش‌نویس
         </Link>
         <Button

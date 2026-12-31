@@ -50,9 +50,7 @@ export type SiteVersion = {
   published_at: string | null;
 };
 
-export type SiteResult =
-  | { ok: true }
-  | { ok: false; reason: "forbidden" | "invalid" | "failed" };
+export type SiteResult = { ok: true } | { ok: false; reason: "forbidden" | "invalid" | "failed" };
 
 type SectionChangeItem = { title: string; note?: string | undefined };
 type SectionChangeData = {
@@ -243,7 +241,11 @@ export async function updateSection(
     const steps = Array.isArray(input.changes.data.steps)
       ? input.changes.data.steps.slice(0, MAX_ITEMS)
       : undefined;
-    patch["data"] = { ...input.changes.data, ...(items ? { items } : {}), ...(steps ? { steps } : {}) };
+    patch["data"] = {
+      ...input.changes.data,
+      ...(items ? { items } : {}),
+      ...(steps ? { steps } : {}),
+    };
   }
   if (Object.keys(patch).length === 0) return { ok: false, reason: "invalid" };
   const { error } = await db(client).from("site_sections").update(patch).eq("id", input.id);

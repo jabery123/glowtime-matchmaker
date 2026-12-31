@@ -70,7 +70,10 @@ function HomePage() {
         {home.sections.length === 0 ? (
           <section className="mx-auto max-w-6xl px-5 py-16 text-center">
             <p className="text-sm text-brand-muted">محتوای صفحه اصلی هنوز منتشر نشده است.</p>
-            <Link to="/salons" className="mt-4 inline-block text-sm font-medium text-brand-gold-deep">
+            <Link
+              to="/salons"
+              className="mt-4 inline-block text-sm font-medium text-brand-gold-deep"
+            >
               دیدن همه سالن‌ها
             </Link>
           </section>

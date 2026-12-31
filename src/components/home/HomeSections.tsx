@@ -29,7 +29,9 @@ function Heading({ section, centered = false }: { section: HomeSection; centered
         </h2>
       )}
       {section.subtitle && (
-        <p className="mt-3 max-w-2xl text-[13.5px] leading-8 text-brand-muted">{section.subtitle}</p>
+        <p className="mt-3 max-w-2xl text-[13.5px] leading-8 text-brand-muted">
+          {section.subtitle}
+        </p>
       )}
     </div>
   );
@@ -86,7 +88,10 @@ function FeaturedBlock({ section, featured }: Props) {
   const limit = Math.min(section.data.limit ?? 3, featured.length);
   const shown = featured.slice(0, limit);
   return (
-    <section id="featured-salons" className="border-y border-border/70 bg-brand-sand/40 py-14 md:py-20">
+    <section
+      id="featured-salons"
+      className="border-y border-border/70 bg-brand-sand/40 py-14 md:py-20"
+    >
       <div className={shell}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <Heading section={section} />
@@ -130,7 +135,9 @@ function FinalBlock({ section }: { section: HomeSection }) {
     <section id="final-cta" className="bg-brand-plum py-16 text-brand-cream md:py-20">
       <div className={cn(shell, "text-center")}>
         {section.title && (
-          <h2 className="text-[26px] font-semibold leading-[1.4] sm:text-[32px]">{section.title}</h2>
+          <h2 className="text-[26px] font-semibold leading-[1.4] sm:text-[32px]">
+            {section.title}
+          </h2>
         )}
         {(section.subtitle ?? section.body) && (
           <p className="mx-auto mt-3 max-w-xl text-[13.5px] leading-8 text-brand-cream/65">
