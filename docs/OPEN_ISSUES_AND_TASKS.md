@@ -16,8 +16,10 @@
 | SCH-002 | مرز cleanup اختصاصی متخصص/خدمت و پنجره کاری | 1 | P0 | Verified | SCH-001 | ChatGPT/Hark | duration 20 + cleanup 5 → busy_end 10:25؛ شروع 10:25 مجاز؛ cleanup خارج شیفت رد شود | e3e540d |
 | DB-001 | هم‌راستاسازی trigger ساعت سالن با busy_end | 1 | P1 | Pending Approval | Migration جدید و تأیید مالک | ChatGPT/Hark | trigger در DB نیز busy_end را داخل ساعت سالن enforce کند | Staging trigger audit |
 | BOOK-001 | تست اتمیک رزرو مهمان/مشتری و race condition | 1 | P0 | Blocked | کلید Staging چرخانده شود؛ STAGING_DATABASE_URL لازم است | ChatGPT/Hark | دو درخواست متعارض هم‌زمان حداکثر یک رزرو معتبر بسازند و فقط یک رزرو ثبت شود | exclusion constraint / PR #16 |
+| CONS-001 | یکپارچه‌سازی شاخه‌ها و پاک‌سازی مخزن | 0 | P0 | In Progress (PR نهایی Draft) | بازبینی و مجوز مالک برای ادغام به Preview | ChatGPT/Hark | یک شاخه یکپارچه؛ PRهای جایگزین‌شده بسته؛ شاخه‌های تکراری با Tag آرشیوی حذف؛ سند مادر بند 0 | `integration/salonos-clean-consolidated` |
+| DB-002 | افق رزرو و حداقل فاصله تا نوبت در دیتابیس | 1 | P2 | Pending Approval | تصمیم مالک و Migration جدید | ChatGPT/Hark | ستون‌ها و قید بازه و اتصال به داشبورد راه‌اندازی و موتور | `docs/schema-proposals/proposal-booking-horizon-and-lead.sql` (از PR #15) |
 | SEC-001 | بررسی RLS خاموش جدول drizzle.__drizzle_migrations | 0 | P0 | Verified (read-only; no exposure found) | بررسی schema exposure و tooling | ChatGPT/Supabase | schema USAGE و table SELECT privilege برای anon/authenticated false؛ ACL جدول فقط postgres؛ بدون تغییر DB | Staging catalog 2026-12-30 |
-| SEC-002 | Audit توابع SECURITY DEFINER و search_path | 0 | P1 | In Progress | فهرست advisor و تست role | ChatGPT/Supabase | 58 تابع فهرست شدند؛ 4 anon، 44 authenticated، 10 internal/service-only؛ همه search_path ثابت؛ مورد باز: `is_own_specialist` فاقد شرط عضویت فعال و در 4 policy خواندن داده متخصص استفاده شده؛ اصلاح/تست role pending | Supabase security issues + catalog read-only 2026-12-30 |
+| SEC-002 | Audit توابع SECURITY DEFINER و search_path | 0 | P1 | In Progress (اصلاح `is_own_specialist` در شاخه یکپارچه؛ 0019 اعمال نشده) | تأیید مالک برای اعمال 0019 روی Staging | ChatGPT/Hark | 58 تابع فهرست شدند؛ همه search_path ثابت؛ `is_own_specialist` فقط عضویت فعال (`status=active` و `member_is_me`) را می‌پذیرد؛ PGlite `check-0019.mjs` 13/13 | PR #18 → `integration/salonos-clean-consolidated`؛ `drizzle/migrations/0019_active_specialist_read_access.sql` |
 | SEC-003 | Leaked Password Protection در Auth | 0 | P2 | Pending Approval | تصمیم مالک و ارزیابی اثر | Supabase | تنظیم فقط پس از تأیید جداگانه تغییر کند | Supabase advisor |
 | SEC-007 | چرخش کلید محرمانه Staging و حذف گزارش Actions افشاشده | 0 | P0 | Deferred by Owner (temporary risk accepted) | تصمیم مالک؛ پیش از داده واقعی/Production اجباری | Owner / Supabase / GitHub | کلید قبلی revoke؛ `SALONOS_ENV` با کلید جدید؛ run 52560310655 حذف؛ Preview فقط پس از به‌روزرسانی secret redeploy شود | run 52560310655 / workflow staging-e2e |
 | AUTH-001 | تثبیت سیاست OTP غیراجباری تا اتصال SMS | 0 | P0 | Verified | تصمیم مالک و Staging setting false | ChatGPT | اسناد مرجع عدم قفل نقش‌ها را یکسان بیان کنند | Staging 2026-12-29 |
@@ -27,10 +29,10 @@
 | PH1-002 | تست tenant isolation با دو سالن | 1 | P0 | In Progress | تکمیل browser و ماتریس RLS | ChatGPT/Hark | هیچ read/write بین سالن‌ها؛ RLS و RPC در همه مسیرهای حساس تست شوند | API suite run 52560310655؛ migrations 0009–0018 |
 | PH1-003 | enforce ظرفیت منابع/ایستگاه‌ها | 1 | P1 | Pending Approval | تصمیم مدل منابع و رزرو اتمیک | ChatGPT/Hark یا Base44 | ظرفیت اتاق/صندلی/تخت در پیشنهاد و RPC یکسان enforce شود | stations موجود؛ engine ناقص |
 | PH1-004 | تست تقویم شمسی، موبایل و RTL | 1 | P1 | Blocked | پیش‌نیازهای امن اجرای browser workflow و دسترسی تست | ChatGPT / Browser | مسیرهای اصلی در موبایل و RTL بدون overflow/تاریخ اشتباه | PR #2/#5/#13 |
-| OPS-001 | حذف وابستگی build/auth اجباری به Lovable | 0 | P1 | Verified (PR #17; unmerged) | CI روی شاخه task | ChatGPT | نصب، build و auth بدون SDK/config/preview broker Lovable؛ حفظ خروجی Docker و native Supabase OAuth | PR #17؛ CI run 52645610543 |
+| OPS-001 | حذف وابستگی build/auth اجباری به Lovable | 0 | P1 | Completed (PR #17 در Preview ادغام شد، 2026-12-30 00:52 UTC) | — | ChatGPT | نصب، build و auth بدون SDK/config/preview broker Lovable؛ حفظ خروجی Docker و native Supabase OAuth | PR #17؛ Preview `27e9443`؛ Deploy run 52649585863 |
 | PH2-001 | اتصال پنل SMS و OTP واقعی | 2 | P1 | Blocked | انتخاب/دسترسی ارائه‌دهنده پیامک | ChatGPT/Hark | ارسال/تأیید/محدودسازی/بازیابی؛ تا آن زمان OTP اجباری نشود | PR #14 research |
 | PH2-002 | بیعانه، پرداخت، استرداد و حسابداری | 2 | P1 | Pending Approval | قرارداد سالن و درگاه هر سالن | ChatGPT/Base44 | پرداخت اتمیک، webhook idempotent، دفتر مالی قابل تطبیق | هنوز پیاده‌سازی نشده |
-| PH3-001 | CRM، پرونده مشتری، وفاداری و لیست انتظار | 3 | P2 | Pending Approval | تکمیل Phase 1/2 و سیاست حریم خصوصی | ابزار توسعه مستقل با تأیید مالک | داده tenant-scoped، consent و history audit | هنوز پیاده‌سازی نشده |
+| PH3-001 | CRM، پرونده مشتری، وفاداری و لیست انتظار | 3 | P2 | In Progress (پایه پیاده‌سازی‌شده ولی غیرفعال: پرچم `crm`؛ Migration 0020 اعمال نشده) | اعمال 0020 با مجوز مالک، پذیرش مرورگر، سیاست حریم خصوصی/consent | ChatGPT/Hark | داده tenant-scoped، consent و history audit | `salon_customers`، سوابق از رزرو واقعی، یادداشت خصوصی پذیرش، صفحات `/panel/$slug/customers`؛ PGlite 48/48، API محلی 23/23؛ وفاداری، لیست انتظار و نظرسنجی ساخته نشده |
 | PH3-002 | نظرات واقعی، گالری و دایرکتوری | 3 | P2 | Pending Approval | رزرو تأییدشده و storage policy | ابزار توسعه مستقل با تأیید مالک | فقط مشتری مراجعه‌کرده نظر بدهد؛ تصاویر امن و واقعی | هنوز پیاده‌سازی نشده |
 
 
@@ -87,5 +89,6 @@
 - **وضعیت:** Pending
 - **وابستگی:** ADM-02 و تعریف معیارهای عملیاتی
 - **ابزار مناسب:** ChatGPT؛ ابزار UI بیرونی فقط در صورت تأیید صریح مالک و بدون وابستگی runtime/build
-- **معیار پذیرش:** نمای مدیریتی سالن‌های فعال، در انتظار، نیازمند تکمیل، رد/تعلیق و مسیر ورود به پرونده هر سالن؛ KPIها فقط از داده معتبر محاسبه شوند.
+- **معیار پذیرش:** نمای مدیریتی سالن‌های فعال، در انتظار، نیازمند تکمیل، رد/تعلیق و مسیر ورود به پرونده هر سالن؛ KPIها فقط از داده معتبر محاسبه شوند؛ راهنمای کوتاه عملیاتی مالک (URL ورود، روش احراز هویت، صف تأیید، سالن‌های فعال، بازیابی امن رمز؛ بدون درج secret).
+- **نگاشت شناسه‌های قدیمی:** ADMIN-001/ADM-001 → ADM-01؛ ADMIN-002/ADM-002 → ADM-02؛ ADMIN-003..005/ADM-003/ADM-004(مشتریان) → ADM-03؛ ADM-005 (داشبورد) و ADM-004 (راهنما) → ADM-04.
 - **لینک:** `src/routes/_authenticated/admin.index.tsx`

@@ -41,12 +41,13 @@ jobs:
         env:
           SALONOS_ENV: ${{ secrets.SALONOS_ENV }}
           DEPLOY_BRANCH: ${{ github.ref_name }}
+          DEPLOY_SHA: ${{ github.sha }}
         with:
           host: ${{ secrets.ARVAN_HOST }}
           username: ${{ secrets.ARVAN_USER }}
           key: ${{ secrets.ARVAN_SSH_KEY }}
           passphrase: ${{ secrets.ARVAN_SSH_PASSPHRASE }}
-          envs: SALONOS_ENV,DEPLOY_BRANCH
+          envs: SALONOS_ENV,DEPLOY_BRANCH,DEPLOY_SHA
           command_timeout: 25m
           script: |
             set -eu
@@ -60,7 +61,13 @@ jobs:
             }
             cd /opt/salonos
             test -d .git
-            printf '%s\n' "$SALONOS_ENV" > .env.production
+            previous_commit="$(git rev-parse HEAD)"
+            previous_image_id="$(docker image inspect salonos:arvan-vps --format '{{.Id}}' 2>/dev/null || true)"
+            if [ -z "$previous_image_id" ]; then
+              echo "Refusing deployment: no previous VPS image is available for rollback."
+              exit 1
+            fi
+            printf '%s' "$SALONOS_ENV" > .env.production
             chmod 600 .env.production
             grep -q '^SUPABASE_URL=https://hafrlbsrjbusxciaidjb\.supabase\.co' .env.production || {
               echo "Refusing deployment: Staging SUPABASE_URL is missing or incorrect."
@@ -76,10 +83,49 @@ jobs:
               *) echo "Refusing deployment: unsupported Staging publishable key format."; exit 1 ;;
             esac
             unset publishable_key
+
+            rollback_deploy() {
+              echo "DEPLOY_ROLLBACK_COMMIT=$previous_commit"
+              git reset --hard "$previous_commit"
+              if [ -n "$previous_image_id" ]; then
+                docker image tag "$previous_image_id" salonos:arvan-vps
+                docker compose --env-file .env.production up -d --no-build --force-recreate --remove-orphans
+                for rollback_attempt in $(seq 1 12); do
+                  rollback_status="$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/ || true)"
+                  if [ "$rollback_status" -ge 200 ] && [ "$rollback_status" -lt 400 ]; then
+                    echo "ROLLBACK_HEALTH=healthy"
+                    return 0
+                  fi
+                  sleep 5
+                done
+                echo "ROLLBACK_HEALTH=failed"
+                docker compose --env-file .env.production logs --tail=100 salonos
+                return 1
+              fi
+              echo "ROLLBACK_UNAVAILABLE=no previous Docker image existed"
+              docker compose --env-file .env.production stop salonos || true
+              return 1
+            }
+
             git fetch origin "+refs/heads/$DEPLOY_BRANCH:refs/remotes/origin/$DEPLOY_BRANCH"
             git reset --hard "origin/$DEPLOY_BRANCH"
-            docker compose --env-file .env.production build --no-cache
-            docker compose --env-file .env.production up -d --remove-orphans
+            actual_commit="$(git rev-parse HEAD)"
+            if [ "$actual_commit" != "$DEPLOY_SHA" ]; then
+              echo "Refusing deployment: fetched commit does not match workflow commit."
+              rollback_deploy || true
+              exit 1
+            fi
+            echo "DEPLOY_COMMIT=$actual_commit"
+            if ! docker compose --env-file .env.production build --no-cache; then
+              echo "Image build failed; restoring the previous release."
+              rollback_deploy || true
+              exit 1
+            fi
+            if ! docker compose --env-file .env.production up -d --remove-orphans; then
+              echo "Container startup failed; restoring the previous release."
+              rollback_deploy || true
+              exit 1
+            fi
             healthy=0
             for attempt in $(seq 1 36); do
               status="$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/ || true)"
@@ -93,8 +139,11 @@ jobs:
             docker compose --env-file .env.production ps
             if [ "$healthy" -ne 1 ]; then
               docker compose --env-file .env.production logs --tail=100 salonos
+              rollback_deploy || true
               exit 1
             fi
+            printf '%s\n' "$actual_commit" > /opt/salonos/.last-good-commit
+            echo "DEPLOY_SUCCESS_COMMIT=$actual_commit"
             if systemctl is-active --quiet nginx; then
               echo "NGINX_STATUS=active"
             else

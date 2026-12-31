@@ -24,11 +24,14 @@ import { Route as AuthenticatedPanelRegisterRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminSalonsSalonIdRouteImport } from './routes/_authenticated/admin.salons.$salonId'
 import { Route as AuthenticatedPanelSlugBookingsRouteImport } from './routes/_authenticated/panel.$slug_.bookings'
 import { Route as AuthenticatedPanelSlugCatalogRouteImport } from './routes/_authenticated/panel.$slug_.catalog'
+import { Route as AuthenticatedPanelSlugCustomersRouteImport } from './routes/_authenticated/panel.$slug_.customers'
 import { Route as AuthenticatedPanelSlugHoursRouteImport } from './routes/_authenticated/panel.$slug_.hours'
 import { Route as AuthenticatedPanelSlugMembersRouteImport } from './routes/_authenticated/panel.$slug_.members'
 import { Route as AuthenticatedPanelSlugOnboardingRouteImport } from './routes/_authenticated/panel.$slug_.onboarding'
 import { Route as AuthenticatedPanelSlugPricesRouteImport } from './routes/_authenticated/panel.$slug_.prices'
 import { Route as AuthenticatedPanelSlugStaffRouteImport } from './routes/_authenticated/panel.$slug_.staff'
+import { Route as AuthenticatedPanelSlugWalkInRouteImport } from './routes/_authenticated/panel.$slug_.walk-in'
+import { Route as AuthenticatedPanelSlugCustomersCustomerIdRouteImport } from './routes/_authenticated/panel.$slug_.customers_.$customerId'
 import { Route as AuthenticatedPanelSlugSpecialistSpecialistIdRouteImport } from './routes/_authenticated/panel.$slug_.specialist.$specialistId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -110,6 +113,12 @@ const AuthenticatedPanelSlugCatalogRoute =
     path: '/panel/$slug/catalog',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPanelSlugCustomersRoute =
+  AuthenticatedPanelSlugCustomersRouteImport.update({
+    id: '/panel/$slug_/customers',
+    path: '/panel/$slug/customers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPanelSlugHoursRoute =
   AuthenticatedPanelSlugHoursRouteImport.update({
     id: '/panel/$slug_/hours',
@@ -140,6 +149,18 @@ const AuthenticatedPanelSlugStaffRoute =
     path: '/panel/$slug/staff',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPanelSlugWalkInRoute =
+  AuthenticatedPanelSlugWalkInRouteImport.update({
+    id: '/panel/$slug_/walk-in',
+    path: '/panel/$slug/walk-in',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPanelSlugCustomersCustomerIdRoute =
+  AuthenticatedPanelSlugCustomersCustomerIdRouteImport.update({
+    id: '/panel/$slug_/customers_/$customerId',
+    path: '/panel/$slug/customers/$customerId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPanelSlugSpecialistSpecialistIdRoute =
   AuthenticatedPanelSlugSpecialistSpecialistIdRouteImport.update({
     id: '/panel/$slug_/specialist/$specialistId',
@@ -162,11 +183,14 @@ export interface FileRoutesByFullPath {
   '/admin/salons/$salonId': typeof AuthenticatedAdminSalonsSalonIdRoute
   '/panel/$slug/bookings': typeof AuthenticatedPanelSlugBookingsRoute
   '/panel/$slug/catalog': typeof AuthenticatedPanelSlugCatalogRoute
+  '/panel/$slug/customers': typeof AuthenticatedPanelSlugCustomersRoute
   '/panel/$slug/hours': typeof AuthenticatedPanelSlugHoursRoute
   '/panel/$slug/members': typeof AuthenticatedPanelSlugMembersRoute
   '/panel/$slug/onboarding': typeof AuthenticatedPanelSlugOnboardingRoute
   '/panel/$slug/prices': typeof AuthenticatedPanelSlugPricesRoute
   '/panel/$slug/staff': typeof AuthenticatedPanelSlugStaffRoute
+  '/panel/$slug/walk-in': typeof AuthenticatedPanelSlugWalkInRoute
+  '/panel/$slug/customers/$customerId': typeof AuthenticatedPanelSlugCustomersCustomerIdRoute
   '/panel/$slug/specialist/$specialistId': typeof AuthenticatedPanelSlugSpecialistSpecialistIdRoute
 }
 export interface FileRoutesByTo {
@@ -184,11 +208,14 @@ export interface FileRoutesByTo {
   '/admin/salons/$salonId': typeof AuthenticatedAdminSalonsSalonIdRoute
   '/panel/$slug/bookings': typeof AuthenticatedPanelSlugBookingsRoute
   '/panel/$slug/catalog': typeof AuthenticatedPanelSlugCatalogRoute
+  '/panel/$slug/customers': typeof AuthenticatedPanelSlugCustomersRoute
   '/panel/$slug/hours': typeof AuthenticatedPanelSlugHoursRoute
   '/panel/$slug/members': typeof AuthenticatedPanelSlugMembersRoute
   '/panel/$slug/onboarding': typeof AuthenticatedPanelSlugOnboardingRoute
   '/panel/$slug/prices': typeof AuthenticatedPanelSlugPricesRoute
   '/panel/$slug/staff': typeof AuthenticatedPanelSlugStaffRoute
+  '/panel/$slug/walk-in': typeof AuthenticatedPanelSlugWalkInRoute
+  '/panel/$slug/customers/$customerId': typeof AuthenticatedPanelSlugCustomersCustomerIdRoute
   '/panel/$slug/specialist/$specialistId': typeof AuthenticatedPanelSlugSpecialistSpecialistIdRoute
 }
 export interface FileRoutesById {
@@ -208,11 +235,14 @@ export interface FileRoutesById {
   '/_authenticated/admin/salons/$salonId': typeof AuthenticatedAdminSalonsSalonIdRoute
   '/_authenticated/panel/$slug_/bookings': typeof AuthenticatedPanelSlugBookingsRoute
   '/_authenticated/panel/$slug_/catalog': typeof AuthenticatedPanelSlugCatalogRoute
+  '/_authenticated/panel/$slug_/customers': typeof AuthenticatedPanelSlugCustomersRoute
   '/_authenticated/panel/$slug_/hours': typeof AuthenticatedPanelSlugHoursRoute
   '/_authenticated/panel/$slug_/members': typeof AuthenticatedPanelSlugMembersRoute
   '/_authenticated/panel/$slug_/onboarding': typeof AuthenticatedPanelSlugOnboardingRoute
   '/_authenticated/panel/$slug_/prices': typeof AuthenticatedPanelSlugPricesRoute
   '/_authenticated/panel/$slug_/staff': typeof AuthenticatedPanelSlugStaffRoute
+  '/_authenticated/panel/$slug_/walk-in': typeof AuthenticatedPanelSlugWalkInRoute
+  '/_authenticated/panel/$slug_/customers_/$customerId': typeof AuthenticatedPanelSlugCustomersCustomerIdRoute
   '/_authenticated/panel/$slug_/specialist/$specialistId': typeof AuthenticatedPanelSlugSpecialistSpecialistIdRoute
 }
 export interface FileRouteTypes {
@@ -232,11 +262,14 @@ export interface FileRouteTypes {
     | '/admin/salons/$salonId'
     | '/panel/$slug/bookings'
     | '/panel/$slug/catalog'
+    | '/panel/$slug/customers'
     | '/panel/$slug/hours'
     | '/panel/$slug/members'
     | '/panel/$slug/onboarding'
     | '/panel/$slug/prices'
     | '/panel/$slug/staff'
+    | '/panel/$slug/walk-in'
+    | '/panel/$slug/customers/$customerId'
     | '/panel/$slug/specialist/$specialistId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -254,11 +287,14 @@ export interface FileRouteTypes {
     | '/admin/salons/$salonId'
     | '/panel/$slug/bookings'
     | '/panel/$slug/catalog'
+    | '/panel/$slug/customers'
     | '/panel/$slug/hours'
     | '/panel/$slug/members'
     | '/panel/$slug/onboarding'
     | '/panel/$slug/prices'
     | '/panel/$slug/staff'
+    | '/panel/$slug/walk-in'
+    | '/panel/$slug/customers/$customerId'
     | '/panel/$slug/specialist/$specialistId'
   id:
     | '__root__'
@@ -277,11 +313,14 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/salons/$salonId'
     | '/_authenticated/panel/$slug_/bookings'
     | '/_authenticated/panel/$slug_/catalog'
+    | '/_authenticated/panel/$slug_/customers'
     | '/_authenticated/panel/$slug_/hours'
     | '/_authenticated/panel/$slug_/members'
     | '/_authenticated/panel/$slug_/onboarding'
     | '/_authenticated/panel/$slug_/prices'
     | '/_authenticated/panel/$slug_/staff'
+    | '/_authenticated/panel/$slug_/walk-in'
+    | '/_authenticated/panel/$slug_/customers_/$customerId'
     | '/_authenticated/panel/$slug_/specialist/$specialistId'
   fileRoutesById: FileRoutesById
 }
@@ -401,6 +440,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPanelSlugCatalogRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/panel/$slug_/customers': {
+      id: '/_authenticated/panel/$slug_/customers'
+      path: '/panel/$slug/customers'
+      fullPath: '/panel/$slug/customers'
+      preLoaderRoute: typeof AuthenticatedPanelSlugCustomersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/panel/$slug_/hours': {
       id: '/_authenticated/panel/$slug_/hours'
       path: '/panel/$slug/hours'
@@ -436,6 +482,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPanelSlugStaffRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/panel/$slug_/walk-in': {
+      id: '/_authenticated/panel/$slug_/walk-in'
+      path: '/panel/$slug/walk-in'
+      fullPath: '/panel/$slug/walk-in'
+      preLoaderRoute: typeof AuthenticatedPanelSlugWalkInRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/panel/$slug_/customers_/$customerId': {
+      id: '/_authenticated/panel/$slug_/customers_/$customerId'
+      path: '/panel/$slug/customers/$customerId'
+      fullPath: '/panel/$slug/customers/$customerId'
+      preLoaderRoute: typeof AuthenticatedPanelSlugCustomersCustomerIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/panel/$slug_/specialist/$specialistId': {
       id: '/_authenticated/panel/$slug_/specialist/$specialistId'
       path: '/panel/$slug/specialist/$specialistId'
@@ -456,11 +516,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminSalonsSalonIdRoute: typeof AuthenticatedAdminSalonsSalonIdRoute
   AuthenticatedPanelSlugBookingsRoute: typeof AuthenticatedPanelSlugBookingsRoute
   AuthenticatedPanelSlugCatalogRoute: typeof AuthenticatedPanelSlugCatalogRoute
+  AuthenticatedPanelSlugCustomersRoute: typeof AuthenticatedPanelSlugCustomersRoute
   AuthenticatedPanelSlugHoursRoute: typeof AuthenticatedPanelSlugHoursRoute
   AuthenticatedPanelSlugMembersRoute: typeof AuthenticatedPanelSlugMembersRoute
   AuthenticatedPanelSlugOnboardingRoute: typeof AuthenticatedPanelSlugOnboardingRoute
   AuthenticatedPanelSlugPricesRoute: typeof AuthenticatedPanelSlugPricesRoute
   AuthenticatedPanelSlugStaffRoute: typeof AuthenticatedPanelSlugStaffRoute
+  AuthenticatedPanelSlugWalkInRoute: typeof AuthenticatedPanelSlugWalkInRoute
+  AuthenticatedPanelSlugCustomersCustomerIdRoute: typeof AuthenticatedPanelSlugCustomersCustomerIdRoute
   AuthenticatedPanelSlugSpecialistSpecialistIdRoute: typeof AuthenticatedPanelSlugSpecialistSpecialistIdRoute
 }
 
@@ -474,11 +537,15 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminSalonsSalonIdRoute: AuthenticatedAdminSalonsSalonIdRoute,
   AuthenticatedPanelSlugBookingsRoute: AuthenticatedPanelSlugBookingsRoute,
   AuthenticatedPanelSlugCatalogRoute: AuthenticatedPanelSlugCatalogRoute,
+  AuthenticatedPanelSlugCustomersRoute: AuthenticatedPanelSlugCustomersRoute,
   AuthenticatedPanelSlugHoursRoute: AuthenticatedPanelSlugHoursRoute,
   AuthenticatedPanelSlugMembersRoute: AuthenticatedPanelSlugMembersRoute,
   AuthenticatedPanelSlugOnboardingRoute: AuthenticatedPanelSlugOnboardingRoute,
   AuthenticatedPanelSlugPricesRoute: AuthenticatedPanelSlugPricesRoute,
   AuthenticatedPanelSlugStaffRoute: AuthenticatedPanelSlugStaffRoute,
+  AuthenticatedPanelSlugWalkInRoute: AuthenticatedPanelSlugWalkInRoute,
+  AuthenticatedPanelSlugCustomersCustomerIdRoute:
+    AuthenticatedPanelSlugCustomersCustomerIdRoute,
   AuthenticatedPanelSlugSpecialistSpecialistIdRoute:
     AuthenticatedPanelSlugSpecialistSpecialistIdRoute,
 }

@@ -25,7 +25,7 @@ const catalogQuery = (slug: string) =>
     queryFn: () => getCatalog({ data: { slug } }),
   });
 
-export const Route = createFileRoute("/_authenticated/panel/$slug/walk-in")({
+export const Route = createFileRoute("/_authenticated/panel/$slug_/walk-in")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(catalogQuery(params.slug)),
   head: () => ({
     meta: [{ title: "ثبت نوبت حضوری | SalonOS" }, { name: "robots", content: "noindex" }],

@@ -6,6 +6,10 @@ const longDay = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
   month: "long",
   timeZone: "UTC",
 });
+const jalaliYear = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  year: "numeric",
+  timeZone: "UTC",
+});
 const weekdayName = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
   weekday: "short",
   timeZone: "UTC",
@@ -32,6 +36,12 @@ export const minutesText = (m: number) => {
   return rest === 0 ? `${faNumber(h)} ساعت` : `${faNumber(h)} ساعت و ${faNumber(rest)} دقیقه`;
 };
 export const jalaliLong = (day: string) => longDay.format(asDate(day));
+/** CRM date label with the Jalali year, without changing existing shared date labels. */
+export const jalaliLongWithYear = (day: string) =>
+  `${longDay.format(asDate(day))} ${jalaliYear.format(asDate(day))}`;
+/** Convert ASCII digits in a phone string to Persian digits without losing leading zeroes. */
+export const faDigits = (value: string) =>
+  value.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)] ?? d);
 export const jalaliParts = (day: string) => ({
   weekday: weekdayName.format(asDate(day)),
   day: dayOfMonth.format(asDate(day)),

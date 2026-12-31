@@ -6,7 +6,6 @@ import { OFFER_LIMITS } from "./offer-rules";
 import { cleanName, NAME_MAX, ZONES } from "./catalog-rules";
 import {
   changeBookingStatus,
-  listManagedSalons,
   loadDayBookings,
   loadSalonCatalog,
   loadSalonOffers,
@@ -17,11 +16,6 @@ import {
 } from "./panel.server";
 
 const slug = z.string().min(1).max(60);
-
-/** Salons the signed-in user manages. */
-export const getMySalons = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => listManagedSalons(context.supabase));
 
 /** Settings of one salon, or null when the caller does not manage it. */
 export const getSalonSettings = createServerFn({ method: "GET" })

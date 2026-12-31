@@ -3,12 +3,12 @@ name: Branch CI
 on:
   push:
     branches:
-      - integration/feature-stack-staging-0017
-      - mvp/launch-readiness
-      - base44/phase1-booking-operations
       - preview/salonos-orchid-integration
-      - task/remove-lovable-build-dependency
-      - integration/salonos-complete-baseline
+      - "integration/**"
+      - "task/**"
+  pull_request:
+    branches:
+      - preview/salonos-orchid-integration
   workflow_dispatch:
 
 permissions:
@@ -47,13 +47,22 @@ jobs:
       - name: TypeScript
         run: bunx tsc --noEmit -p .
 
+      # Applies the migration chain to PGlite (plain PostgreSQL with auth stand-ins, never a real
+      # database) and runs the contract checks of the latest migrations.
+      - name: Migration contract checks (PGlite)
+        run: |
+          mkdir -p /tmp/pgl && cd /tmp/pgl
+          npm install --no-save --package-lock=false @electric-sql/pglite@0.6.3 >/dev/null
+          for c in check-0018 check-0019 check-0020; do
+            cp "$GITHUB_WORKSPACE/docs/schema-proposals/$c.mjs" .
+            echo "== $c"
+            node "$c.mjs" "$GITHUB_WORKSPACE"
+          done
+
       - name: ESLint changed files
         shell: bash
         run: |
-          BASE_BRANCH="hark/staging-migrations"
-          if [ "$GITHUB_REF_NAME" = "base44/phase1-booking-operations" ] || [ "$GITHUB_REF_NAME" = "integration/salonos-complete-baseline" ] || [ "$GITHUB_REF_NAME" = "task/remove-lovable-build-dependency" ]; then
-            BASE_BRANCH="preview/salonos-orchid-integration"
-          fi
+          BASE_BRANCH="preview/salonos-orchid-integration"
           git fetch origin "$BASE_BRANCH"
           BASE="$(git merge-base HEAD FETCH_HEAD)"
           mapfile -t FILES < <(git diff --name-only --diff-filter=ACMR "$BASE"...HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' | grep -Ev '^(src/routeTree\.gen\.ts|src/integrations/supabase/types\.ts)$' || true)

@@ -3,7 +3,8 @@ import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@ta
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, ChevronRight, Phone } from "lucide-react";
 import { toast } from "sonner";
-import { nextStatuses, type BookingStatus } from "@/lib/booking-status";
+import { nextStatuses, STATUS_LABEL, type BookingStatus } from "@/lib/booking-status";
+import { isFeatureEnabled } from "@/lib/features";
 import { clock, faNumber, jalaliLong, shiftDay, tehranToday, toman } from "@/lib/format";
 import { getDayBookings, setBookingStatus } from "@/lib/panel.functions";
 import { cn } from "@/lib/utils";
@@ -14,14 +15,6 @@ const bookingsQuery = (slug: string, day: string) =>
     queryFn: () => getDayBookings({ data: { slug, day } }),
   });
 
-const STATUS_LABEL: Record<BookingStatus, string> = {
-  confirmed: "ثبت‌شده",
-  checked_in: "پذیرش شد",
-  in_progress: "در حال انجام",
-  completed: "انجام شد",
-  cancelled: "لغو شد",
-  no_show: "نیامد",
-};
 /** What the button that moves a visit to each status says. */
 const ACTION_LABEL: Record<BookingStatus, string> = {
   confirmed: "ثبت",
@@ -137,6 +130,15 @@ function BookingsPage() {
       >
         ثبت نوبت حضوری یا تلفنی
       </Link>
+      {isFeatureEnabled("crm") && (
+        <Link
+          to="/panel/$slug/customers"
+          params={{ slug }}
+          className="ms-2 mt-4 inline-flex rounded-full border bg-card px-4 py-2 text-sm font-bold hover:border-primary"
+        >
+          مشتریان سالن
+        </Link>
+      )}
 
       <nav
         className="mt-6 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"

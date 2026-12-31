@@ -1,11 +1,77 @@
 # SalonOS — PROJECT MASTER PLAN
 
 > **تنها مرجع معتبر وضعیت، اولویت‌ها و برنامه اجرایی پروژه.**
-> آخرین به‌روزرسانی: 2026-12-30
-> شاخه کاری این مأموریت: `task/remove-lovable-build-dependency` · PR #17 به `preview/salonos-orchid-integration` (باز، ادغام‌نشده)
-> شاخه مرجع تحویل: `release/salonos-phase1-handover`؛ این PR هنوز به شاخه تحویل یا `main` ادغام نشده است.
-> مبنای اولیه: `preview/salonos-orchid-integration` در `aff8c130a0a8bd733ace61d1e37e32ac4a411de5`
-> آرشیو تاریخچه: `archive/salonos-complete-history` · آخرین Commit آرشیو: `ffe2bfed4254dcea11b685b3c7d41bfb2141fadc` · 249 Commit record
+> آخرین به‌روزرسانی: 2026-12-31
+> شاخه مبنای واقعی توسعه و Preview: `preview/salonos-orchid-integration` (HEAD `27e9443`، Deploy run `52649585863` موفق).
+> شاخه یکپارچه‌سازی این مأموریت: `integration/salonos-clean-consolidated` → PR نهایی به Preview (Draft، ادغام نشده؛ ادغام به Preview Deploy خودکار VPS را اجرا می‌کند و فقط با مجوز مالک).
+> شاخه‌های `release/salonos-phase1-handover` و `integration/salonos-complete-baseline` فقط اسناد قدیمی‌تر دارند و کد آن‌ها از Preview عقب‌تر است (PR #17 در آن‌ها نیست)؛ مرجع کد نیستند.
+> آرشیو تاریخچه: `archive/salonos-complete-history` (حفظ می‌شود) · هر شاخه حذف‌شده یک Tag `archive/branch/<نام>` روی آخرین Commit خود دارد.
+
+## 0. وضعیت یکپارچه — 2026-12-31 (این بخش بر بخش‌های تاریخی پایین‌تر مقدم است)
+
+### 0.1 شاخه‌ها و PRها
+- PR #18 (SEC-002) و PR #19 (CRM) در شاخه یکپارچه ادغام شدند و PRهای جداگانه‌شان بسته می‌شوند؛ شاخه‌هایشان تا ادغام نهایی حفظ می‌شوند.
+- PRهای #1 تا #13: محتوای همه در Preview موجود است (Commitها جد مستقیم Preview هستند)؛ به‌عنوان جایگزین‌شده بسته شدند.
+- PR #15: کد داشبورد راه‌اندازی در Preview با نسخه جدیدتر موجود است؛ تنها دارایی یکتا (پیشنهاد افق رزرو و حداقل فاصله) در `docs/schema-proposals/proposal-booking-horizon-and-lead.sql` حفظ شد.
+- PR #14 (هویت موبایلی/OTP): ادغام کلی نمی‌شود؛ باز و در انتظار تصمیم مالک/فاز ۲ (بند 0.5).
+- PR #16 و #17 پیش‌تر ادغام شده‌اند.
+- اسناد شاخه‌های `release/salonos-phase1-handover` (۲۰ Commit سندی) و `integration/salonos-complete-baseline` (۴ Commit سندی) تطبیق داده شدند: الزامات پنل مدیر مرکزی آن‌ها (ADMIN-001..005 و ADM-001..006) همان محتوای ADM-01 تا ADM-04 در `docs/OPEN_ISSUES_AND_TASKS.md` و الحاقیه 2026-12-30 در `docs/PRODUCT_DECISIONS_AND_ROADMAP.md` است و نسخه Preview کامل‌تر و به‌روزتر است. تنها موارد افزوده‌شده: راهنمای عملیاتی مالک برای پنل مرکزی (در ADM-04) و نگاشت شناسه‌های قدیمی. وضعیت‌های قدیمی آن شاخه‌ها (مثلاً OPS-001 «Pending») منسوخ‌اند.
+
+- **پاک‌سازی شاخه‌ها (2026-12-31):** ۱۷ شاخه حذف شد و هر کدام Tag `archive/branch/<نام>` روی آخرین Commit خود دارد: `hark/phone-auth-role-panels`، `mvp/launch-readiness`، `integration/feature-stack-staging-0017`، `hark/staging-migrations`، `chatgpt/salon-registration-management`، `hark/membership-lifecycle`، `hark/account-password-recovery`، `hark/salon-operating-schedule`، `hark/customer-booking`، `hark/registration-onboarding`، `hark/specialist-self-service`، `fix/public-duration-leak`، `docs/ai-foundation-2026-12`، `task/remove-lovable-build-dependency`، `base44/phase1-booking-operations`، `chatgpt-access-test-2026-12-16`، `base44/phase1-setup-operations`. همه یا کامل جد Preview بودند، یا Merge‌شده با فایل‌های برابر/جدیدتر در Preview، یا (PR #15) دارایی یکتایشان به این شاخه منتقل شد.
+- **شاخه‌های باقی‌مانده (۱۴):** `main` (خط Production؛ بدون مجوز دست نمی‌خورد)، `preview/salonos-orchid-integration` (مبنا)، `integration/salonos-clean-consolidated` (PR #20)، `archive/salonos-complete-history` (آرشیو)، `task/sec-002-active-specialist-access` و `task/phase3-crm-customer-foundation` (تا تصمیم PR #20)، `task/mobile-identity-otp-migration` و پایه‌اش `fix/mobile-identity-copy-and-docs` (PR #14)، `release/salonos-phase1-handover` و `integration/salonos-complete-baseline` (اسنادشان منتقل شد؛ حذف پس از ادغام PR #20)، و برای بررسی دستی به‌دلیل ابهام: `deploy/arvan-vps`، `qa/staging-contract-ci-2026-12-20` (ایده CI منتقل شد، اسکریپت‌های قدیمی 0007–0012)، `base44/salonos-homepage` (بسته handoff؛ نسخه پورت‌شده در Preview با تفاوت جزئی)، `experiment/ai-comparison-archive` (گزارش‌های مقایسه AI).
+- **PRها:** بسته‌شده با توضیح: #1–#13، #15، #18، #19. باز: #14 و #20.
+
+### 0.2 Migrationها
+| شماره | فایل | وضعیت |
+|---|---|---|
+| 0000–0018 | `drizzle/migrations/` | در Preview؛ روی Staging اعمال‌شده (ARC-004: 19/19) |
+| 0019 | `0019_active_specialist_read_access.sql` (SEC-002) | در شاخه یکپارچه؛ هیچ‌جا اعمال نشده |
+| 0020 | `0020_crm_customer_foundation.sql` (CRM؛ قبلاً 0019 در PR #19) | در شاخه یکپارچه؛ هیچ‌جا اعمال نشده |
+- تعارض شماره 0019 بین PR #18 و #19 با این شماره‌گذاری برطرف شد. 0019 مربوط به PR #14 خارج از مبناست و در صورت انتقال باید شماره جدید بگیرد.
+- ترتیب اعمال آینده روی Staging (فقط با مجوز مالک): 0019 سپس 0020؛ پس از 0020 می‌توان پرچم `crm` را روشن کرد.
+
+### 0.3 Feature Flagها (کنترل مرکزی: `src/lib/features.ts`)
+| کلید | قابلیت | پیش‌فرض | شرط روشن‌کردن |
+|---|---|---|---|
+| `crm` | صفحات «مشتریان سالن» و «پرونده مشتری» و Server Functionهای CRM | خاموش | اعمال 0020 روی دیتابیس هدف، پذیرش مرورگر، تصمیم حریم خصوصی/consent |
+- روشن‌کردن: `VITE_SALONOS_FEATURES=crm` در زمان Build. Dockerfile این متغیر را نمی‌دهد، پس Preview/VPS خاموش می‌ماند. وقتی خاموش است، Server Functionها پاسخ «بدون دسترسی» می‌دهند و هیچ فراخوانی به جداول 0020 انجام نمی‌شود.
+
+### 0.4 جدول وضعیت قابلیت‌ها
+| قابلیت | فاز | وضعیت | فعال/غیرفعال |
+|---|---|---|---|
+| ورود موبایل + رمز، نقش‌ها و فضای کاری | 0 | کامل ولی نیازمند پذیرش نهایی (مرورگر روی HEAD) | فعال |
+| عضویت، دعوت، تاریخچه، محافظ آخرین مالک | 0 | کامل و فعال | فعال |
+| فرانت‌دسک و دعوت حسابی (0018) | 0 | کامل و فعال | فعال |
+| حذف وابستگی Lovable (PR #17) | 0 | کامل و فعال | فعال |
+| SEC-002: محدودکردن `is_own_specialist` به عضویت فعال (0019) | 0 | پیاده‌سازی‌شده و تست‌شده (PGlite 13/13)؛ نیازمند اعمال روی Staging | اعمال‌نشده |
+| پنل مدیر مرکزی (`/admin`) | 0/1 | کامل ولی نیازمند پذیرش نهایی (ADM-01/02) | فعال |
+| OTP واقعی، مهاجرت حساب قدیمی، ممیزی ورود مدیر (PR #14) | 0/2 | متوقف به دلیل وابستگی خارجی (SMS) و تصمیم | خارج از مبنا |
+| چرخش کلید Staging (SEC-007) | 0 | متوقف به تصمیم مالک | — |
+| ثبت سالن، بازبینی، فیلدهای ثبت‌نام | 1 | کامل ولی نیازمند پذیرش نهایی | فعال |
+| خدمات/لاین/متخصص/پیشنهاد/قیمت/cleanup | 1 | کامل و فعال | فعال |
+| ساعات سالن و متخصص، تعطیلات، مرخصی | 1 | کامل ولی نیازمند تست (تقویم شمسی/مرورگر) | فعال |
+| داشبورد راه‌اندازی | 1 | کامل و فعال؛ افق رزرو/حداقل فاصله فقط پیشنهاد | فعال |
+| موتور رزرو یک‌دقیقه‌ای، رزرو مهمان/مشتری، تأیید نهایی، سقف ۶ خدمت | 1 | کامل ولی نیازمند تست (race/concurrency) | فعال |
+| ثبت نوبت حضوری/تلفنی | 1 | کامل ولی نیازمند تست مرورگر/RLS | فعال |
+| رزروهای من و لغو مشتری | 1 | کامل و فعال | فعال |
+| ظرفیت ایستگاه/منابع | 1 | هنوز پیاده‌سازی‌نشده در موتور (جدول موجود) | — |
+| هم‌راستایی trigger ساعت سالن با busy_end | 1 | نیازمند اصلاح (Migration با مجوز) | — |
+| جابه‌جایی نوبت توسط مشتری | 1 | هنوز پیاده‌سازی‌نشده | — |
+| فهرست مشتریان سالن و پرونده مشتری (سوابق + یادداشت خصوصی) | 1/3 | پیاده‌سازی‌شده ولی غیرفعال (پرچم `crm`؛ 0020 اعمال نشده) | غیرفعال |
+| فهرست سراسری مشتریان برای مدیر مرکزی (ADM-03) | 3 | متوقف به تصمیم مالک | — |
+| SMS، یادآوری، بیعانه، پرداخت | 2 | متوقف به دلیل وابستگی خارجی و تصمیم | — |
+| وفاداری، لیست انتظار، نظرات، گالری، دایرکتوری | 3 | هنوز پیاده‌سازی‌نشده | — |
+| فازهای ۴ تا ۷ | 4–7 | هنوز پیاده‌سازی‌نشده | — |
+
+### 0.5 PR #14 — قطعات قابل استفاده و دلیل عدم انتقال فعلی
+PR #14 (`task/mobile-identity-otp-migration`، HEAD `615276d`، پایه ۴۸ Commit عقب‌تر از Preview) ۶۶ فایل را تغییر می‌دهد و صفحات `auth.tsx`، `auth_.forgot/reset`، `account.server.ts` و تست‌های بازیابی رمز را بازنویسی یا حذف می‌کند. قطعات مستقل و محل آن‌ها برای انتقال در فاز ۲:
+- HMAC و سهمیه مشترک و قفل اتمیک OTP: جدول/توابع `otp_guard_*` در `drizzle/migrations/0019_mobile_identity.sql` و `src/lib/account.server.ts` (کلید `OTP_GUARD_SECRET`). وابسته به ارسال واقعی OTP است؛ بدون SMS کاربردی ندارد.
+- ممیزی ورود مدیر (`admin_sign_in*` در `admin_audit_log`): به صفحه ورود سمت سرور `src/routes/admin.login.tsx` نیاز دارد؛ ورود فعلی در مرورگر و مستقیم با GoTrue است و نقطه سروری برای ثبت تلاش ناموفق ندارد. انتقال آن یعنی تغییر جریان ورود مدیر و نیازمند تصمیم و پذیرش جداگانه است.
+- Hook `hook_before_user_created` و `retire_legacy_login`: به سیاست مهاجرت حساب قدیمی (AUTH-002) وابسته‌اند.
+نتیجه: هیچ قطعه‌ای بدون تغییر جریان ورود فعلی قابل فعال‌سازی نیست؛ برای جلوگیری از کد مرده، کد در شاخه PR #14 و Tag آرشیوی می‌ماند و این فهرست مرجع انتقال انتخابی است.
+
+### 0.6 CI
+`.github/workflows/branch-ci.yml` اکنون روی Preview، `integration/**`، `task/**` و PRهای مقصد Preview اجرا می‌شود و علاوه بر Vitest/Build/TypeScript/ESLint، چک‌های PGlite مربوط به 0018، 0019 و 0020 را اجرا می‌کند.
 
 ## 1. محصول و معماری فعلی
 
@@ -103,7 +169,7 @@ Phase 4 خدمات VIP/رزرو پیچیده، Phase 5 مدیریت پیشرفت
 - 0009–0014 نسخه‌های پورت‌شده قابلیت‌های Hark روی زنجیره main هستند؛ شماره‌های قدیمی 0007–0012 را دوباره اعمال نکنید.
 - 0015–0017 اصلاح مجوزهای Supabase و محدودیت Storage هستند.
 - 0018 فرانت‌دسک و دعوت حسابی در Staging موجود است.
-- PR #14 migration 0019_mobile_identity اجرا نشده است. PR #15 فایل docs/schema-proposals/0019_setup_rules.sql فقط پیشنهاد است؛ هیچ‌کدام در این مأموریت اجرا نمی‌شوند.
+- PR #14 migration 0019_mobile_identity اجرا نشده است. PR #15 فایل docs/schema-proposals/0019_setup_rules.sql فقط پیشنهاد است؛ هیچ‌کدام در این مأموریت اجرا نمی‌شوند. (به‌روزرسانی 2026-12-31: بند 0.2 را ببینید.)
 - وضعیت Production از منبع مستقیم بررسی نشده؛ گزارش تاریخی 0000–0008 اثبات فعلی محسوب نمی‌شود.
 
 ## 7. تست‌ها و شواهد اجرا
