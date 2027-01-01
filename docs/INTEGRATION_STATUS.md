@@ -9,8 +9,8 @@
 |---|---|---|
 | Repository | jabery123/glowtime-matchmaker | عمومی؛ دسترسی خواندن/نوشتن GitHub متصل است |
 | Default branch | main | SHA مشاهده‌شده: 4244136؛ محتوای سند مادر در این branch پیدا نشد؛ مرجع اجرایی تلقی نشود |
-| خط مبنای یکپارچه‌سازی اخیر | integration/phase1-pr22-pr23 | HEAD: e0b9c8e60b0980033fc7f96a699c41307851df35 |
-| PR یکپارچه | #24 | Draft، باز، Merge نشده؛ HEAD=e0b9c8e؛ 50 commit ahead / 0 behind نسبت به Preview |
+| خط مبنای یکپارچه‌سازی اخیر | integration/phase1-pr22-pr23 | HEAD: b474f8ae29ea6dbad11b56e490e4de987ba53364 |
+| PR یکپارچه | #24 | Draft، باز، Merge نشده؛ HEAD=e0b9c8e؛ 59 commit ahead / 0 behind نسبت به Preview |
 | Base PR #24 | preview/salonos-orchid-integration | SHA: e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4 |
 | فاصله PR #24 از Preview | 10 commits ahead، صفر behind | مقایسه مستقیم GitHub |
 | شاخه Preview | preview/salonos-orchid-integration | ref به e6b41a0 در بررسی GitHub resolve شد |
@@ -94,6 +94,8 @@
 - PR #25 با merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b` در `integration/phase1-pr22-pr23` ادغام شد.
 - اصلاح TypeScript در commit `e0b9c8e60b0980033fc7f96a699c41307851df35` فقط union نوع `Result` را با مقدار `review_required` که از قبل در منطق سرور و UI مصرف می‌شد هم‌راستا کرد.
 - Backup جدید از همین HEAD ساخته شد: `backup/2027-01-01-post-pr25-pr24-type-fix`.
-- مقایسه تازه Preview با integration: `integration/phase1-pr22-pr23` برابر 50 commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration @ e6b41a0` است.
+- مقایسه تازه Preview با integration: `integration/phase1-pr22-pr23` برابر 59 commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration @ e6b41a0` است.
 - روی SHA جدید هنوز workflow run یا combined status در GitHub مشاهده نشده است؛ هیچ تستی بعد از اصلاح ادعا نمی‌شود.
 - ابزار GitHub متصل عملیات Delete Ref ندارد؛ شاخه‌های اضافی و PRهای جایگزین‌شده هنوز حذف/بسته نشده‌اند. برای حذف واقعی branch، دسترسی Delete Ref لازم است.
+
+- آخرین HEAD پس از تکمیل اسناد: `b474f8ae29ea6dbad11b56e490e4de987ba53364`؛ backup نهایی `backup/2027-01-01-governance-final` از همین SHA ساخته شد.
