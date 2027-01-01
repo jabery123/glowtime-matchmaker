@@ -3,19 +3,19 @@
 > **تنها مرجع معتبر وضعیت، اولویت‌ها و برنامه اجرایی پروژه.**
 > آخرین به‌روزرسانی: 2027-01-01
 > شاخه Preview/Deployment: preview/salonos-orchid-integration @ e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4؛ وضعیت runtime VPS باید جداگانه تأیید شود.
-> شاخه یکپارچه‌سازی فعلی: integration/phase1-pr22-pr23 @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e؛ PR #24 باز و Draft، 10 commit جلو و صفر عقب از Preview.
+> شاخه یکپارچه‌سازی فعلی: integration/phase1-pr22-pr23 @ e0b9c8e60b0980033fc7f96a699c41307851df35؛ PR #24 باز و Draft، 50 commit جلو و صفر عقب از Preview.
 > Backup: backup/2027-01-01-pr24-head @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e.
-> شاخه مستندات/حاکمیت: docs/salonos-operating-system-2027-01-01؛ PR #25 باز و Draft به مقصد integration/phase1-pr22-pr23؛ هنوز Merge نشده است.
+> PR #25 اسناد/حاکمیت با merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b` در شاخه integration ادغام شده است. شاخه موقت مستندات هنوز حذف نشده است.
 > آرشیو تاریخی: archive/salonos-complete-history (حفظ دائمی؛ فقط خواندنی). تعیین تکلیف سایر شاخه‌ها در docs/BRANCH_DISPOSITION.md ثبت شده است.
 
 ## 0. وضعیت یکپارچه — 2027-01-01 (این بخش بر بخش‌های تاریخی پایین‌تر مقدم است)
 
 ### 0.1 شاخه‌ها و PRها
-- **مرجع کد یکپارچه‌سازی جاری:** `integration/phase1-pr22-pr23` @ `0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e`.
-- **PR #24:** «Phase 1: integrate booking hardening and homepage CMS (0021–0022)»؛ باز و Draft، 10 Commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration` @ `e6b41a0`.
+- **مرجع کد یکپارچه‌سازی جاری:** `integration/phase1-pr22-pr23` @ `e0b9c8e60b0980033fc7f96a699c41307851df35`.
+- **PR #24:** «Phase 1: integrate booking hardening and homepage CMS (0021–0022)»؛ باز و Draft، 50 Commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration` @ `e6b41a0`.
 - PR #24 جایگزین مسیرهای جداگانه PR22 و PR23 شده و تغییرات هر دو را در یک شاخه قرار داده است؛ هیچ PR یا شاخه قدیمی مبنای توسعه جدید نیست.
-- **CI روی HEAD فعلی 0c35cf54:** run `53002332429` ناموفق؛ Vitest و Production build موفق، TypeScript ناموفق در `src/lib/registration.server.ts(35,25)` با TS2322 برای `review_required`؛ PGlite و ESLint به‌دلیل توقف TypeScript اجرا نشدند. لاگ واقعی Actions بررسی شد.
-- PR #24 هنوز Merge نشده و Preview/VPS/Production شامل اصلاحات جدید این شاخه نشده‌اند. ادغام فقط با مجوز جداگانه مالک انجام می‌شود.
+- **CI روی SHA قدیمی 0c35cf54:** run `53002332429` ناموفق؛ Vitest و Production build موفق، TypeScript ناموفق در `src/lib/registration.server.ts` با TS2322 برای `review_required`؛ PGlite و ESLint به‌دلیل توقف TypeScript اجرا نشدند. اصلاح type در commit `e0b9c8e6` ثبت شده، اما هنوز run/status تازه‌ای روی SHA جدید مشاهده نشده است؛ CI Pending است.
+- PR #24 هنوز Draft و Merge‌نشده است؛ Preview/VPS/Production شامل اصلاحات جدید این شاخه فرض نمی‌شوند. PR #25 فقط در integration ادغام شده است.
 
 ### 0.2 Migrationها
 | شماره | فایل | وضعیت در شاخه جاری | وضعیت محیط واقعی |
@@ -389,5 +389,16 @@ The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable
 - وضعیت refها، PRها، CI، Migration و محیط‌ها در `docs/INTEGRATION_STATUS.md` ثبت شده است.
 - موجودی شاخه‌ها و مقصد/مرحله استفاده از قطعات یکتا در `docs/BRANCH_DISPOSITION.md` ثبت شده است.
 - تصمیمات پایدار در `docs/DECISIONS_LOG.md` و نقطه ادامه کار در `docs/CHATGPT_HANDOFF.md` نگهداری می‌شود.
-- این اسناد فعلاً در branch مستندات و PR #25 هستند؛ تا زمان Merge به branch یکپارچه‌سازی، آن‌ها را در نسخه Preview/VPS موجود فرض نکنید.
+- PR #25 با موفقیت در شاخه integration ادغام شده است؛ این اسناد در Preview/VPS موجود فرض نمی‌شوند تا انتشار جداگانه انجام و runtime تأیید شود.
 - هیچ Migration، تغییر DB/Auth/Secret، Merge به Preview یا Deploy در این مأموریت انجام نشده است.
+
+
+## 15. به‌روزرسانی اجرایی پس از PR #25 — 2027-01-01
+
+- خط مبنای integration اکنون `e0b9c8e60b0980033fc7f96a699c41307851df35` است.
+- PR #25 با merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b` در integration ادغام شد.
+- خطای type مربوط به `review_required` اصلاح شده است؛ این فقط اصلاح TypeScript است و به‌معنی تأیید جریان بازبینی سالن در runtime نیست.
+- Backup تازه: `backup/2027-01-01-post-pr25-pr24-type-fix` @ `e0b9c8e6`.
+- PR #24 همچنان Draft و Merge‌نشده است؛ CI روی HEAD جدید Pending است. Migrationهای 0021/0022 روی Staging/Production اعمال نشده‌اند و استقرار VPS از این branch اثبات نشده است.
+- تصمیم محتوایی پاک‌سازی branchها ثبت شده؛ عملیات حذف ref در اتصال فعلی در دسترس نیست.
+- شکاف واردسازی فایل‌های قدیمی سالن/مشتری/رزرو (Excel/CSV) به backlog افزوده شود و قبل از پیاده‌سازی، نمونه فایل واقعی و mapping تأیید شود.
