@@ -1,5 +1,11 @@
 # SalonOS — AI and repository instructions
 
+## ChatGPT-specific operating protocol
+
+- **ChatGPT only:** before any SalonOS task, read docs/CHATGPT_OPERATING_PROTOCOL.md immediately after this file. That document defines ChatGPT's exclusive role as Technical Integration Lead / Release Gatekeeper / Hands-on Fixer for this owner. This is not a role assignment to other AI agents.
+- Other AI agents must not claim or assume ChatGPT's integration-owner role. They receive only the scoped implementation/research task assigned to them and must return branch, commit, changed files, tests actually run and integration notes.
+- Mandatory ChatGPT reading order and cross-chat handoff are defined in docs/CHATGPT_OPERATING_PROTOCOL.md and docs/CHATGPT_HANDOFF.md.
+
 ## Source of truth, ownership and approval
 
 - GitHub is the single source of truth for application code, configuration, database migrations and technical documentation. The project does not depend on Lovable for editing, schema changes, migrations, builds or deployment.
