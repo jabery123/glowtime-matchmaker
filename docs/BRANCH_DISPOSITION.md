@@ -22,7 +22,7 @@
 | backup/2027-01-01-pr24-head | 0c35cf54 | هم‌تراز | backup تازه از HEAD PR24 پیش از اسناد جدید | **حفظ تا تثبیت baseline** |
 | base44/salonos-homepage | b3b2d255 | 1 جلو / 154 عقب | 18 فایل handoff شامل کامپوننت‌های بصری صفحه اصلی و قرارداد داده | **نگهداری موقت برای استخراج طراحی**؛ مقصد: Phase 1 HOME-CMS/صفحه عمومی؛ فقط reference، نه merge مستقیم |
 | deploy/arvan-vps | 3882ac1e | 14 جلو / 154 عقب | Dockerfile، compose، workflow استقرار و تنظیمات Vite | **نگهداری موقت تا مقایسه blob/file با Preview و خط مبنا**؛ مقصد: زیرساخت استقرار؛ workflow هم‌اکنون در branch یکپارچه هم مشاهده شده |
-| docs/salonos-operating-system-2027-01-01 | 2d859cdd | 16 commit مستندات؛ PR #25 به integration | پروتکل ChatGPT، منطق محصول، وضعیت یکپارچه‌سازی، تصمیمات و handoff | **نگهداری تا ادغام PR #25؛ سپس حذف branch مستندات** |
+| docs/salonos-operating-system-2027-01-01 | c35dfee7 | 16 commit مستندات؛ PR #25 به integration | پروتکل ChatGPT، منطق محصول، وضعیت یکپارچه‌سازی، تصمیمات و handoff | **نگهداری تا ادغام PR #25؛ سپس حذف branch مستندات** |
 | docs/refresh-master-roadmap-2026-12-31 | f2c632b5 | 5 جلو / 10 عقب | نسخه اسناد Master Plan، Guide، task list، work log و roadmap | PR #21 باز؛ **محتوای یکتا با اسناد جدید تطبیق داده شود**؛ پس از ادغام اطلاعات لازم، branch/PR بسته شود |
 | experiment/ai-comparison-archive | 6ca3d6ff | 13 جلو / 220 عقب | 13 فایل تحقیق/گزارش AI و context/prompt فارسی | **نگهداری فقط تا استخراج دانش مفید**؛ مقصد: آرشیو پژوهش/پروتکل؛ نقش ChatGPT از این branch به همه AIها تعمیم داده نشود |
 | fix/mobile-identity-copy-and-docs | ba96d3ea | 4 جلو / 81 عقب | اصلاح متن UI یک فایل + work log و guide | **بررسی یک اصلاح کد**؛ اگر در HEAD فعلی نیست و هنوز درست است، انتقال انتخابی؛ سپس حذف branch |
