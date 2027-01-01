@@ -84,7 +84,7 @@
 
 ## 5. وضعیت نهایی اقدامات پاک‌سازی در این اتصال
 
-- تعداد branchهای قابل مشاهده پیش از ساخت backup تازه 22 بود؛ با ساخت `backup/2027-01-01-post-pr25-pr24-type-fix` تعداد فعلی 23 است.
+- تعداد branchهای قابل مشاهده پیش از ساخت backup تازه 22 بود؛ با ساخت backupهای `backup/2027-01-01-post-pr25-pr24-type-fix` و `backup/2027-01-01-governance-final` تعداد فعلی 24 است.
 - مقایسه مستقیم هر شاخه با baseline نشان داد `task/phase3-crm-customer-foundation` و `task/sec-002-active-specialist-access` و `task/phase1-auth-digits-booking-hardening` نسبت به integration فقط عقب هستند و commit جلوتر ندارند؛ قابلیت‌های آن‌ها در خط مبنا یا PR24 جمع شده‌اند.
 - `base44/salonos-homepage` یک commit و 18 فایل handoff یکتا دارد؛ فقط مرجع بصری/ساختاری برای HOME-CMS فاز 1 نگه داشته شود، نه کد قابل کپی مستقیم. قرارداد داده‌اش به ستون‌های image_url/tagline/featured فرضی متکی است که در مدل فعلی وجودشان تأیید نشده.
 - `experiment/ai-comparison-archive` شامل 13 commit/11 فایل پژوهشی تاریخی است؛ یافته‌ها مربوط به بررسی 2026-12-17 و قدیمی‌اند. هیچ موردی بدون تطبیق با سورس فعلی نباید باگ جاری فرض شود. فقط F-06 rate-limit/anti-abuse، گذار وضعیت DB و نیاز به import داده قدیمی به backlog فعلی منتقل/بازبینی شوند.
@@ -96,3 +96,5 @@
 **محدودیت اجرا:** ابزار GitHub این نشست `delete_ref`/حذف branch ندارد. بنابراین هیچ شاخه‌ای حذف نشده و PRهای جایگزین‌شده نیز هنوز بسته نشده‌اند. فهرست بالا تصمیم نهایی محتوایی است؛ حذف واقعی نیازمند مجوز/اتصال GitHub دارای Delete Ref است.
 
 - آخرین backup `backup/2027-01-01-post-pr25-pr24-type-fix` از `e0b9c8e6` ساخته شد؛ اسناد پس از آن روی integration تکمیل شده‌اند، بنابراین برای پایان این موج اسنادی باید backup جدید از HEAD نهایی ساخته شود.
+
+- فهرست تازه GitHub در پایان این موج 24 branch را برگرداند؛ آخرین backup `backup/2027-01-01-governance-final` @ `b474f8ae` است.
