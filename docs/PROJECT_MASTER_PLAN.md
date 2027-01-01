@@ -404,3 +404,11 @@ The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable
 - شکاف واردسازی فایل‌های قدیمی سالن/مشتری/رزرو (Excel/CSV) به backlog افزوده شود و قبل از پیاده‌سازی، نمونه فایل واقعی و mapping تأیید شود.
 
 - HEAD نهایی اسناد/حاکمیت در این موج: `b474f8ae29ea6dbad11b56e490e4de987ba53364`؛ backup `backup/2027-01-01-governance-final` ساخته شد. PR #24 هنوز Draft است و هیچ انتشار محیطی انجام نشده است.
+
+
+## 16. مشخصات اجرایی Phase 3
+
+- طراحی CRM و حسابداری سبک در `docs/phases/phase-03-crm-accounting.md` ثبت شده است.
+- وضعیت: **Design documented / implementation not started**؛ CRM پایه در کد وجود دارد، اما پذیرش runtime و سیاست‌های consent نیازمند تکمیل است.
+- ترتیب اجرا: CRM hardening → ledger foundation → دریافت/هزینه/refund دستی → سهم متخصص → بستن صندوق و export.
+- درگاه آنلاین، webhook، وصول کارمزد و حسابداری مالیاتی خارج از Phase 3 هستند و بدون تصمیم/مجوز اجرا نمی‌شوند.
