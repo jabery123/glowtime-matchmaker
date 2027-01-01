@@ -9,10 +9,10 @@
 |---|---|---|
 | Repository | jabery123/glowtime-matchmaker | عمومی؛ دسترسی خواندن/نوشتن GitHub متصل است |
 | Default branch | main | SHA مشاهده‌شده: 4244136؛ محتوای سند مادر در این branch پیدا نشد؛ مرجع اجرایی تلقی نشود |
-| خط مبنای یکپارچه‌سازی اخیر | integration/phase1-pr22-pr23 | HEAD: `d1f0566226da498d928d586ccd8c813fddec46f2` (latest verified integration snapshot) |
-| PR یکپارچه | #24 | Ready for review، باز، Merge نشده؛ HEAD=d1f05662؛ 81 commit ahead / 0 behind نسبت به Preview |
+| خط مبنای یکپارچه‌سازی اخیر | integration/phase1-pr22-pr23 | HEAD snapshot: `3178660e9432469a26bb01dae2df73b1d5ff123e`; fetch live ref before next task |
+| PR یکپارچه | #24 | Ready for review، باز، Merge نشده؛ HEAD=3178660e؛ 86 commit ahead / 0 behind نسبت به Preview |
 | Base PR #24 | preview/salonos-orchid-integration | SHA: e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4 |
-| فاصله PR #24 از Preview | 81 commits ahead، صفر behind | مقایسه مستقیم GitHub پس از ادغام اسناد و Phase 3 spec |
+| فاصله PR #24 از Preview | 86 commits ahead، صفر behind | مقایسه مستقیم GitHub پس از ادغام اسناد و Phase 3 spec |
 | شاخه Preview | preview/salonos-orchid-integration | ref به e6b41a0 در بررسی GitHub resolve شد |
 | PR اسناد/حاکمیت | #25 | با موفقیت در integration ادغام شد؛ merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b`؛ شاخه موقت مستندات هنوز موجود و حذف‌نشده است |
 
@@ -108,5 +108,7 @@
 - اجرای CI #262 با run `53146353317` روی SHA `c35a3369063bbbefcced9a576e38b02c9b4f1d65` و اجرای جدیدتر #270 با run `53146543925` روی SHA `69447fd53e41e08d6dacea66e30822a453c95045` هر دو موفق شدند: همه مراحل فوق موفق.
 - هر دو اجرای موفق PGlite در workflow فعلی فقط check-0018، check-0019 و check-0020 را اجرا می‌کنند؛ 0021 و 0022 را پوشش نمی‌دهند.
 - PR #21 بسته شد؛ PRهای #22 و #23 تا پذیرش PR #24 باز مانده‌اند تا مسیر جایگزین پیش از پذیرش نهایی از دست نرود.
-- `integration/phase1-pr22-pr23` اکنون 81 commit ahead و صفر behind نسبت به Preview است. PR #25 در این branch ادغام شده، اما Preview/VPS هنوز روی نسخه قبلی‌اند.
+- `integration/phase1-pr22-pr23` اکنون 86 commit ahead و صفر behind نسبت به Preview است. PR #25 در این branch ادغام شده، اما Preview/VPS هنوز روی نسخه قبلی‌اند.
 - موجودی GitHub در این snapshot: 24 branch. هیچ branch ref حذف نشده؛ ابزار Delete Ref در اتصال فعلی وجود ندارد.
+
+- آخرین CI #285 با run `53146886001` روی SHA `3178660e9432469a26bb01dae2df73b1d5ff123e` موفق شد. پس از این snapshot، فقط اصلاح وضعیت/هندآف اسناد انجام می‌شود.
