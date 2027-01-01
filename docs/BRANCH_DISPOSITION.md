@@ -1,0 +1,77 @@
+# تعیین تکلیف شاخه‌های SalonOS
+
+> Snapshot از GitHub در 2027-01-01  
+> **این فهرست، نقشه پاک‌سازی است؛ حذف شاخه فقط پس از حفظ هر محتوای یکتا و بررسی PR مرتبط انجام می‌شود.** هیچ شاخه‌ای صرفاً به‌خاطر نام حذف نمی‌شود.
+
+## 1. اصول
+
+1. خط مبنای یکپارچه‌سازی جاری در این snapshot: integration/phase1-pr22-pr23 @ 0c35cf54.
+2. preview/salonos-orchid-integration شاخه متصل به مسیر استقرار قبلی است؛ شاخه کاری روزمره نیست.
+3. archive/salonos-complete-history آرشیو تاریخی است و باید حفظ شود.
+4. هیچ قابلیت از branch جداگانه، بدون بررسی diff، وابستگی، migration و وضعیت runtime به‌عنوان قابلیت مبنا پذیرفته نمی‌شود.
+5. شاخه‌ای که فقط از خط مبنا عقب است و commit یکتا ندارد، پس از بررسی PR/ارجاعات قابل حذف است.
+6. شاخه دارای commit یکتا باید: (الف) قطعه مفیدش به خط مبنا منتقل شود، (ب) برای مرحله مشخص نگه داشته شود، یا (ج) پس از ثبت SHA و دلیل، آرشیو و حذف شود.
+7. شاخه‌های task باید بعد از ادغام یا رد قطعات، بسته/حذف شوند؛ هیچ task branch بدون مالک و مقصد باقی نماند.
+
+## 2. فهرست کامل 20 شاخه مشاهده‌شده
+
+| شاخه | HEAD | نسبت به integration/phase1-pr22-pr23 @ 0c35cf5 | کارکرد/دارایی مشاهده‌شده | تصمیم فعلی |
+|---|---|---:|---|---|
+| archive/salonos-complete-history | ffe2bfed | آرشیو تاریخی | 249 رکورد commit و inventory شاخه/PR/migration | **حفظ دائمی؛ فقط خواندنی** |
+| backup/2026-12-31-integration-phase1-pr22-pr23 | 9fe8741c | 2 commit عقب | backup قدیمی، دو commit از HEAD فعلی عقب است | پس از تأیید backup جدید، حذف |
+| backup/2027-01-01-pr24-head | 0c35cf54 | هم‌تراز | backup تازه از HEAD PR24 پیش از اسناد جدید | **حفظ تا تثبیت baseline** |
+| base44/salonos-homepage | b3b2d255 | 1 جلو / 154 عقب | 18 فایل handoff شامل کامپوننت‌های بصری صفحه اصلی و قرارداد داده | **نگهداری موقت برای استخراج طراحی**؛ مقصد: Phase 1 HOME-CMS/صفحه عمومی؛ فقط reference، نه merge مستقیم |
+| deploy/arvan-vps | 3882ac1e | 14 جلو / 154 عقب | Dockerfile، compose، workflow استقرار و تنظیمات Vite | **نگهداری موقت تا مقایسه blob/file با Preview و خط مبنا**؛ مقصد: زیرساخت استقرار؛ workflow هم‌اکنون در branch یکپارچه هم مشاهده شده |
+| docs/refresh-master-roadmap-2026-12-31 | f2c632b5 | 5 جلو / 10 عقب | نسخه اسناد Master Plan، Guide، task list، work log و roadmap | PR #21 باز؛ **محتوای یکتا با اسناد جدید تطبیق داده شود**؛ پس از ادغام اطلاعات لازم، branch/PR بسته شود |
+| experiment/ai-comparison-archive | 6ca3d6ff | 13 جلو / 220 عقب | 13 فایل تحقیق/گزارش AI و context/prompt فارسی | **نگهداری فقط تا استخراج دانش مفید**؛ مقصد: آرشیو پژوهش/پروتکل؛ نقش ChatGPT از این branch به همه AIها تعمیم داده نشود |
+| fix/mobile-identity-copy-and-docs | ba96d3ea | 4 جلو / 81 عقب | اصلاح متن UI یک فایل + work log و guide | **بررسی یک اصلاح کد**؛ اگر در HEAD فعلی نیست و هنوز درست است، انتقال انتخابی؛ سپس حذف branch |
+| integration/phase1-pr22-pr23 | 0c35cf54 | خط مبنای جاری | یکپارچه‌سازی PR22/23، 0021/0022 و اصلاحات مرتبط؛ PR #24 | **خط مبنای کاری فعلی تا پذیرش PR24** |
+| integration/salonos-clean-consolidated | b3c0a5c9 | 12 commit عقب، بدون commit یکتا | خط مبنای یکپارچه قدیمی‌تر | پس از بررسی نبود PR/ارجاع فعال، **حذف؛ محتوا در HEAD فعلی موجود است** |
+| integration/salonos-complete-baseline | 59985492 | 4 جلو / 46 عقب | تغییرات مستنداتی قدیمی در Master Plan/Guide/Tasks/Decisions | **استخراج هر تصمیم یکتای باقی‌مانده**؛ سپس حذف، نه خط مبنای کد |
+| main | 4244136a | نیازمند compare کامل | default branch اعلام‌شده GitHub؛ سند مادر در آن پیدا نشد | **عدم استفاده به‌عنوان baseline تا بررسی tree و سیاست main** |
+| preview/salonos-orchid-integration | e6b41a0b | 10 commit عقب، بدون commit یکتا | شاخه Preview و مبنای PR24؛ در اسناد مسیر deploy به VPS | **حفظ؛ شاخه انتشار، نه شاخه توسعه روزانه** |
+| project-initialization | eabc88b3 | 13 جلو / 217 عقب | دو workflow تشخیصی/Preflight و BRANCH_STATE | **نگهداری موقت برای استخراج workflowهای مفید**؛ مقصد: عملیات/Release؛ سپس حذف اگر در baseline ادغام نشد |
+| qa/staging-contract-ci-2026-12-20 | 9bfc6f12 | 4 جلو / 158 عقب | تغییر workflow branch-ci | **مقایسه workflow با baseline**؛ هر بهبود ضروری منتقل شود؛ سپس حذف |
+| release/salonos-phase1-handover | 22556d0f | 20 جلو / 42 عقب | اسناد تحویل/وضعیت/کارنامه Phase 1؛ تغییرات دیده‌شده مستنداتی است | **استخراج فقط اطلاعات یکتا و هنوز معتبر**؛ سپس حذف؛ برای کدنویسی جدید استفاده نشود |
+| task/mobile-identity-otp-migration | 615276db | PR #14 | OTP سخت‌گیرانه، legacy migration، audit و 66 فایل تغییر | **حفظ موقت تا تصمیم SMS/هویت**؛ با سیاست OTP غیراجباری فعلی تعارض دارد؛ merge ممنوع |
+| task/phase1-auth-digits-booking-hardening | 7267bba1 | PR #22 | ارقام فارسی/عربی، Migration 0021 و booking hardening | در PR #24 ادغام شده؛ پس از پذیرش PR24، PR/branch بسته و حذف شود |
+| task/phase1-homepage-content-management | 85411f85 | PR #23 | CMS و Migration 0022 | در PR #24 ادغام شده؛ پس از پذیرش PR24، PR/branch بسته و حذف شود |
+| task/phase3-crm-customer-foundation | b8c0798b | 32 commit عقب، بدون commit یکتا | پایه CRM قدیمی‌تر | پس از بررسی PR/ارجاعات، **حذف؛ baseline فعلی جلوتر است** |
+| task/sec-002-active-specialist-access | 1b696582 | 29 commit عقب، بدون commit یکتا | اصلاح SEC-002 قدیمی‌تر | پس از بررسی PR/ارجاعات، **حذف؛ baseline فعلی جلوتر است** |
+
+## 3. اولویت پاک‌سازی
+
+### P0 — تثبیت مرجع و backup
+- backup/2027-01-01-pr24-head ساخته شد از SHA 0c35cf54.
+- خط مبنای کاری برای این مأموریت docs/salonos-operating-system-2027-01-01 است که از همان SHA ساخته شده.
+- PR #24 هنوز Draft است؛ هیچ Merge/Deploy انجام نشده.
+
+### P1 — استخراج قطعات یکتا
+1. مقایسه workflow استقرار در deploy/arvan-vps با نسخه موجود در Preview و integration.
+2. مقایسه workflow CI در qa/staging-contract-ci با baseline.
+3. خواندن کامل handoff/salonos-homepage و ارزیابی عناصر بصری قابل استفاده در HOME-CMS.
+4. استخراج نکات معتبر از ai-experiments/project-context و ثبت آن‌ها در اسناد مرجع.
+5. بررسی اصلاح تک‌خطی fix/mobile-identity-copy-and-docs.
+6. استخراج تصمیمات معتبر از integration/salonos-complete-baseline و release/salonos-phase1-handover.
+
+### P2 — حذف شاخه‌های تکراری
+پس از بررسی PRها و اطمینان از اینکه commit یکتا یا فایل ارزشمند باقی نمانده:
+- integration/salonos-clean-consolidated
+- task/phase3-crm-customer-foundation
+- task/sec-002-active-specialist-access
+- backup/2026-12-31-integration-phase1-pr22-pr23
+- task/phase1-auth-digits-booking-hardening و task/phase1-homepage-content-management پس از پذیرش PR24
+- fix/mobile-identity-copy-and-docs، integration/salonos-complete-baseline و release/salonos-phase1-handover پس از انتقال اطلاعات لازم
+- branchهای موقت deploy، qa، project-initialization، experiment و base44 پس از استخراج یا رد صریح محتوای یکتا
+
+**ممنوع:** حذف PR14 یا branch آن پیش از تصمیم درباره OTP/SMS و مهاجرت هویت؛ حذف archive/salonos-complete-history؛ حذف Preview؛ حذف PR24 قبل از تعیین تکلیف قابلیت‌های 0021/0022.
+
+## 4. قانون نگهداری قابلیت‌های آینده
+
+هر branch یا فایل نگهداری‌شده باید چهار فیلد داشته باشد:
+- مرحله مقصد در Master Plan؛
+- مسیر دقیق فایل/پوشه/commit؛
+- قابلیت قابل استفاده و وابستگی‌ها؛
+- شرط ورود به مرحله: قبل از کدنویسی، فایل/branch دوباره خوانده و با baseline همان روز compare شود؛ اگر معتبر بود قطعه انتخابی منتقل شود، در غیر این صورت حذف شود.
+
+وجود یک branch در این فهرست به معنی تأیید کیفیت، امنیت، سازگاری یا آمادگی آن برای merge نیست.
