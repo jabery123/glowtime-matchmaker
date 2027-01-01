@@ -1,13 +1,14 @@
 # SalonOS — PROJECT MASTER PLAN
 
 > **تنها مرجع معتبر وضعیت، اولویت‌ها و برنامه اجرایی پروژه.**
-> آخرین به‌روزرسانی: 2026-12-31
-> شاخه مبنای واقعی توسعه و Preview: `preview/salonos-orchid-integration` (HEAD `27e9443`، Deploy run `52649585863` موفق).
-> شاخه یکپارچه‌سازی این مأموریت: `integration/salonos-clean-consolidated` → PR نهایی به Preview (Draft، ادغام نشده؛ ادغام به Preview Deploy خودکار VPS را اجرا می‌کند و فقط با مجوز مالک).
-> شاخه‌های `release/salonos-phase1-handover` و `integration/salonos-complete-baseline` فقط اسناد قدیمی‌تر دارند و کد آن‌ها از Preview عقب‌تر است (PR #17 در آن‌ها نیست)؛ مرجع کد نیستند.
-> آرشیو تاریخچه: `archive/salonos-complete-history` (حفظ می‌شود) · هر شاخه حذف‌شده یک Tag `archive/branch/<نام>` روی آخرین Commit خود دارد.
+> آخرین به‌روزرسانی: 2027-01-01
+> شاخه Preview/Deployment: preview/salonos-orchid-integration @ e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4؛ وضعیت runtime VPS باید جداگانه تأیید شود.
+> شاخه یکپارچه‌سازی فعلی: integration/phase1-pr22-pr23 @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e؛ PR #24 باز و Draft، 10 commit جلو و صفر عقب از Preview.
+> Backup: backup/2027-01-01-pr24-head @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e.
+> شاخه مستندات/حاکمیت: docs/salonos-operating-system-2027-01-01؛ از HEAD یکپارچه‌سازی ساخته شده و هنوز به شاخه یکپارچه Merge نشده است.
+> آرشیو تاریخی: archive/salonos-complete-history (حفظ دائمی؛ فقط خواندنی). تعیین تکلیف سایر شاخه‌ها در docs/BRANCH_DISPOSITION.md ثبت شده است.
 
-## 0. وضعیت یکپارچه — 2026-12-31 (این بخش بر بخش‌های تاریخی پایین‌تر مقدم است)
+## 0. وضعیت یکپارچه — 2027-01-01 (این بخش بر بخش‌های تاریخی پایین‌تر مقدم است)
 
 ### 0.1 شاخه‌ها و PRها
 - **مرجع کد یکپارچه‌سازی جاری:** `integration/phase1-pr22-pr23` @ `0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e`.
@@ -26,7 +27,7 @@
 | 0022 | `0022_homepage_content_management.sql` | در journal با idx 22 | در Staging اجرا نشده؛ Production در این بررسی خوانده نشده |
 
 - پیوستگی Journal بررسی شد: idx 21 به 0021 و idx 22 به 0022 اشاره می‌کند؛ ترتیب فایل‌ها صحیح است.
-- CI فعلی سبز است، اما این نتیجه به‌تنهایی جایگزین اجرای مستقل Migration 0022 و آزمون RLS/RPC روی PostgreSQL محلی ایزوله نیست.
+- CI روی HEAD فعلی PR24 سبز نیست: run 53002332429 در TypeScript شکست خورده است. PGlite و ESLint به‌دلیل توقف TypeScript اجرا نشدند. پس از رفع خطا، تست مستقل Migration 0022 و RLS/RPC روی PostgreSQL محلی ایزوله همچنان لازم است.
 - Migrationهای 0019 و 0020 در Staging ثبت شده‌اند؛ 0021 و 0022 اجرا نشده‌اند. هیچ Migration جدیدی بدون مجوز جداگانه مالک اجرا نشود.
 ### 0.3 Feature Flagها (کنترل مرکزی: `src/lib/features.ts`)
 | کلید | قابلیت | پیش‌فرض | شرط روشن‌کردن |
