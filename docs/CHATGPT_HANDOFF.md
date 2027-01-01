@@ -30,8 +30,8 @@ ChatGPT: Technical Integration Lead / Release Gatekeeper / Hands-on Fixer.
 - PR #24: Draft، باز و Merge نشده؛ 10 commit ahead و صفر behind نسبت به Preview @ e6b41a0.
 - شاخه Preview: preview/salonos-orchid-integration @ e6b41a0.
 - backup جدید ساخته شد: backup/2027-01-01-pr24-head @ 0c35cf54.
-- شاخه کاری اسناد: docs/salonos-operating-system-2027-01-01؛ از همان HEAD 0c35cf54 ساخته شده.
-- combined status برای 0c35cf54 در GitHub خالی برگشت؛ وضعیت CI همان SHA هنوز نیازمند تطبیق با Actions است.
+- شاخه کاری اسناد: docs/salonos-operating-system-2027-01-01؛ PR #25 به integration/phase1-pr22-pr23 باز و Draft؛ HEAD: 2d859cdd.
+- GitHub Actions run 53002332429 روی 0c35cf54 failure است: Vitest و Build موفق؛ TypeScript خطای TS2322 در src/lib/registration.server.ts(35,25) برای review_required؛ PGlite و ESLint skip شدند.
 - Staging/Production/VPS در این مأموریت تغییر نکرده‌اند. runtime commit VPS به‌صورت مستقیم تأیید نشده است.
 
 ## اسناد ایجادشده در این مأموریت
@@ -41,20 +41,19 @@ ChatGPT: Technical Integration Lead / Release Gatekeeper / Hands-on Fixer.
 - docs/INTEGRATION_STATUS.md — وضعیت PRها، branch، CI، Migration و محیط‌ها با تفکیک شواهد.
 - docs/BRANCH_DISPOSITION.md — فهرست شاخه‌ها و تعیین تکلیف مرحله‌ای.
 - docs/DECISIONS_LOG.md — تصمیمات اجرایی/محصولی ثبت‌شده در 2027-01-01.
+- PR #25: https://github.com/jabery123/glowtime-matchmaker/pull/25 — اسناد به شاخه integration می‌روند، بدون deploy.
 
-## کارهای تکمیل‌نشده در همین مأموریت
+## وضعیت این مأموریت
 
-1. اصلاح AGENTS.md برای ارجاع به پروتکل اختصاصی ChatGPT، بدون تعمیم نقش به سایر AIها.
-2. اصلاح سربرگ و وضعیت متناقض docs/PROJECT_MASTER_PLAN.md و افزودن لینک به اسناد جدید.
-3. ثبت این تغییرات در docs/ai-work-log.md و docs/OPEN_ISSUES_AND_TASKS.md.
-4. اصلاح شمارش شاخه‌ها در BRANCH_DISPOSITION؛ فهرست اولیه 20 شاخه داشت و اکنون backup جدید نیز اضافه شده است.
-5. مقایسه محتوای یکتای شاخه‌های موقت (workflowها، homepage handoff، AI research، اسناد تحویل و fix تک‌خطی) و انتقال انتخابی موارد مفید.
-6. بعد از استخراج و بررسی ارجاعات، حذف شاخه‌های واقعاً تکراری/بی‌فایده و بستن PRهای جایگزین‌شده با توضیح؛ این کار هنوز انجام نشده است.
-7. ساخت PR مستندات به شاخه integration مرجع؛ سپس درخواست پذیرش مالک. Merge به Preview و deploy جداگانه و مجوز می‌خواهد.
+**انجام شد:** پروتکل ChatGPT، مشخصات منطق محصول، وضعیت یکپارچه‌سازی، inventory شاخه‌ها، تصمیمات، handoff؛ به‌روزرسانی AGENTS، Master Plan، Project Guide، Product Decisions، roadmap، task register و work log؛ ساخت backup؛ ایجاد PR #25.
+
+**باقی‌مانده:** بررسی قطعات یکتای branchهای موقت؛ تعیین تکلیف/حذف شاخه‌های تکراری؛ رفع خطای TypeScript در PR #24 با مجوز کد؛ پذیرش/ادغام اسناد PR #25 به شاخه integration؛ ادامه پذیرش PR #24.
+
+Merge به Preview و deploy جداگانه و مجوز می‌خواهد.
 
 ## ترتیب مأموریت‌های بعدی
 
-**اول:** تکمیل و تثبیت اسناد حاکمیتی در همین شاخه؛ ساخت PR مستندات و به‌روزرسانی Master Plan.  
+**اول:** پذیرش و ادغام PR #25 به شاخه integration پس از بررسی؛ سپس حذف شاخه مستندات.  
 **دوم:** branch cleanup با استخراج قطعات یکتا و حذف فقط شاخه‌های اثبات‌شده تکراری.  
 **سوم:** تکمیل مدل منطق محصول و تعیین تصمیم‌های باز؛ اولویت اول سیاست رزرو برای دیگران/ضدسوءاستفاده، سپس CRM و حسابداری سبک.  
 **چهارم:** پس از تثبیت خط مبنا، ادامه یکپارچه‌سازی/پذیرش PR24 و برنامه استقرار با مجوز مالک.
