@@ -26,8 +26,8 @@ ChatGPT: Technical Integration Lead / Release Gatekeeper / Hands-on Fixer.
 ## Snapshot کار جاری
 
 - Repository: jabery123/glowtime-matchmaker
-- خط مبنای کد بررسی‌شده: integration/phase1-pr22-pr23 @ e0b9c8e60b0980033fc7f96a699c41307851df35
-- PR #24: Draft، باز و Merge نشده؛ 50 commit ahead و صفر behind نسبت به Preview @ e6b41a0. PR #25 به integration ادغام شده و اصلاح type نیز روی integration ثبت شده است.
+- خط مبنای کد بررسی‌شده: integration/phase1-pr22-pr23 @ b474f8ae29ea6dbad11b56e490e4de987ba53364
+- PR #24: Draft، باز و Merge نشده؛ 59 commit ahead و صفر behind نسبت به Preview @ e6b41a0. PR #25 به integration ادغام شده و اصلاح type نیز روی integration ثبت شده است.
 - شاخه Preview: preview/salonos-orchid-integration @ e6b41a0.
 - backup جدید ساخته شد: backup/2027-01-01-pr24-head @ 0c35cf54.
 - PR #25 ادغام شد: merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b`.
@@ -89,3 +89,5 @@ Merge به Preview و deploy جداگانه و مجوز می‌خواهد.
 4. مقایسه integration با Preview: 50 commit ahead، صفر behind. PR #24 هنوز Draft و merge نشده است.
 5. اقدام بعدی: PR #24 را از Draft خارج کن تا CI روی SHA اصلاح‌شده اجرا شود؛ پس از نتیجه CI، فقط مانع‌های واقعی Migration 0022/RLS و station-aware scheduling را بررسی کن. تا زمان تأیید آن‌ها، PR24 را merge یا deploy نکن.
 6. پاک‌سازی branchها: تصمیم محتوایی در `docs/BRANCH_DISPOSITION.md` ثبت شده؛ حذف واقعی به‌دلیل نبود عملیات Delete Ref در اتصال فعلی انجام‌نشده است. هیچ branchی را حذف‌شده فرض نکن.
+
+- آخرین HEAD پس از به‌روزرسانی اسناد: `b474f8ae29ea6dbad11b56e490e4de987ba53364`؛ backup نهایی `backup/2027-01-01-governance-final` از آن ساخته شد.
