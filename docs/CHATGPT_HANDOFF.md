@@ -1,6 +1,6 @@
 # نقطه تحویل و ادامه کار ChatGPT — SalonOS
 
-> آخرین به‌روزرسانی: 2027-01-01  
+> آخرین به‌روزرسانی: 2027-01-01 — پس از ادغام PR #25 و اصلاح TypeScript  
 > **این فایل برای جلوگیری از قطع‌شدن کار با پرشدن ظرفیت چت است.** ادامه کار باید از وضعیت ثبت‌شده در این فایل و اسناد مرجع انجام شود، نه از حافظه ناقص مکالمه.
 
 ## نقش ثابت
@@ -26,12 +26,14 @@ ChatGPT: Technical Integration Lead / Release Gatekeeper / Hands-on Fixer.
 ## Snapshot کار جاری
 
 - Repository: jabery123/glowtime-matchmaker
-- خط مبنای کد بررسی‌شده: integration/phase1-pr22-pr23 @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e
-- PR #24: Draft، باز و Merge نشده؛ 10 commit ahead و صفر behind نسبت به Preview @ e6b41a0.
+- خط مبنای کد بررسی‌شده: integration/phase1-pr22-pr23 @ e0b9c8e60b0980033fc7f96a699c41307851df35
+- PR #24: Draft، باز و Merge نشده؛ 50 commit ahead و صفر behind نسبت به Preview @ e6b41a0. PR #25 به integration ادغام شده و اصلاح type نیز روی integration ثبت شده است.
 - شاخه Preview: preview/salonos-orchid-integration @ e6b41a0.
 - backup جدید ساخته شد: backup/2027-01-01-pr24-head @ 0c35cf54.
-- شاخه کاری اسناد: docs/salonos-operating-system-2027-01-01؛ PR #25 به integration/phase1-pr22-pr23 باز و Draft؛ HEAD: live PR #25 head (verify from GitHub before next work).
-- GitHub Actions run 53002332429 روی 0c35cf54 failure است: Vitest و Build موفق؛ TypeScript خطای TS2322 در src/lib/registration.server.ts(35,25) برای review_required؛ PGlite و ESLint skip شدند.
+- PR #25 ادغام شد: merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b`.
+- اصلاح TypeScript در `src/lib/registration.server.ts` با commit `e0b9c8e60b0980033fc7f96a699c41307851df35` انجام شد؛ union `Result` اکنون `review_required` را می‌پذیرد.
+- Backup تازه: `backup/2027-01-01-post-pr25-pr24-type-fix` @ `e0b9c8e6`.
+- GitHub Actions run `53002332429` روی SHA قدیمی `0c35cf54` شکست TypeScript داشت. خطا اصلاح شده، اما روی `e0b9c8e6` هنوز workflow/status تازه‌ای مشاهده نشده؛ CI پس از اصلاح Pending است.
 - Staging/Production/VPS در این مأموریت تغییر نکرده‌اند. runtime commit VPS به‌صورت مستقیم تأیید نشده است.
 
 ## اسناد ایجادشده در این مأموریت
@@ -77,3 +79,13 @@ Merge به Preview و deploy جداگانه و مجوز می‌خواهد.
 ## معیار پایان مأموریت جاری
 
 اسناد در یک شاخه مشخص و PR قابل بررسی ثبت شده باشند؛ Master Plan و AGENTS به آن‌ها ارجاع دهند؛ branch inventory با شواهد کامل باشد؛ و مالک با یک خلاصه کوتاه بداند چه چیز واقعاً انجام شده، چه چیز هنوز انجام نشده و اقدام بعدی چیست.
+
+
+## آخرین تغییرات و نقطه ادامه — 2027-01-01
+
+1. PR #25 ادغام شد؛ merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b`.
+2. خطای نوع `review_required` در `src/lib/registration.server.ts` اصلاح شد؛ commit `e0b9c8e60b0980033fc7f96a699c41307851df35`.
+3. Backup تازه از HEAD اصلاح‌شده ساخته شد: `backup/2027-01-01-post-pr25-pr24-type-fix`.
+4. مقایسه integration با Preview: 50 commit ahead، صفر behind. PR #24 هنوز Draft و merge نشده است.
+5. اقدام بعدی: PR #24 را از Draft خارج کن تا CI روی SHA اصلاح‌شده اجرا شود؛ پس از نتیجه CI، فقط مانع‌های واقعی Migration 0022/RLS و station-aware scheduling را بررسی کن. تا زمان تأیید آن‌ها، PR24 را merge یا deploy نکن.
+6. پاک‌سازی branchها: تصمیم محتوایی در `docs/BRANCH_DISPOSITION.md` ثبت شده؛ حذف واقعی به‌دلیل نبود عملیات Delete Ref در اتصال فعلی انجام‌نشده است. هیچ branchی را حذف‌شده فرض نکن.
