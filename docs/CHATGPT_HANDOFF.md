@@ -26,8 +26,8 @@ ChatGPT: Technical Integration Lead / Release Gatekeeper / Hands-on Fixer.
 ## Snapshot کار جاری
 
 - Repository: jabery123/glowtime-matchmaker
-- خط مبنای کد بررسی‌شده: integration/phase1-pr22-pr23؛ SHA زنده را پیش از ادامه از GitHub بخوان
-- PR #24: Ready for review، باز و Merge‌نشده؛ 67 commit ahead و صفر behind نسبت به Preview @ e6b41a0. PR #25 به integration ادغام شده و اصلاح type نیز روی integration ثبت شده است.
+- خط مبنای کد بررسی‌شده: integration/phase1-pr22-pr23؛ آخرین snapshot پیش از sync نهایی `69447fd53e41e08d6dacea66e30822a453c95045`؛ SHA زنده را پیش از ادامه از GitHub بخوان
+- PR #24: Ready for review، باز و Merge‌نشده؛ 76 commit ahead و صفر behind نسبت به Preview @ e6b41a0. PR #25 به integration ادغام شده و اصلاح type نیز روی integration ثبت شده است.
 - شاخه Preview: preview/salonos-orchid-integration @ e6b41a0.
 - backup جدید ساخته شد: backup/2027-01-01-pr24-head @ 0c35cf54.
 - PR #25 ادغام شد: merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b`.
@@ -90,7 +90,7 @@ Merge به Preview و deploy جداگانه و مجوز می‌خواهد.
 5. PR #24 از Draft خارج شده و CI موفق است؛ قبل از Merge به Preview، station-aware scheduling/UI، تست مستقل 0021/0022 و browser acceptance HOME-CMS باید تعیین تکلیف شوند. Merge/Deploy فقط پس از مجوز صریح مالک.
 6. پاک‌سازی branchها: تصمیم محتوایی در `docs/BRANCH_DISPOSITION.md` ثبت شده؛ حذف واقعی به‌دلیل نبود عملیات Delete Ref در اتصال فعلی انجام‌نشده است. هیچ branchی را حذف‌شده فرض نکن.
 
-- آخرین HEAD پس از به‌روزرسانی اسناد: `b474f8ae29ea6dbad11b56e490e4de987ba53364`؛ backup نهایی `backup/2027-01-01-governance-final` از آن ساخته شد.
+- Backup نهایی `backup/2027-01-01-governance-final` به آخرین snapshot پیش از sync نهایی به‌روزرسانی شد؛ SHA زنده در شروع چت بعدی باید از GitHub خوانده شود.
 
 - مشخصات اجرایی Phase 3 (CRM + حسابداری سبک) در `docs/phases/phase-03-crm-accounting.md` ایجاد شد؛ این فقط طراحی است و هنوز کد حسابداری پیاده‌سازی نشده است.
 
