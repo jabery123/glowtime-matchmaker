@@ -26,8 +26,8 @@ ChatGPT: Technical Integration Lead / Release Gatekeeper / Hands-on Fixer.
 ## Snapshot کار جاری
 
 - Repository: jabery123/glowtime-matchmaker
-- خط مبنای کد بررسی‌شده: integration/phase1-pr22-pr23؛ آخرین snapshot پیش از sync نهایی `69447fd53e41e08d6dacea66e30822a453c95045`؛ SHA زنده را پیش از ادامه از GitHub بخوان
-- PR #24: Ready for review، باز و Merge‌نشده؛ 76 commit ahead و صفر behind نسبت به Preview @ e6b41a0. PR #25 به integration ادغام شده و اصلاح type نیز روی integration ثبت شده است.
+- خط مبنای کد بررسی‌شده: integration/phase1-pr22-pr23؛ آخرین snapshot پیش از sync نهایی `d1f0566226da498d928d586ccd8c813fddec46f2`؛ SHA زنده را پیش از ادامه از GitHub بخوان
+- PR #24: Ready for review، باز و Merge‌نشده؛ 81 commit ahead و صفر behind نسبت به Preview @ e6b41a0. PR #25 به integration ادغام شده و اصلاح type نیز روی integration ثبت شده است.
 - شاخه Preview: preview/salonos-orchid-integration @ e6b41a0.
 - backup جدید ساخته شد: backup/2027-01-01-pr24-head @ 0c35cf54.
 - PR #25 ادغام شد: merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b`.
@@ -96,3 +96,5 @@ Merge به Preview و deploy جداگانه و مجوز می‌خواهد.
 
 - PR #21 بسته شده است؛ PRهای #22 و #23 تا پذیرش PR #24 باز می‌مانند. حذف branchها هنوز به ابزار Delete Ref نیاز دارد.
 - Phase 3 accounting spec: `docs/phases/phase-03-crm-accounting.md`؛ طراحی ثبت شده، پیاده‌سازی کد حسابداری شروع نشده.
+
+- آخرین snapshot verified: `d1f0566226da498d928d586ccd8c813fddec46f2`؛ CI run #277 موفق. آخرین backup باید با همین snapshot هم‌تراز شود.
