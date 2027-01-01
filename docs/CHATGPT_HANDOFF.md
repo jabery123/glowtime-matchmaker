@@ -37,7 +37,7 @@ ChatGPT: Technical Integration Lead / Release Gatekeeper / Hands-on Fixer.
 ## اسناد ایجادشده در این مأموریت
 
 - docs/CHATGPT_OPERATING_PROTOCOL.md — نقش اختصاصی، سلسله‌مراتب اسناد، روش اجرا، قواعد و handoff.
-- docs/PRODUCT_LOGIC_SPEC.md — منطق سراسری محصول و تصمیم‌های باز.
+- docs/PRODUCT_LOGIC_SPEC.md — منطق سراسری محصول، ماتریس پایه مجوزها، سناریوهای انتها‌به‌انتها و تصمیم‌های باز (نسخه 0.2).
 - docs/INTEGRATION_STATUS.md — وضعیت PRها، branch، CI، Migration و محیط‌ها با تفکیک شواهد.
 - docs/BRANCH_DISPOSITION.md — فهرست شاخه‌ها و تعیین تکلیف مرحله‌ای.
 - docs/DECISIONS_LOG.md — تصمیمات اجرایی/محصولی ثبت‌شده در 2027-01-01.
