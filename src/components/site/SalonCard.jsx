@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, MapPin } from "lucide-react";
 import { toman } from "@/lib/format";
 
-export default function SalonCard({ salon, serviceNames = [] }) {
+export default function SalonCard({ salon, serviceNames = [], vip = false }) {
   return (
     <Link to="/salon/$slug" params={{ slug: salon.slug }} className="group block">
       <div className="arch-soft relative overflow-hidden bg-brand-sand">
@@ -21,7 +21,7 @@ export default function SalonCard({ salon, serviceNames = [] }) {
           {salon.city}
         </span>
         <span className="absolute left-4 top-4 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur">
-          تصویر نمونه
+          {vip ? "VIP ویژه" : "تصویر نمونه"}
         </span>
       </div>
 

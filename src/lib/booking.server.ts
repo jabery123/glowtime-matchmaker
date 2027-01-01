@@ -323,7 +323,16 @@ async function checkedPlan(input: {
   };
 }
 
-export type CustomerBookingResult = BookingResult | { ok: false; reason: "profile" };
+export type CustomerBookingResult = BookingResult | { ok: false; reason: "profile" | "overlap" };
+
+/**
+ * Database refusals the user can act on. Only the salon-hours trigger (0012/0021) maps to "invalid":
+ * other check violations are real faults and stay "failed" (and are logged).
+ */
+export const isSalonHoursViolation = (error: { code?: string; message?: string } | null) =>
+  error?.code === "23514" && /outside salon opening hours/i.test(error.message ?? "");
+export const isCustomerOverlap = (error: { code?: string; message?: string } | null) =>
+  error?.code === "23P01" && /customer booking overlap/i.test(error.message ?? "");
 
 /**
  * Booking from a signed-in customer's account. The user id comes from the verified session (never the
@@ -347,8 +356,10 @@ export async function placeCustomerBooking(input: {
     p_items: plan.items,
   });
   if (error || typeof code !== "string") {
+    if (isCustomerOverlap(error)) return { ok: false, reason: "overlap" };
     if (error?.code === "23P01") return { ok: false, reason: "taken" };
     if (error?.code === "22023") return { ok: false, reason: "profile" };
+    if (isSalonHoursViolation(error)) return { ok: false, reason: "invalid" };
     console.error(error);
     return { ok: false, reason: "failed" };
   }
@@ -388,6 +399,7 @@ export async function placeBooking(input: {
   });
   if (error || !code) {
     if (error?.code === "23P01") return { ok: false, reason: "taken" };
+    if (isSalonHoursViolation(error)) return { ok: false, reason: "invalid" };
     console.error(error);
     return { ok: false, reason: "failed" };
   }

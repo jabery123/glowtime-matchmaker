@@ -12,6 +12,30 @@ export function isValidEmail(email: string): boolean {
 }
 
 /** Persian reason the new password cannot be used, or null when it is fine. */
+/**
+ * Persian (۰-۹) and Arabic-Indic (٠-٩) digits -> ASCII, so one password works from any keyboard.
+ * Only digits change: no trim, no case change, every other character is kept as typed.
+ */
+export const normalizePasswordDigits = (password: string) =>
+  password
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+
+/**
+ * Signs in with the digit-normalized password; when that is rejected and the typed password had
+ * Persian/Arabic digits, retries it exactly as typed so passwords set before normalization keep working.
+ */
+export async function signInWithAnyDigits<E extends { message: string } | null>(
+  password: string,
+  attempt: (password: string) => Promise<{ error: E }>,
+): Promise<{ error: E }> {
+  const normalized = normalizePasswordDigits(password);
+  const first = await attempt(normalized);
+  if (!first.error || normalized === password) return first;
+  if (!/invalid login credentials/i.test(first.error.message)) return first;
+  return attempt(password);
+}
+
 export function checkNewPassword(password: string, confirm: string): string | null {
   if (!password.trim()) return "رمز عبور جدید را وارد کنید.";
   if ([...password].length < MIN_PASSWORD_LENGTH)

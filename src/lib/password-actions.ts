@@ -2,7 +2,13 @@
  * Password reset and change through Supabase Auth's own calls. Nothing here stores a password
  * or a token: Supabase Auth holds both. The auth client is passed in so tests can stand in for it.
  */
-import { checkNewPassword, explainNewPasswordError, isValidEmail } from "@/lib/password-rules";
+import {
+  checkNewPassword,
+  explainNewPasswordError,
+  isValidEmail,
+  normalizePasswordDigits,
+  signInWithAnyDigits,
+} from "@/lib/password-rules";
 
 type AuthError = { message: string } | null;
 
@@ -60,6 +66,8 @@ export async function completePasswordRecovery(
   password: string,
   confirm: string,
 ): Promise<ActionResult> {
+  password = normalizePasswordDigits(password);
+  confirm = normalizePasswordDigits(confirm);
   const problem = checkNewPassword(password, confirm);
   if (problem) return { ok: false, message: problem };
   try {
@@ -97,12 +105,16 @@ export async function changePassword(
   confirm: string,
 ): Promise<ActionResult> {
   if (!current) return { ok: false, message: "رمز فعلی را وارد کنید." };
+  password = normalizePasswordDigits(password);
+  confirm = normalizePasswordDigits(confirm);
   const problem = checkNewPassword(password, confirm);
   if (problem) return { ok: false, message: problem };
-  if (password === current)
+  if (password === normalizePasswordDigits(current))
     return { ok: false, message: "رمز جدید باید با رمز فعلی فرق داشته باشد." };
   try {
-    const check = await auth.signInWithPassword({ ...login, password: current });
+    const check = await signInWithAnyDigits(current, (pw) =>
+      auth.signInWithPassword({ ...login, password: pw }),
+    );
     if (check.error) {
       if (/invalid login credentials/i.test(check.error.message))
         return { ok: false, message: "رمز فعلی درست نیست." };

@@ -5,9 +5,9 @@ import Logo from "./Logo";
 import { Button } from "@/components/ui/button";
 
 const LINKS = [
-  { to: "/", hash: "salons", label: "کشف سالن‌ها" },
-  { to: "/", hash: "why", label: "چرا SalonOS" },
-  { to: "/", hash: "for-salons", label: "برای مدیران سالن" },
+  { to: "/salons", label: "کشف سالن‌ها" },
+  { to: "/", hash: "value_strip", label: "چرا SalonOS" },
+  { to: "/", hash: "activation", label: "برای مدیران سالن" },
 ];
 
 export default function SiteHeader() {

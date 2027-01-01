@@ -1,5 +1,11 @@
 # SalonOS — AI and repository instructions
 
+## ChatGPT-specific operating protocol
+
+- **ChatGPT only:** before any SalonOS task, read docs/CHATGPT_OPERATING_PROTOCOL.md immediately after this file. That document defines ChatGPT's exclusive role as Technical Integration Lead / Release Gatekeeper / Hands-on Fixer for this owner. This is not a role assignment to other AI agents.
+- Other AI agents must not claim or assume ChatGPT's integration-owner role. They receive only the scoped implementation/research task assigned to them and must return branch, commit, changed files, tests actually run and integration notes.
+- Mandatory ChatGPT reading order and cross-chat handoff are defined in docs/CHATGPT_OPERATING_PROTOCOL.md and docs/CHATGPT_HANDOFF.md.
+
 ## Source of truth, ownership and approval
 
 - GitHub is the single source of truth for application code, configuration, database migrations and technical documentation. The project does not depend on Lovable for editing, schema changes, migrations, builds or deployment.
@@ -8,6 +14,14 @@
 - Database migrations are versioned in `drizzle/migrations/` and tracked in the Drizzle journal. Review and test migrations before applying them. Staging and Production are separate: a staging approval is never permission to change Production.
 - Never place secrets in the repository. Keep deployment and database credentials in the VPS environment or GitHub Actions secrets.
 - Generated files should be changed only by their generating tool or command.
+
+## Public product integrity rules (all contributors)
+
+- Never expose the words sample, demo, test, or experimental (including Persian equivalents) as public salon, specialist, service, image, card, SEO or customer-facing content.
+- Test/demo data must be separated from real data and excluded by server-side query/policy; UI-only hiding is insufficient.
+- Never present a duplicated stock image or an image belonging to another salon as a real salon/portfolio image. Verify ownership/licence and association before publishing.
+- Never claim a feature exists in Preview/VPS/Production because a route or component exists in a different branch. State the exact branch/SHA and verify the runtime environment before claiming deployment.
+- Do not hard-code customer booking caps, OTP requirements, deposits, CAPTCHA, cancellation/no-show penalties or book-for-others policy unless an owner-approved decision exists in the product decision log.
 
 ## Project rules
 

@@ -56,9 +56,14 @@ function AdminHome() {
       </Link>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold">مدیریت مرکزی سالن‌ها</h1>
-        <Link to="/admin/fields" className="text-sm font-bold text-primary">
-          فیلدهای ثبت‌نام
-        </Link>
+        <nav aria-label="ابزارهای مدیریت مرکزی" className="flex flex-wrap gap-3">
+          <Link to="/admin/homepage" className="text-sm font-bold text-primary">
+            مدیریت صفحه اصلی
+          </Link>
+          <Link to="/admin/fields" className="text-sm font-bold text-primary">
+            فیلدهای ثبت‌نام
+          </Link>
+        </nav>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {CARDS.map((c) => (
