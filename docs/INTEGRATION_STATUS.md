@@ -27,7 +27,7 @@
 | #22 | task/phase1-auth-digits-booking-hardening | باز، غیر Draft، 6 commit، 13 فایل | تغییرات 0021 و ارقام؛ در PR24 یکپارچه شده؛ بعد از تأیید PR24 باید با توضیح بسته شود |
 | #23 | task/phase1-homepage-content-management | Draft، باز، 4 commit، 14 فایل | HOME-CMS؛ در PR24 یکپارچه شده؛ بعد از تأیید PR24 باید با توضیح بسته شود |
 | #24 | integration/phase1-pr22-pr23 | Draft، باز، 10 commit، 32 فایل | شاخه یکپارچه کد برای پذیرش؛ شامل 0021، 0022 و اصلاحات مرتبط |
-| #25 | docs/salonos-operating-system-2027-01-01 | Draft، باز، 20 commit، 13 فایل؛ mergeable=true | اسناد حاکمیتی/منطق محصول؛ مقصد integration/phase1-pr22-pr23؛ بدون تغییر کد اجرایی |
+| #25 | docs/salonos-operating-system-2027-01-01 | Draft، باز، 13 فایل؛ head/mergeability از PR زنده بررسی شود | اسناد حاکمیتی/منطق محصول؛ مقصد integration/phase1-pr22-pr23؛ بدون تغییر کد اجرایی |
 
 تعداد ahead/behind و SHA از اطلاعات فعلی PR #24 و مقایسه GitHub ثبت شده است. وضعیت CI باید با run واقعی همان SHA اثبات شود.
 
