@@ -91,3 +91,5 @@ Merge به Preview و deploy جداگانه و مجوز می‌خواهد.
 6. پاک‌سازی branchها: تصمیم محتوایی در `docs/BRANCH_DISPOSITION.md` ثبت شده؛ حذف واقعی به‌دلیل نبود عملیات Delete Ref در اتصال فعلی انجام‌نشده است. هیچ branchی را حذف‌شده فرض نکن.
 
 - آخرین HEAD پس از به‌روزرسانی اسناد: `b474f8ae29ea6dbad11b56e490e4de987ba53364`؛ backup نهایی `backup/2027-01-01-governance-final` از آن ساخته شد.
+
+- مشخصات اجرایی Phase 3 (CRM + حسابداری سبک) در `docs/phases/phase-03-crm-accounting.md` ایجاد شد؛ این فقط طراحی است و هنوز کد حسابداری پیاده‌سازی نشده است.
