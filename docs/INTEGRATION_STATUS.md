@@ -14,7 +14,7 @@
 | Base PR #24 | preview/salonos-orchid-integration | SHA: e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4 |
 | فاصله PR #24 از Preview | 10 commits ahead، صفر behind | مقایسه مستقیم GitHub |
 | شاخه Preview | preview/salonos-orchid-integration | ref به e6b41a0 در بررسی GitHub resolve شد |
-| شاخه مستندات این مأموریت | docs/salonos-operating-system-2027-01-01 | PR #25 باز و Draft به مقصد integration/phase1-pr22-pr23؛ HEAD: c35dfee7 |
+| شاخه مستندات این مأموریت | docs/salonos-operating-system-2027-01-01 | PR #25 باز و Draft به مقصد integration/phase1-pr22-pr23؛ HEAD: live PR #25 head (verify from GitHub before next work) |
 
 **قانون:** تا زمانی که PR #24 پذیرفته و ادغام نشده، تغییرات آن در Preview/VPS موجود فرض نشود. هیچ Merge یا Deploy در این مأموریت انجام نشده است.
 
