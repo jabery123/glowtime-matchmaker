@@ -26,7 +26,7 @@
 | docs/refresh-master-roadmap-2026-12-31 | f2c632b5 | 5 جلو / 10 عقب | نسخه اسناد Master Plan، Guide، task list، work log و roadmap | PR #21 باز؛ **محتوای یکتا با اسناد جدید تطبیق داده شود**؛ پس از ادغام اطلاعات لازم، branch/PR بسته شود |
 | experiment/ai-comparison-archive | 6ca3d6ff | 13 جلو / 220 عقب | 13 فایل تحقیق/گزارش AI و context/prompt فارسی | **نگهداری فقط تا استخراج دانش مفید**؛ مقصد: آرشیو پژوهش/پروتکل؛ نقش ChatGPT از این branch به همه AIها تعمیم داده نشود |
 | fix/mobile-identity-copy-and-docs | ba96d3ea | 4 جلو / 81 عقب | branch قدیمی؛ فایل panel آن نسبت به baseline فعلی 260 خط اختلاف ساختاری دارد و بر پایه کد قدیمی است؛ work log آن تأیید read-only migration 0018 را ثبت کرده | **کاندید حذف پس از اطمینان از ثبت نتیجه 0018 در اسناد جاری؛ هیچ کد UI از آن منتقل نشود** |
-| integration/phase1-pr22-pr23 | e0b9c8e6 | خط مبنای کاری جاری | PR22/23 + اسناد PR25 + اصلاح type `review_required` | **خط مبنای کاری فعلی؛ PR #24 هنوز Draft و Merge‌نشده** |
+| integration/phase1-pr22-pr23 | c35a3369 (snapshot پیش از آخرین status doc) | 67 جلو / 0 عقب از Preview | PR22/23 + اسناد PR25 + اصلاح type + Phase3 spec | **خط مبنای کاری فعلی؛ PR #24 Ready for review و CI #262 موفق، هنوز Merge نشده** |
 | integration/salonos-clean-consolidated | b3c0a5c9 | 12 commit عقب، بدون commit یکتا | خط مبنای یکپارچه قدیمی‌تر | پس از بررسی نبود PR/ارجاع فعال، **حذف؛ محتوا در HEAD فعلی موجود است** |
 | integration/salonos-complete-baseline | 59985492 | 4 جلو / 46 عقب | تغییرات مستنداتی قدیمی در Master Plan/Guide/Tasks/Decisions | **استخراج هر تصمیم یکتای باقی‌مانده**؛ سپس حذف، نه خط مبنای کد |
 | main | 4244136a | 12 جلو / 217 عقب | default branch GitHub؛ دو فایل یکتای عملیاتی: .github/workflows/arvan-domain-check.yml و .github/workflows/salonos-preflight.yml؛ سند مادر در آن پیدا نشد | **حفظ به‌عنوان default branch فعلی؛ baseline محصول نیست. مقصد آینده: Phase 0/Release readiness؛ پیش از استفاده، هر workflow با Secrets/مسیر VPS و سیاست فعلی compare شود.** |
@@ -98,3 +98,7 @@
 - آخرین backup `backup/2027-01-01-post-pr25-pr24-type-fix` از `e0b9c8e6` ساخته شد؛ اسناد پس از آن روی integration تکمیل شده‌اند، بنابراین برای پایان این موج اسنادی باید backup جدید از HEAD نهایی ساخته شود.
 
 - فهرست تازه GitHub در پایان این موج 24 branch را برگرداند؛ آخرین backup `backup/2027-01-01-governance-final` @ `b474f8ae` است.
+
+- PR #21 با وضعیت Closed/Unmerged بسته شد؛ شاخه آن فقط کاندید حذف است.
+- PR #24 اکنون Ready for review است؛ CI run #262 موفق. PRهای #22 و #23 تا پذیرش PR #24 باز نگه داشته می‌شوند.
+- آخرین backup branch `backup/2027-01-01-governance-final` باید به HEAD نهایی پس از اسناد به‌روزرسانی شود؛ ابزار update_ref در دسترس است و از force update استفاده نخواهد شد.
