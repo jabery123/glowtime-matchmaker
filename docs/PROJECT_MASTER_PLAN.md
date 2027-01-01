@@ -3,7 +3,7 @@
 > **تنها مرجع معتبر وضعیت، اولویت‌ها و برنامه اجرایی پروژه.**
 > آخرین به‌روزرسانی: 2027-01-01
 > شاخه Preview/Deployment: preview/salonos-orchid-integration @ e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4؛ وضعیت runtime VPS باید جداگانه تأیید شود.
-> شاخه یکپارچه‌سازی فعلی: integration/phase1-pr22-pr23؛ آخرین snapshot پیش از این اصلاح سند `d1f0566226da498d928d586ccd8c813fddec46f2`؛ PR #24 Ready for review، 81 commit جلو و صفر عقب از Preview.
+> شاخه یکپارچه‌سازی فعلی: integration/phase1-pr22-pr23؛ آخرین snapshot پیش از این اصلاح سند `3178660e9432469a26bb01dae2df73b1d5ff123e`؛ PR #24 Ready for review، 86 commit جلو و صفر عقب از Preview.
 > Backup: backup/2027-01-01-pr24-head @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e.
 > PR #25 اسناد/حاکمیت با merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b` در شاخه integration ادغام شده است. شاخه موقت مستندات هنوز حذف نشده است.
 > آرشیو تاریخی: archive/salonos-complete-history (حفظ دائمی؛ فقط خواندنی). تعیین تکلیف سایر شاخه‌ها در docs/BRANCH_DISPOSITION.md ثبت شده است.
@@ -12,7 +12,7 @@
 
 ### 0.1 شاخه‌ها و PRها
 - **مرجع کد یکپارچه‌سازی جاری:** `integration/phase1-pr22-pr23`؛ پیش از هر کار SHA زنده از GitHub خوانده شود.
-- **PR #24:** «Phase 1: integrate booking hardening and homepage CMS (0021–0022)»؛ باز و Ready for review، 81 Commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration` @ `e6b41a0`.
+- **PR #24:** «Phase 1: integrate booking hardening and homepage CMS (0021–0022)»؛ باز و Ready for review، 86 Commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration` @ `e6b41a0`.
 - PR #24 جایگزین مسیرهای جداگانه PR22 و PR23 شده و تغییرات هر دو را در یک شاخه قرار داده است؛ هیچ PR یا شاخه قدیمی مبنای توسعه جدید نیست.
 - **CI روی SHA قدیمی 0c35cf54:** run `53002332429` ناموفق؛ Vitest و Production build موفق، TypeScript ناموفق در `src/lib/registration.server.ts` با TS2322 برای `review_required`؛ PGlite و ESLint به‌دلیل توقف TypeScript اجرا نشدند. اصلاح type در commit `e0b9c8e6` ثبت شد؛ CI run #254 (`53146020858`) و run #262 (`53146353317`) روی SHAهای بعدی موفق شدند.
 - PR #24 اکنون Ready for review و Merge‌نشده است؛ Preview/VPS/Production شامل اصلاحات جدید این شاخه فرض نمی‌شوند. PR #25 فقط در integration ادغام شده است.
@@ -413,10 +413,12 @@ The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable
 - ترتیب اجرا: CRM hardening → ledger foundation → دریافت/هزینه/refund دستی → سهم متخصص → بستن صندوق و export.
 - درگاه آنلاین، webhook، وصول کارمزد و حسابداری مالیاتی خارج از Phase 3 هستند و بدون تصمیم/مجوز اجرا نمی‌شوند.
 
-- آخرین CI روی snapshot اسناد/Phase 3: run #277 (`53146715102`) روی SHA `d1f05662` موفق؛ run #270 و #262 نیز موفق بودند. محدوده PGlite فقط 0018 تا 0020 است. Migrationهای 0021/0022 و browser acceptance هنوز gate جدا دارند.
+- آخرین CI روی snapshot اسناد/Phase 3: run #285 (`53146886001`) روی SHA `3178660e` موفق؛ run #270 و #262 نیز موفق بودند. محدوده PGlite فقط 0018 تا 0020 است. Migrationهای 0021/0022 و browser acceptance هنوز gate جدا دارند.
 - PR #21 بسته شد؛ PR #22 و #23 تا پذیرش نهایی PR #24 باز می‌مانند.
 - ظرفیت ایستگاه در DB Migration 0021 تعریف شده، اما `loadCatalog`/`EngineData` و پنل کاتالوگ فعلی station/capacity را مصرف/مدیریت نمی‌کنند؛ پیشنهاد زمان هنوز station-aware نیست.
 
 - آخرین CI run #270 (`53146543925`) روی SHA `69447fd53e41e08d6dacea66e30822a453c95045` موفق است. بعد از آن فقط sync نهایی اسناد انجام می‌شود.
 
 - آخرین CI روی snapshot `d1f0566226da498d928d586ccd8c813fddec46f2`: run #277 (`53146715102`) موفق؛ PGlite فقط 0018–0020 را پوشش می‌دهد.
+
+- آخرین CI #285 (`53146886001`) روی SHA `3178660e` موفق است؛ PGlite همچنان فقط 0018–0020 را پوشش می‌دهد.
