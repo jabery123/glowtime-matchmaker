@@ -16,7 +16,7 @@
 | SCH-002 | مرز cleanup اختصاصی متخصص/خدمت و پنجره کاری | 1 | P0 | Verified | SCH-001 | ChatGPT/Hark | duration 20 + cleanup 5 → busy_end 10:25؛ شروع 10:25 مجاز؛ cleanup خارج شیفت رد شود | e3e540d |
 | DB-001 | هم‌راستاسازی trigger ساعت سالن با busy_end | 1 | P1 | Pending Approval | Migration جدید و تأیید مالک | ChatGPT/Hark | trigger در DB نیز busy_end را داخل ساعت سالن enforce کند | Staging trigger audit |
 | BOOK-001 | تست اتمیک رزرو مهمان/مشتری و race condition | 1 | P0 | Blocked | کلید Staging چرخانده شود؛ STAGING_DATABASE_URL لازم است | ChatGPT/Hark | دو درخواست متعارض هم‌زمان حداکثر یک رزرو معتبر بسازند و فقط یک رزرو ثبت شود | exclusion constraint / PR #16 |
-| CONS-001 | یکپارچه‌سازی شاخه‌ها و پاک‌سازی مخزن | 0 | P0 | In Progress (PR نهایی Draft) | بازبینی و مجوز مالک برای ادغام به Preview | ChatGPT/Hark | یک شاخه یکپارچه؛ PRهای جایگزین‌شده بسته؛ شاخه‌های تکراری با Tag آرشیوی حذف؛ سند مادر بند 0 | `integration/salonos-clean-consolidated` |
+| CONS-001 | یکپارچه‌سازی شاخه‌ها و پاک‌سازی مخزن | 0 | P0 | In Progress (PR #24 Ready; CI #262 موفق؛ merge به Preview pending) | gateهای 0021/0022 و station-aware و مجوز مالک برای Preview | ChatGPT/GitHub | یک خط مبنای واحد؛ PRهای جایگزین‌شده پس از پذیرش بسته؛ branchهای زائد پس از حفظ snapshot حذف | `integration/phase1-pr22-pr23` / PR #24 |
 | DB-002 | افق رزرو و حداقل فاصله تا نوبت در دیتابیس | 1 | P2 | Pending Approval | تصمیم مالک و Migration جدید | ChatGPT/Hark | ستون‌ها و قید بازه و اتصال به داشبورد راه‌اندازی و موتور | `docs/schema-proposals/proposal-booking-horizon-and-lead.sql` (از PR #15) |
 | SEC-001 | بررسی RLS خاموش جدول drizzle.__drizzle_migrations | 0 | P0 | Verified (read-only; no exposure found) | بررسی schema exposure و tooling | ChatGPT/Supabase | schema USAGE و table SELECT privilege برای anon/authenticated false؛ ACL جدول فقط postgres؛ بدون تغییر DB | Staging catalog 2026-12-30 |
 | SEC-002 | Audit توابع SECURITY DEFINER و search_path | 0 | P1 | In Progress (اصلاح `is_own_specialist` در شاخه یکپارچه؛ 0019 اعمال نشده) | تأیید مالک برای اعمال 0019 روی Staging | ChatGPT/Hark | 58 تابع فهرست شدند؛ همه search_path ثابت؛ `is_own_specialist` فقط عضویت فعال (`status=active` و `member_is_me`) را می‌پذیرد؛ PGlite `check-0019.mjs` 13/13 | PR #18 → `integration/salonos-clean-consolidated`؛ `drizzle/migrations/0019_active_specialist_read_access.sql` |
@@ -27,12 +27,13 @@
 | AUTH-003 | تست ورود مدیر مرکزی و بازبینی سالن | 0/1 | P1 | In Progress | چرخش کلید Staging؛ سپس browser | ChatGPT/Hark | admin بدون signup عمومی؛ role server-side؛ review/audit کامل در UI و API | PR #3/#8/#13؛ API tests run 52560310655 |
 | PH1-001 | تست مرورگر مسیرهای ثبت‌نام تا رزرو در Staging | 1 | P0 | Blocked | چرخش کلید Staging و `STAGING_DATABASE_URL` | ChatGPT/Hark | تمام مسیرها با حساب تست و evidence؛ داده‌ها پاک‌سازی و ثبت شوند | PR #13/#16؛ workflow staging-e2e |
 | PH1-002 | تست tenant isolation با دو سالن | 1 | P0 | In Progress | تکمیل browser و ماتریس RLS | ChatGPT/Hark | هیچ read/write بین سالن‌ها؛ RLS و RPC در همه مسیرهای حساس تست شوند | API suite run 52560310655؛ migrations 0009–0018 |
-| PH1-003 | enforce ظرفیت منابع/ایستگاه‌ها | 1 | P1 | Pending Approval | تصمیم مدل منابع و رزرو اتمیک | ChatGPT/Hark یا Base44 | ظرفیت اتاق/صندلی/تخت در پیشنهاد و RPC یکسان enforce شود | stations موجود؛ engine ناقص |
+| PH1-003 | enforce ظرفیت منابع/ایستگاه‌ها | 1 | P1 | Not Implemented (DB trigger در 0021؛ engine و UI ناقص) | اتصال station_id/capacity به EngineData و پنل کاتالوگ | ChatGPT/GitHub | پیشنهاد زمان و RPC هر دو ظرفیت ایستگاه را رعایت کنند؛ ایستگاه و تخصیص Offer قابل مدیریت باشد | `drizzle/migrations/0021...`; `src/lib/scheduling/engine.ts`; `panel.server.ts` |
+| PH1-005 | پذیرش Migration 0021/0022 و HOME-CMS | 1 | P1 | Not Implemented | تست PGlite/RLS/RPC اختصاصی و browser acceptance | ChatGPT/GitHub | 0021 و 0022 در تست ایزوله اعمال شوند؛ publish/restore فقط platform admin؛ route `/admin/homepage` در موبایل/دسکتاپ کار کند | `drizzle/migrations/0021*`, `0022*`; PR #24 |
 | PH1-004 | تست تقویم شمسی، موبایل و RTL | 1 | P1 | Blocked | پیش‌نیازهای امن اجرای browser workflow و دسترسی تست | ChatGPT / Browser | مسیرهای اصلی در موبایل و RTL بدون overflow/تاریخ اشتباه | PR #2/#5/#13 |
 | OPS-001 | حذف وابستگی build/auth اجباری به Lovable | 0 | P1 | Completed (PR #17 در Preview ادغام شد، 2026-12-30 00:52 UTC) | — | ChatGPT | نصب، build و auth بدون SDK/config/preview broker Lovable؛ حفظ خروجی Docker و native Supabase OAuth | PR #17؛ Preview `27e9443`؛ Deploy run 52649585863 |
 | PH2-001 | اتصال پنل SMS و OTP واقعی | 2 | P1 | Blocked | انتخاب/دسترسی ارائه‌دهنده پیامک | ChatGPT/Hark | ارسال/تأیید/محدودسازی/بازیابی؛ تا آن زمان OTP اجباری نشود | PR #14 research |
-| PH2-002 | بیعانه، پرداخت، استرداد و حسابداری | 2 | P1 | Pending Approval | قرارداد سالن و درگاه هر سالن | ChatGPT/Base44 | پرداخت اتمیک، webhook idempotent، دفتر مالی قابل تطبیق | هنوز پیاده‌سازی نشده |
-| PH3-001 | CRM، پرونده مشتری، وفاداری و لیست انتظار | 3 | P2 | In Progress (پایه پیاده‌سازی‌شده ولی غیرفعال: پرچم `crm`؛ Migration 0020 اعمال نشده) | اعمال 0020 با مجوز مالک، پذیرش مرورگر، سیاست حریم خصوصی/consent | ChatGPT/Hark | داده tenant-scoped، consent و history audit | `salon_customers`، سوابق از رزرو واقعی، یادداشت خصوصی پذیرش، صفحات `/panel/$slug/customers`؛ PGlite 48/48، API محلی 23/23؛ وفاداری، لیست انتظار و نظرسنجی ساخته نشده |
+| PH2-002 | درگاه، پرداخت آنلاین، webhook و استرداد آنلاین | 2 | P1 | Blocked / نیازمند تصمیم ارائه‌دهنده و قرارداد سالن | ارائه‌دهنده پرداخت و سیاست بیعانه/refund | ChatGPT + مالک | پرداخت اتمیک، webhook idempotent، تطبیق تراکنش؛ بدون درگاه تا تصمیم | هنوز پیاده‌سازی نشده؛ حسابداری سبک به Phase 3 منتقل شد |
+| PH3-001 | CRM، پرونده مشتری، وفاداری و لیست انتظار | 3 | P2 | In Progress (پایه CRM پیاده‌سازی شده؛ Migration 0020 طبق snapshot قبلی در Staging اعمال شده؛ runtime و consent نیازمند پذیرش) | browser acceptance و سیاست حریم خصوصی/consent | ChatGPT/GitHub | داده tenant-scoped، consent و history audit؛ هیچ ادعای runtime بدون بررسی | `salon_customers`، سوابق از رزرو واقعی، یادداشت خصوصی پذیرش، صفحات `/panel/$slug/customers`; وفاداری، لیست انتظار و نظرسنجی هنوز ساخته نشده |
 | PH3-002 | نظرات واقعی، گالری و دایرکتوری | 3 | P2 | Pending Approval | رزرو تأییدشده و storage policy | ابزار توسعه مستقل با تأیید مالک | فقط مشتری مراجعه‌کرده نظر بدهد؛ تصاویر امن و واقعی | هنوز پیاده‌سازی نشده |
 
 
@@ -95,12 +96,12 @@
 
 
 | GOV-001 | پروتکل اجرایی اختصاصی ChatGPT و ترتیب مرجع‌خوانی | 0 | P0 | Completed (PR #25 merged) | — | ChatGPT | AGENTS و Master Plan به پروتکل ارجاع دهند؛ نقش فقط برای ChatGPT باشد؛ handoff بین چت‌ها قابل ادامه باشد | merge `760ef10e` |
-| GOV-002 | مشخصات جامع منطق محصول و تصمیم‌های باز | 0–7 | P0 | In Progress (نسخه 0.2؛ تصمیم‌های محصول باز هستند) | تصمیم‌های مالک برای سیاست‌های باز | ChatGPT + مالک | همه نقش‌ها/جریان‌ها/مجوزها/حالت‌ها/استثناها/مالی/امنیت پوشش داده شوند؛ موارد باز به‌عنوان قطعی اجرا نشوند | docs/PRODUCT_LOGIC_SPEC.md |
-| INT-001 | تعیین تکلیف همه branchها و خروجی‌های AI | 0 | P0 | In Progress | استخراج قطعات یکتا و بررسی PRها | ChatGPT/GitHub | هر branch ادغام، نگهداری مرحله‌ای یا حذف مستند؛ هیچ کد یتیم نماند | docs/BRANCH_DISPOSITION.md |
-| INT-002 | رفع شکست TypeScript در PR #24 | 1 | P0 | اصلاح کد ثبت شد؛ CI جدید Pending | اجرای CI روی HEAD جدید | ChatGPT/GitHub | run جدید روی `e0b9c8e6` سبز شود؛ سپس PGlite و ESLint اجرا و شواهد جدید ثبت شود | `e0b9c8e60b0980033fc7f96a699c41307851df35` |
+| GOV-002 | مشخصات جامع منطق محصول و تصمیم‌های باز | 0–7 | P0 | Design baseline documented (نسخه 0.3؛ تصمیم‌های عددی/سیاستی باز) | تصویب سیاست‌های باز توسط مالک | ChatGPT + مالک | همه نقش‌ها/جریان‌ها/مجوزها/حالت‌ها/استثناها/مالی/امنیت و سناریوهای انتهابه‌انتها ثبت؛ موارد باز قطعی فرض نشوند | `docs/PRODUCT_LOGIC_SPEC.md`; `docs/phases/phase-03-crm-accounting.md` |
+| INT-001 | تعیین تکلیف همه branchها و خروجی‌های AI | 0 | P0 | تصمیم محتوایی انجام شد؛ حذف refها Blocked by ابزار Delete Ref | اتصال GitHub دارای Delete Ref | ChatGPT/GitHub | هر branch ادغام، نگهداری مرحله‌ای یا حذف مستند؛ هیچ کد یتیم نماند | `docs/BRANCH_DISPOSITION.md`؛ 24 branch مشاهده‌شده |
+| INT-002 | رفع مانع TypeScript/ESLint در PR #24 | 1 | P0 | Completed (CI #254 و #262 موفق) | — | ChatGPT/GitHub | Vitest، Build، TypeScript، PGlite 0018–0020 و ESLint سبز | `e0b9c8e6`; run `53146020858`; run `53146353317` |
 | BOOK-004 | تفکیک رزروکننده، حساب‌دار، دریافت‌کننده و پرداخت‌کننده | 1/3 | P1 | Needs Owner Decision | سیاست رزرو برای دیگران و guest identity | ChatGPT + مالک | مدل داده و سیاست overlap مانع رزرو خانواده نشود و ضدسوءاستفاده قابل اعمال باشد | docs/PRODUCT_LOGIC_SPEC.md |
 | DATA-001 | واردسازی اطلاعات سالن و سوابق از Excel/CSV | 1/3 | P1 | Planned — نیازمند طراحی جریان import | الگوی فایل واقعی و نگاشت فیلدهای فعلی | ChatGPT + مالک | پیش‌نمایش، نگاشت ستون، اعتبارسنجی، نرمال‌سازی موبایل/تاریخ شمسی، گزارش خطا، تشخیص تکراری، import قابل بازگشت و حفظ tenant | docs/PRODUCT_LOGIC_SPEC.md / Phase 1 data onboarding |
-| FIN-003 | زیرساخت دفتر رویدادهای مالی و حسابداری سبک | 3 | P1 | Planned / نیازمند طراحی تفصیلی | مدل سهم متخصص، واحد پول و سیاست اصلاح/تسویه | ChatGPT + مالک | ledger قابل audit، ثبت درآمد/هزینه/دریافت/بیعانه/سهم/استرداد؛ بدون درگاه یا وصول آنلاین | docs/PRODUCT_LOGIC_SPEC.md |
+| FIN-003 | زیرساخت دفتر رویدادهای مالی و حسابداری سبک | 3 | P1 | Design documented / implementation not started | تصمیم‌های واحد پول، سهم متخصص، refund و گزارش | ChatGPT + مالک | ledger قابل audit، ثبت درآمد/هزینه/دریافت/بیعانه/سهم/استرداد؛ بدون درگاه یا وصول آنلاین | `docs/phases/phase-03-crm-accounting.md` |
 
 
 ## وضعیت حاکمیت و یکپارچه‌سازی — 2027-01-01
@@ -108,3 +109,12 @@
 - GOV-001 تکمیل شد: PR #25 با merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b` در شاخه integration ادغام شده است.
 - INT-002: اصلاح نوع `review_required` در commit `e0b9c8e60b0980033fc7f96a699c41307851df35` انجام شد؛ CI جدید هنوز نتیجه نداده است.
 - INT-001: تصمیم محتوایی 22 شاخه در `docs/BRANCH_DISPOSITION.md` ثبت شده؛ حذف واقعی refها به‌علت نبود ابزار Delete Ref هنوز انجام نشده است.
+
+
+## به‌روزرسانی اجرایی — 2027-01-01
+
+- PR #25 ادغام شد و PR #21 بسته شد؛ PR #24 Ready for review و CI #262 موفق است.
+- اصلاح TypeScript و قالب‌بندی کامل شد؛ این وضعیت جایگزین آزمون مستقل 0021/0022 یا پذیرش مرورگر نیست.
+- PGlite فعلی فقط 0018–0020 را اجرا می‌کند. ظرفیت ایستگاه در DB 0021 وجود دارد، اما موتور پیشنهاد و UI مدیریت ایستگاه هنوز station-aware نیستند.
+- طراحی حسابداری سبک Phase 3 در `docs/phases/phase-03-crm-accounting.md` ثبت شده؛ پیاده‌سازی هنوز شروع نشده است.
+- حذف branchها به دلیل نبود ابزار Delete Ref انجام نشده؛ PRهای #22 و #23 تا پذیرش PR #24 باز نگه داشته شده‌اند.
