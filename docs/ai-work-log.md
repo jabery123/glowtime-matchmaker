@@ -545,3 +545,24 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - پاک‌سازی کد: حذف `getMySalons`/`listManagedSalons` بی‌مصرف؛ `STATUS_LABEL` مشترک؛ `routeTree.gen.ts` بازتولید شد (رفع مشکل tsc روی نسخه تازه).
 - نتایج محلی: tsc 0 خطا؛ Vitest ۲۷ فایل / ۲۷۵ تست موفق؛ ESLint فایل‌های تغییرکرده 0؛ vite build موفق؛ PGlite check-0018 ۳۰/۳۰، check-0019 ۱۳/۱۳، check-0020 ۴۸/۴۸ (پس از رفع ترتیب «آخرین نام» در backfill وقتی created_at برابر است؛ خطای تصادفی CI run 52877533232)؛ API محلی (GoTrue v2.200.0 + PostgREST + Postgres 17، زنجیره 0000–0020) check-0020-api ۲۳/۲۳. تست مرورگر صفحات CRM اجرا نشده است.
 - پاک‌سازی GitHub: PR نهایی #20 (Draft، مقصد Preview). PRهای #1–#13، #15، #18، #19 با توضیح بسته شدند. ۱۷ شاخه پس از ساخت Tag `archive/branch/<نام>` حذف شدند؛ ۱۴ شاخه باقی ماند (فهرست در سند مادر بند 0.1). `main` دست نخورد.
+
+
+## 2027-01-01 — Operating system, product logic and integration control
+
+- مالک محصول نقش اختصاصی ChatGPT را به‌عنوان Technical Integration Lead / Release Gatekeeper / Hands-on Fixer برای SalonOS تثبیت کرد؛ این نقش به سایر AIها تعمیم داده نمی‌شود.
+- شاخه مستندات docs/salonos-operating-system-2027-01-01 از integration/phase1-pr22-pr23 @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e ساخته شد.
+- backup جدید backup/2027-01-01-pr24-head از همان SHA ساخته شد.
+- اسناد جدید: docs/CHATGPT_OPERATING_PROTOCOL.md، docs/PRODUCT_LOGIC_SPEC.md، docs/INTEGRATION_STATUS.md، docs/BRANCH_DISPOSITION.md، docs/DECISIONS_LOG.md، docs/CHATGPT_HANDOFF.md.
+- AGENTS.md و docs/PROJECT_GUIDE.md برای مرجع‌خوانی اختصاصی ChatGPT و جلوگیری از تعمیم نقش به سایر AIها به‌روزرسانی شدند.
+- Master Plan اصلاح شد: مرجع یکپارچه‌سازی 0c35cf54، Preview base e6b41a0، PR #24 ده commit جلو و صفر عقب. ادغام/استقرار انجام نشده است.
+- GitHub Actions run 53002332429 روی HEAD 0c35cf54 شکست خورد: Vitest و Build موفق؛ TypeScript در src/lib/registration.server.ts(35,25) خطای TS2322 برای review_required؛ PGlite و ESLint skip شدند.
+- فهرست 20 شاخه اولیه و backup جدید در docs/BRANCH_DISPOSITION.md ثبت شد. حذف شاخه‌ها هنوز انجام نشده؛ ابتدا محتوای یکتا و PRهای مرتبط باید تعیین تکلیف شوند.
+- وضعیت Staging/Production و commit runtime VPS در این مأموریت تغییر/تأیید نشده‌اند.
+- تصمیم محصول: تعارض منابع رزرو از محدودیت استفاده مشتری جداست؛ رزرو برای دیگران و سیاست ضدسوءاستفاده تا تعیین مدل رزروکننده/دریافت‌کننده و تصمیم مالک باز می‌ماند.
+
+
+## 2027-01-01 — PR #25 and branch disposition follow-up
+
+- PR #25 created: docs-only Draft PR from docs/salonos-operating-system-2027-01-01 to integration/phase1-pr22-pr23; latest observed head ac7c7b8c; 29 commits, 13 files; GitHub reports mergeable=true at this check.
+- Branch review refined: main is the default branch and is 12 ahead/217 behind the integration baseline; project-initialization is one commit ahead of main and its only unique file is docs/recovery/BRANCH_STATE.md. The deploy/arvan-vps Dockerfile/workflow are older/different from the versions in Preview; qa branch-ci is older than current integration workflow. No branch deletion was executed.
+- GitHub tools available in this session do not expose delete-ref or tag creation. Branch deletion is therefore recorded as pending; do not claim that any branch has been deleted. Branches with unique assets remain preserved until a deletion-capable connection or owner/admin action is available.

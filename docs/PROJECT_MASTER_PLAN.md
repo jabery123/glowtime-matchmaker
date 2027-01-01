@@ -1,19 +1,20 @@
 # SalonOS — PROJECT MASTER PLAN
 
 > **تنها مرجع معتبر وضعیت، اولویت‌ها و برنامه اجرایی پروژه.**
-> آخرین به‌روزرسانی: 2026-12-31
-> شاخه مبنای واقعی توسعه و Preview: `preview/salonos-orchid-integration` (HEAD `27e9443`، Deploy run `52649585863` موفق).
-> شاخه یکپارچه‌سازی این مأموریت: `integration/salonos-clean-consolidated` → PR نهایی به Preview (Draft، ادغام نشده؛ ادغام به Preview Deploy خودکار VPS را اجرا می‌کند و فقط با مجوز مالک).
-> شاخه‌های `release/salonos-phase1-handover` و `integration/salonos-complete-baseline` فقط اسناد قدیمی‌تر دارند و کد آن‌ها از Preview عقب‌تر است (PR #17 در آن‌ها نیست)؛ مرجع کد نیستند.
-> آرشیو تاریخچه: `archive/salonos-complete-history` (حفظ می‌شود) · هر شاخه حذف‌شده یک Tag `archive/branch/<نام>` روی آخرین Commit خود دارد.
+> آخرین به‌روزرسانی: 2027-01-01
+> شاخه Preview/Deployment: preview/salonos-orchid-integration @ e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4؛ وضعیت runtime VPS باید جداگانه تأیید شود.
+> شاخه یکپارچه‌سازی فعلی: integration/phase1-pr22-pr23 @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e؛ PR #24 باز و Draft، 10 commit جلو و صفر عقب از Preview.
+> Backup: backup/2027-01-01-pr24-head @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e.
+> شاخه مستندات/حاکمیت: docs/salonos-operating-system-2027-01-01؛ PR #25 باز و Draft به مقصد integration/phase1-pr22-pr23؛ هنوز Merge نشده است.
+> آرشیو تاریخی: archive/salonos-complete-history (حفظ دائمی؛ فقط خواندنی). تعیین تکلیف سایر شاخه‌ها در docs/BRANCH_DISPOSITION.md ثبت شده است.
 
-## 0. وضعیت یکپارچه — 2026-12-31 (این بخش بر بخش‌های تاریخی پایین‌تر مقدم است)
+## 0. وضعیت یکپارچه — 2027-01-01 (این بخش بر بخش‌های تاریخی پایین‌تر مقدم است)
 
 ### 0.1 شاخه‌ها و PRها
-- **مرجع کد جاری:** `integration/phase1-pr22-pr23` @ `648662b468193de2d38142db21d304c2ad23e79e`.
-- **PR #24:** «Phase 1: integrate booking hardening and homepage CMS (0021–0022)»؛ باز و Draft، ۷ Commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration` @ `e6b41a0`.
+- **مرجع کد یکپارچه‌سازی جاری:** `integration/phase1-pr22-pr23` @ `0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e`.
+- **PR #24:** «Phase 1: integrate booking hardening and homepage CMS (0021–0022)»؛ باز و Draft، 10 Commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration` @ `e6b41a0`.
 - PR #24 جایگزین مسیرهای جداگانه PR22 و PR23 شده و تغییرات هر دو را در یک شاخه قرار داده است؛ هیچ PR یا شاخه قدیمی مبنای توسعه جدید نیست.
-- **CI روی HEAD فعلی:** run `52997702014` موفق؛ Vitest، Production build، TypeScript، Migration contract checks (PGlite) و ESLint فایل‌های تغییرکرده همگی سبز.
+- **CI روی HEAD فعلی 0c35cf54:** run `53002332429` ناموفق؛ Vitest و Production build موفق، TypeScript ناموفق در `src/lib/registration.server.ts(35,25)` با TS2322 برای `review_required`؛ PGlite و ESLint به‌دلیل توقف TypeScript اجرا نشدند. لاگ واقعی Actions بررسی شد.
 - PR #24 هنوز Merge نشده و Preview/VPS/Production شامل اصلاحات جدید این شاخه نشده‌اند. ادغام فقط با مجوز جداگانه مالک انجام می‌شود.
 
 ### 0.2 Migrationها
@@ -26,13 +27,13 @@
 | 0022 | `0022_homepage_content_management.sql` | در journal با idx 22 | در Staging اجرا نشده؛ Production در این بررسی خوانده نشده |
 
 - پیوستگی Journal بررسی شد: idx 21 به 0021 و idx 22 به 0022 اشاره می‌کند؛ ترتیب فایل‌ها صحیح است.
-- CI فعلی سبز است، اما این نتیجه به‌تنهایی جایگزین اجرای مستقل Migration 0022 و آزمون RLS/RPC روی PostgreSQL محلی ایزوله نیست.
+- CI روی HEAD فعلی PR24 سبز نیست: run 53002332429 در TypeScript شکست خورده است. PGlite و ESLint به‌دلیل توقف TypeScript اجرا نشدند. پس از رفع خطا، تست مستقل Migration 0022 و RLS/RPC روی PostgreSQL محلی ایزوله همچنان لازم است.
 - Migrationهای 0019 و 0020 در Staging ثبت شده‌اند؛ 0021 و 0022 اجرا نشده‌اند. هیچ Migration جدیدی بدون مجوز جداگانه مالک اجرا نشود.
 ### 0.3 Feature Flagها (کنترل مرکزی: `src/lib/features.ts`)
 | کلید | قابلیت | پیش‌فرض | شرط روشن‌کردن |
 |---|---|---|---|
 | `crm` | صفحات «مشتریان سالن» و «پرونده مشتری» و Server Functionهای CRM | خاموش | اعمال 0020 روی دیتابیس هدف، پذیرش مرورگر، تصمیم حریم خصوصی/consent |
-- روشن‌کردن: `VITE_SALONOS_FEATURES=crm` در زمان Build. Dockerfile این متغیر را نمی‌دهد، پس Preview/VPS خاموش می‌ماند. وقتی خاموش است، Server Functionها پاسخ «بدون دسترسی» می‌دهند و هیچ فراخوانی به جداول 0020 انجام نمی‌شود.
+- در Preview ref e6b41a0، Dockerfile متغیر VITE_SALONOS_FEATURES را می‌پذیرد و docker-compose مقدار crm را به Build می‌دهد؛ بنابراین CRM در bundle ساخته‌شده از این ref فعال می‌شود. اینکه VPS دقیقاً همین image را اجرا می‌کند و DB متناظر در runtime قابل دسترس است، در این snapshot مستقیماً تأیید نشده است. در سایر buildها، نبودن flag به معنی خاموش‌بودن CRM است.
 
 ### 0.4 جدول وضعیت قابلیت‌ها
 | قابلیت | فاز | وضعیت | فعال/غیرفعال |
@@ -367,6 +368,7 @@ The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable
 - HOME-CMS شامل صفحه اصلی پویا، پنل مرکزی، پیش‌نویس/انتشار/بازگردانی و فهرست عمومی `/salons` است؛ اما تست مستقل Migration 0022 و پذیرش مرورگر هنوز انجام نشده است.
 - CRM موجود و Migration 0020 باید حفظ شوند؛ CRM کامل، فرم مشاوره، وفاداری، انتظار، نظرات، گالری و دایرکتوری روی همان زیرساخت تکمیل می‌شوند.
 - زیرساخت حسابداری سبک در برنامه اجرا قرار دارد؛ پیش از طراحی، موجودی جداول/رویدادهای پرداخت و سهم متخصص بررسی می‌شود. هیچ وصول آنلاین، مبلغ ثابت کارمزد، رقم hard-code یا درصد درآمدی ساخته نمی‌شود.
+- **تقسیم فاز حسابداری:** در Phase 3، دفتر رویدادهای مالی و حسابداری عملیاتی سبک برای ثبت دستی درآمد/هزینه/دریافت/بیعانه/سهم متخصص/استرداد و مانده‌ها طراحی و پیاده‌سازی می‌شود؛ درگاه، webhook و وصول آنلاین همچنان Phase 2 و وابسته به تصمیم/ارائه‌دهنده‌اند. کارمزد پلتفرم هنوز مبلغ ثابتِ تصویب‌نشده است و هیچ درصد یا وصولی hard-code نمی‌شود.
 - هر تغییر کد باید با تست مرتبط، CI و Work Log ثبت شود. سبز بودن CI روی PR24 فعلی، به معنی پذیرش نهایی مرورگر یا محیط واقعی نیست.
 
 
@@ -377,3 +379,15 @@ The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable
 - فیلد `owner_mobile` دارای `needs_admin_review=true` است و وضعیت ثبت‌شده آن در `salon_field_reviews` خالی است. انتخاب وضعیت در UI قبلی به‌تنهایی ذخیره نمی‌شد و نیاز به «ثبت بررسی» جداگانه با دلیل داشت.
 - خطای عمومی قبلی در مسیر تأیید سالن برای خطای پیش‌نیاز بررسی، اکنون به پیام مشخص `review_required` نگاشت می‌شود. UI نیز تا ثبت بررسی‌های تغییرکرده، دکمه تأیید سالن را غیرفعال می‌کند.
 - این بررسی فقط‌خواندنی بود؛ داده سالن جابری، تنظیمات و Migrationهای Staging تغییر نکردند.
+
+ 
+ ## 14. حاکمیت اجرا، منطق محصول و ادامه بین چت‌ها — 2027-01-01
+ 
+- نقش ChatGPT در SalonOS به‌صورت اختصاصی در `docs/CHATGPT_OPERATING_PROTOCOL.md` تعریف شده است: Technical Integration Lead، Release Gatekeeper و Hands-on Fixer. این نقش به سایر AIها تعمیم داده نمی‌شود.
+- ترتیب اجباری خواندن، قواعد مجوز، تفکیک Implemented/Tested/Merged/Deployed/Runtime verified/Accepted و پروتکل تحویل بین چت‌ها در همان سند ثبت شده است.
+- منطق سراسری نقش‌ها و جریان‌های مشتری/سالن/متخصص/خدمات/رزرو/منابع/CRM/مالی/محتوا/امنیت در `docs/PRODUCT_LOGIC_SPEC.md` ثبت شده؛ موارد نیازمند تصمیم در آن صریحاً باز مانده‌اند.
+- وضعیت refها، PRها، CI، Migration و محیط‌ها در `docs/INTEGRATION_STATUS.md` ثبت شده است.
+- موجودی شاخه‌ها و مقصد/مرحله استفاده از قطعات یکتا در `docs/BRANCH_DISPOSITION.md` ثبت شده است.
+- تصمیمات پایدار در `docs/DECISIONS_LOG.md` و نقطه ادامه کار در `docs/CHATGPT_HANDOFF.md` نگهداری می‌شود.
+- این اسناد فعلاً در branch مستندات و PR #25 هستند؛ تا زمان Merge به branch یکپارچه‌سازی، آن‌ها را در نسخه Preview/VPS موجود فرض نکنید.
+- هیچ Migration، تغییر DB/Auth/Secret، Merge به Preview یا Deploy در این مأموریت انجام نشده است.

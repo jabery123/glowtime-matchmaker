@@ -3,7 +3,7 @@
 > راهنمای کامل پروژه برای هر توسعه‌دهنده یا مدل هوش مصنوعی که کار را ادامه می‌دهد.
 > پیش از هر تغییر، `docs/PROJECT_MASTER_PLAN.md`، `AGENTS.md`، این راهنما و `docs/ai-work-log.md` را بخوانید.
 
-Read `docs/PROJECT_MASTER_PLAN.md` (current status and priorities), `AGENTS.md`, this guide and `docs/ai-work-log.md` before changing anything.
+For ChatGPT, read AGENTS.md, docs/CHATGPT_OPERATING_PROTOCOL.md, docs/PROJECT_MASTER_PLAN.md, docs/PRODUCT_DECISIONS_AND_ROADMAP.md, docs/PRODUCT_LOGIC_SPEC.md, this guide and the task-relevant specs in the order defined by the operating protocol. Read docs/INTEGRATION_STATUS.md and docs/BRANCH_DISPOSITION.md before Git integration work.
 Keep all three current: when a feature, table or rule changes, update this guide in the same change.
 
 ## 1. What the product is
