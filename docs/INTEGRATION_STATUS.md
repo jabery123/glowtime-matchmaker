@@ -32,7 +32,7 @@
 
 ## 3. وضعیت CI
 
-- برای commit فعلی PR24 یعنی 0c35cf54، درخواست وضعیت combined status از GitHub هیچ status record برنگرداند.
+- اجرای workflow روی commit فعلی PR24 یعنی 0c35cf54: run 53002332429 با نتیجه failure. Job اصلی: Vitest موفق، Production build موفق، TypeScript ناموفق؛ PGlite و ESLint به‌دلیل توقف TypeScript skip شدند. خطا: src/lib/registration.server.ts(35,25): TS2322 — مقدار review_required در نوع خروجی مجاز نیست. این خطا از log واقعی Actions خوانده شد.
 - گزارش Hark در تاریخ 2026-12-31 درباره runهای قرمز/خطای TypeScript باید با صفحه Actions و SHA دقیق تطبیق داده شود؛ این snapshot به‌تنهایی آن را نه تأیید و نه رد می‌کند.
 - CI موفق commit قدیمی‌تر، اثبات سبز بودن HEAD فعلی نیست.
 - اجرای مجدد CI فقط در صورت تغییر کد/نیاز پذیرش یا پس از رفع خطای مشخص انجام شود؛ تکرار بی‌دلیل ممنوع است.
