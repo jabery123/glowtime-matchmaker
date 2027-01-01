@@ -26,7 +26,8 @@ import {
 type Db = SupabaseClient<Database>;
 
 export type Result =
-  { ok: true } | { ok: false; reason: "forbidden" | "invalid" | "taken" | "failed" | "review_required" };
+  | { ok: true }
+  | { ok: false; reason: "forbidden" | "invalid" | "taken" | "failed" | "review_required" };
 type PgError = { code?: string; message: string } | null;
 
 function refused(error: NonNullable<PgError>): Result {
