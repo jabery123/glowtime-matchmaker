@@ -5,7 +5,7 @@
 > شاخه Preview/Deployment: preview/salonos-orchid-integration @ e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4؛ وضعیت runtime VPS باید جداگانه تأیید شود.
 > شاخه یکپارچه‌سازی فعلی: integration/phase1-pr22-pr23 @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e؛ PR #24 باز و Draft، 10 commit جلو و صفر عقب از Preview.
 > Backup: backup/2027-01-01-pr24-head @ 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e.
-> شاخه مستندات/حاکمیت: docs/salonos-operating-system-2027-01-01؛ از HEAD یکپارچه‌سازی ساخته شده و هنوز به شاخه یکپارچه Merge نشده است.
+> شاخه مستندات/حاکمیت: docs/salonos-operating-system-2027-01-01؛ PR #25 باز و Draft به مقصد integration/phase1-pr22-pr23؛ هنوز Merge نشده است.
 > آرشیو تاریخی: archive/salonos-complete-history (حفظ دائمی؛ فقط خواندنی). تعیین تکلیف سایر شاخه‌ها در docs/BRANCH_DISPOSITION.md ثبت شده است.
 
 ## 0. وضعیت یکپارچه — 2027-01-01 (این بخش بر بخش‌های تاریخی پایین‌تر مقدم است)
@@ -388,5 +388,5 @@ The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable
 - وضعیت refها، PRها، CI، Migration و محیط‌ها در `docs/INTEGRATION_STATUS.md` ثبت شده است.
 - موجودی شاخه‌ها و مقصد/مرحله استفاده از قطعات یکتا در `docs/BRANCH_DISPOSITION.md` ثبت شده است.
 - تصمیمات پایدار در `docs/DECISIONS_LOG.md` و نقطه ادامه کار در `docs/CHATGPT_HANDOFF.md` نگهداری می‌شود.
-- این اسناد فعلاً در branch مستندات هستند؛ تا زمان Merge به branch یکپارچه‌سازی، آن‌ها را در نسخه Preview/VPS موجود فرض نکنید.
+- این اسناد فعلاً در branch مستندات و PR #25 هستند؛ تا زمان Merge به branch یکپارچه‌سازی، آن‌ها را در نسخه Preview/VPS موجود فرض نکنید.
 - هیچ Migration، تغییر DB/Auth/Secret، Merge به Preview یا Deploy در این مأموریت انجام نشده است.
