@@ -15,6 +15,14 @@
 - Never place secrets in the repository. Keep deployment and database credentials in the VPS environment or GitHub Actions secrets.
 - Generated files should be changed only by their generating tool or command.
 
+## Public product integrity rules (all contributors)
+
+- Never expose the words sample, demo, test, or experimental (including Persian equivalents) as public salon, specialist, service, image, card, SEO or customer-facing content.
+- Test/demo data must be separated from real data and excluded by server-side query/policy; UI-only hiding is insufficient.
+- Never present a duplicated stock image or an image belonging to another salon as a real salon/portfolio image. Verify ownership/licence and association before publishing.
+- Never claim a feature exists in Preview/VPS/Production because a route or component exists in a different branch. State the exact branch/SHA and verify the runtime environment before claiming deployment.
+- Do not hard-code customer booking caps, OTP requirements, deposits, CAPTCHA, cancellation/no-show penalties or book-for-others policy unless an owner-approved decision exists in the product decision log.
+
 ## Project rules
 
 - All scheduling decisions live in the pure module `src/lib/scheduling/engine.ts` (no I/O); server code only loads data and calls it. Why: one tested source of truth for availability, suggestions and booking re-validation.
