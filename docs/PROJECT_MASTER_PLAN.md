@@ -10,10 +10,10 @@
 ## 0. وضعیت یکپارچه — 2026-12-31 (این بخش بر بخش‌های تاریخی پایین‌تر مقدم است)
 
 ### 0.1 شاخه‌ها و PRها
-- **مرجع کد جاری:** `integration/phase1-pr22-pr23` @ `648662b468193de2d38142db21d304c2ad23e79e`.
-- **PR #24:** «Phase 1: integrate booking hardening and homepage CMS (0021–0022)»؛ باز و Draft، ۷ Commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration` @ `e6b41a0`.
+- **مرجع کد یکپارچه‌سازی جاری:** `integration/phase1-pr22-pr23` @ `0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e`.
+- **PR #24:** «Phase 1: integrate booking hardening and homepage CMS (0021–0022)»؛ باز و Draft، 10 Commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration` @ `e6b41a0`.
 - PR #24 جایگزین مسیرهای جداگانه PR22 و PR23 شده و تغییرات هر دو را در یک شاخه قرار داده است؛ هیچ PR یا شاخه قدیمی مبنای توسعه جدید نیست.
-- **CI روی HEAD فعلی:** run `52997702014` موفق؛ Vitest، Production build، TypeScript، Migration contract checks (PGlite) و ESLint فایل‌های تغییرکرده همگی سبز.
+- **CI روی HEAD فعلی 0c35cf54:** run `53002332429` ناموفق؛ Vitest و Production build موفق، TypeScript ناموفق در `src/lib/registration.server.ts(35,25)` با TS2322 برای `review_required`؛ PGlite و ESLint به‌دلیل توقف TypeScript اجرا نشدند. لاگ واقعی Actions بررسی شد.
 - PR #24 هنوز Merge نشده و Preview/VPS/Production شامل اصلاحات جدید این شاخه نشده‌اند. ادغام فقط با مجوز جداگانه مالک انجام می‌شود.
 
 ### 0.2 Migrationها
@@ -377,3 +377,15 @@ The dedicated branch `task/remove-lovable-build-dependency` replaces the Lovable
 - فیلد `owner_mobile` دارای `needs_admin_review=true` است و وضعیت ثبت‌شده آن در `salon_field_reviews` خالی است. انتخاب وضعیت در UI قبلی به‌تنهایی ذخیره نمی‌شد و نیاز به «ثبت بررسی» جداگانه با دلیل داشت.
 - خطای عمومی قبلی در مسیر تأیید سالن برای خطای پیش‌نیاز بررسی، اکنون به پیام مشخص `review_required` نگاشت می‌شود. UI نیز تا ثبت بررسی‌های تغییرکرده، دکمه تأیید سالن را غیرفعال می‌کند.
 - این بررسی فقط‌خواندنی بود؛ داده سالن جابری، تنظیمات و Migrationهای Staging تغییر نکردند.
+
+ 
+ ## 14. حاکمیت اجرا، منطق محصول و ادامه بین چت‌ها — 2027-01-01
+ 
+- نقش ChatGPT در SalonOS به‌صورت اختصاصی در `docs/CHATGPT_OPERATING_PROTOCOL.md` تعریف شده است: Technical Integration Lead، Release Gatekeeper و Hands-on Fixer. این نقش به سایر AIها تعمیم داده نمی‌شود.
+- ترتیب اجباری خواندن، قواعد مجوز، تفکیک Implemented/Tested/Merged/Deployed/Runtime verified/Accepted و پروتکل تحویل بین چت‌ها در همان سند ثبت شده است.
+- منطق سراسری نقش‌ها و جریان‌های مشتری/سالن/متخصص/خدمات/رزرو/منابع/CRM/مالی/محتوا/امنیت در `docs/PRODUCT_LOGIC_SPEC.md` ثبت شده؛ موارد نیازمند تصمیم در آن صریحاً باز مانده‌اند.
+- وضعیت refها، PRها، CI، Migration و محیط‌ها در `docs/INTEGRATION_STATUS.md` ثبت شده است.
+- موجودی شاخه‌ها و مقصد/مرحله استفاده از قطعات یکتا در `docs/BRANCH_DISPOSITION.md` ثبت شده است.
+- تصمیمات پایدار در `docs/DECISIONS_LOG.md` و نقطه ادامه کار در `docs/CHATGPT_HANDOFF.md` نگهداری می‌شود.
+- این اسناد فعلاً در branch مستندات هستند؛ تا زمان Merge به branch یکپارچه‌سازی، آن‌ها را در نسخه Preview/VPS موجود فرض نکنید.
+- هیچ Migration، تغییر DB/Auth/Secret، Merge به Preview یا Deploy در این مأموریت انجام نشده است.
