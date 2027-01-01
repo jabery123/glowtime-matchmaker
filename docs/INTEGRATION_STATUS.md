@@ -14,7 +14,7 @@
 | Base PR #24 | preview/salonos-orchid-integration | SHA: e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4 |
 | فاصله PR #24 از Preview | 10 commits ahead، صفر behind | مقایسه مستقیم GitHub |
 | شاخه Preview | preview/salonos-orchid-integration | ref به e6b41a0 در بررسی GitHub resolve شد |
-| شاخه مستندات این مأموریت | docs/salonos-operating-system-2027-01-01 | PR #25 باز و Draft به مقصد integration/phase1-pr22-pr23؛ HEAD: 2d859cdd |
+| شاخه مستندات این مأموریت | docs/salonos-operating-system-2027-01-01 | PR #25 باز و Draft به مقصد integration/phase1-pr22-pr23؛ HEAD: c35dfee7 |
 
 **قانون:** تا زمانی که PR #24 پذیرفته و ادغام نشده، تغییرات آن در Preview/VPS موجود فرض نشود. هیچ Merge یا Deploy در این مأموریت انجام نشده است.
 
@@ -27,7 +27,7 @@
 | #22 | task/phase1-auth-digits-booking-hardening | باز، غیر Draft، 6 commit، 13 فایل | تغییرات 0021 و ارقام؛ در PR24 یکپارچه شده؛ بعد از تأیید PR24 باید با توضیح بسته شود |
 | #23 | task/phase1-homepage-content-management | Draft، باز، 4 commit، 14 فایل | HOME-CMS؛ در PR24 یکپارچه شده؛ بعد از تأیید PR24 باید با توضیح بسته شود |
 | #24 | integration/phase1-pr22-pr23 | Draft، باز، 10 commit، 32 فایل | شاخه یکپارچه کد برای پذیرش؛ شامل 0021، 0022 و اصلاحات مرتبط |
-| #25 | docs/salonos-operating-system-2027-01-01 | Draft، باز، 16 commit، 13 فایل | اسناد حاکمیتی/منطق محصول؛ مقصد integration/phase1-pr22-pr23؛ بدون تغییر کد اجرایی |
+| #25 | docs/salonos-operating-system-2027-01-01 | Draft، باز، 20 commit، 13 فایل؛ mergeable=true | اسناد حاکمیتی/منطق محصول؛ مقصد integration/phase1-pr22-pr23؛ بدون تغییر کد اجرایی |
 
 تعداد ahead/behind و SHA از اطلاعات فعلی PR #24 و مقایسه GitHub ثبت شده است. وضعیت CI باید با run واقعی همان SHA اثبات شود.
 
