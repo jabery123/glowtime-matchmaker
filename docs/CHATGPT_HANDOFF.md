@@ -30,7 +30,7 @@ ChatGPT: Technical Integration Lead / Release Gatekeeper / Hands-on Fixer.
 - PR #24: Draft، باز و Merge نشده؛ 10 commit ahead و صفر behind نسبت به Preview @ e6b41a0.
 - شاخه Preview: preview/salonos-orchid-integration @ e6b41a0.
 - backup جدید ساخته شد: backup/2027-01-01-pr24-head @ 0c35cf54.
-- شاخه کاری اسناد: docs/salonos-operating-system-2027-01-01؛ PR #25 به integration/phase1-pr22-pr23 باز و Draft؛ HEAD: c35dfee7.
+- شاخه کاری اسناد: docs/salonos-operating-system-2027-01-01؛ PR #25 به integration/phase1-pr22-pr23 باز و Draft؛ HEAD: live PR #25 head (verify from GitHub before next work).
 - GitHub Actions run 53002332429 روی 0c35cf54 failure است: Vitest و Build موفق؛ TypeScript خطای TS2322 در src/lib/registration.server.ts(35,25) برای review_required؛ PGlite و ESLint skip شدند.
 - Staging/Production/VPS در این مأموریت تغییر نکرده‌اند. runtime commit VPS به‌صورت مستقیم تأیید نشده است.
 
