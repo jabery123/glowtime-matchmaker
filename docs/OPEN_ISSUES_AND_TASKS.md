@@ -94,9 +94,17 @@
 - **لینک:** `src/routes/_authenticated/admin.index.tsx`
 
 
-| GOV-001 | پروتکل اجرایی اختصاصی ChatGPT و ترتیب مرجع‌خوانی | 0 | P0 | In Progress (در شاخه مستندات) | پذیرش/ادغام اسناد | ChatGPT | AGENTS و Master Plan به پروتکل ارجاع دهند؛ نقش فقط برای ChatGPT باشد؛ handoff بین چت‌ها قابل ادامه باشد | docs/salonos-operating-system-2027-01-01 |
-| GOV-002 | مشخصات جامع منطق محصول و تصمیم‌های باز | 0–7 | P0 | In Progress (نسخه 0.2 ثبت شد) | تصمیم‌های مالک برای سیاست‌های باز | ChatGPT + مالک | همه نقش‌ها/جریان‌ها/مجوزها/حالت‌ها/استثناها/مالی/امنیت پوشش داده شوند؛ موارد باز به‌عنوان قطعی اجرا نشوند | docs/PRODUCT_LOGIC_SPEC.md |
+| GOV-001 | پروتکل اجرایی اختصاصی ChatGPT و ترتیب مرجع‌خوانی | 0 | P0 | Completed (PR #25 merged) | — | ChatGPT | AGENTS و Master Plan به پروتکل ارجاع دهند؛ نقش فقط برای ChatGPT باشد؛ handoff بین چت‌ها قابل ادامه باشد | merge `760ef10e` |
+| GOV-002 | مشخصات جامع منطق محصول و تصمیم‌های باز | 0–7 | P0 | In Progress (نسخه 0.2؛ تصمیم‌های محصول باز هستند) | تصمیم‌های مالک برای سیاست‌های باز | ChatGPT + مالک | همه نقش‌ها/جریان‌ها/مجوزها/حالت‌ها/استثناها/مالی/امنیت پوشش داده شوند؛ موارد باز به‌عنوان قطعی اجرا نشوند | docs/PRODUCT_LOGIC_SPEC.md |
 | INT-001 | تعیین تکلیف همه branchها و خروجی‌های AI | 0 | P0 | In Progress | استخراج قطعات یکتا و بررسی PRها | ChatGPT/GitHub | هر branch ادغام، نگهداری مرحله‌ای یا حذف مستند؛ هیچ کد یتیم نماند | docs/BRANCH_DISPOSITION.md |
-| INT-002 | رفع شکست TypeScript در PR #24 | 1 | P0 | Blocked / نیازمند اصلاح کد | نوع خروجی registration.server.ts | ChatGPT با مجوز کد / مجری منتخب | run 53002332429 سبز شود؛ سپس PGlite و ESLint اجرا و شواهد جدید ثبت شود | 0c35cf54 / run 53002332429 |
+| INT-002 | رفع شکست TypeScript در PR #24 | 1 | P0 | اصلاح کد ثبت شد؛ CI جدید Pending | اجرای CI روی HEAD جدید | ChatGPT/GitHub | run جدید روی `e0b9c8e6` سبز شود؛ سپس PGlite و ESLint اجرا و شواهد جدید ثبت شود | `e0b9c8e60b0980033fc7f96a699c41307851df35` |
 | BOOK-004 | تفکیک رزروکننده، حساب‌دار، دریافت‌کننده و پرداخت‌کننده | 1/3 | P1 | Needs Owner Decision | سیاست رزرو برای دیگران و guest identity | ChatGPT + مالک | مدل داده و سیاست overlap مانع رزرو خانواده نشود و ضدسوءاستفاده قابل اعمال باشد | docs/PRODUCT_LOGIC_SPEC.md |
+| DATA-001 | واردسازی اطلاعات سالن و سوابق از Excel/CSV | 1/3 | P1 | Planned — نیازمند طراحی جریان import | الگوی فایل واقعی و نگاشت فیلدهای فعلی | ChatGPT + مالک | پیش‌نمایش، نگاشت ستون، اعتبارسنجی، نرمال‌سازی موبایل/تاریخ شمسی، گزارش خطا، تشخیص تکراری، import قابل بازگشت و حفظ tenant | docs/PRODUCT_LOGIC_SPEC.md / Phase 1 data onboarding |
 | FIN-003 | زیرساخت دفتر رویدادهای مالی و حسابداری سبک | 3 | P1 | Planned / نیازمند طراحی تفصیلی | مدل سهم متخصص، واحد پول و سیاست اصلاح/تسویه | ChatGPT + مالک | ledger قابل audit، ثبت درآمد/هزینه/دریافت/بیعانه/سهم/استرداد؛ بدون درگاه یا وصول آنلاین | docs/PRODUCT_LOGIC_SPEC.md |
+
+
+## وضعیت حاکمیت و یکپارچه‌سازی — 2027-01-01
+
+- GOV-001 تکمیل شد: PR #25 با merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b` در شاخه integration ادغام شده است.
+- INT-002: اصلاح نوع `review_required` در commit `e0b9c8e60b0980033fc7f96a699c41307851df35` انجام شد؛ CI جدید هنوز نتیجه نداده است.
+- INT-001: تصمیم محتوایی 22 شاخه در `docs/BRANCH_DISPOSITION.md` ثبت شده؛ حذف واقعی refها به‌علت نبود ابزار Delete Ref هنوز انجام نشده است.
