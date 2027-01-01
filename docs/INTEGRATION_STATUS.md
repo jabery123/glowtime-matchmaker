@@ -9,10 +9,10 @@
 |---|---|---|
 | Repository | jabery123/glowtime-matchmaker | عمومی؛ دسترسی خواندن/نوشتن GitHub متصل است |
 | Default branch | main | SHA مشاهده‌شده: 4244136؛ محتوای سند مادر در این branch پیدا نشد؛ مرجع اجرایی تلقی نشود |
-| خط مبنای یکپارچه‌سازی اخیر | integration/phase1-pr22-pr23 | HEAD: b474f8ae29ea6dbad11b56e490e4de987ba53364 |
-| PR یکپارچه | #24 | Draft، باز، Merge نشده؛ HEAD=e0b9c8e؛ 59 commit ahead / 0 behind نسبت به Preview |
+| خط مبنای یکپارچه‌سازی اخیر | integration/phase1-pr22-pr23 | HEAD: `c35a3369063bbbefcced9a576e38b02c9b4f1d65` (latest docs + code branch snapshot) |
+| PR یکپارچه | #24 | Ready for review، باز، Merge نشده؛ HEAD=c35a3369؛ 67 commit ahead / 0 behind نسبت به Preview |
 | Base PR #24 | preview/salonos-orchid-integration | SHA: e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4 |
-| فاصله PR #24 از Preview | 10 commits ahead، صفر behind | مقایسه مستقیم GitHub |
+| فاصله PR #24 از Preview | 67 commits ahead، صفر behind | مقایسه مستقیم GitHub پس از ادغام اسناد و Phase 3 spec |
 | شاخه Preview | preview/salonos-orchid-integration | ref به e6b41a0 در بررسی GitHub resolve شد |
 | PR اسناد/حاکمیت | #25 | با موفقیت در integration ادغام شد؛ merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b`؛ شاخه موقت مستندات هنوز موجود و حذف‌نشده است |
 
@@ -23,10 +23,10 @@
 | PR | Branch | وضعیت | تصمیم/اقدام |
 |---|---|---|---|
 | #14 | task/mobile-identity-otp-migration | Draft، باز، 15 commit، 66 فایل | مسیر OTP سخت‌گیرانه با سیاست فعلی مالک تعارض دارد؛ فعلاً کاندیدای انتقال انتخابی فقط پس از تصمیم SMS/هویت |
-| #21 | docs/refresh-master-roadmap-2026-12-31 | Draft، باز، 5 commit، 5 فایل | اسناد قدیمی‌تر را به‌روز می‌کند؛ با اسناد جدید و PR24 تطبیق داده شود؛ ادغام خودکار نشود |
+| #21 | docs/refresh-master-roadmap-2026-12-31 | Closed، غیرMerged؛ محتوا با اسناد PR25 و backlog جاری جایگزین شد | شاخه موقت candidate حذف است؛ branch ref هنوز حذف نشده |
 | #22 | task/phase1-auth-digits-booking-hardening | باز، غیر Draft، 6 commit، 13 فایل | تغییرات 0021 و ارقام؛ در PR24 یکپارچه شده؛ بعد از تأیید PR24 باید با توضیح بسته شود |
 | #23 | task/phase1-homepage-content-management | Draft، باز، 4 commit، 14 فایل | HOME-CMS؛ در PR24 یکپارچه شده؛ بعد از تأیید PR24 باید با توضیح بسته شود |
-| #24 | integration/phase1-pr22-pr23 | Draft، باز، 10 commit، 32 فایل | شاخه یکپارچه کد برای پذیرش؛ شامل 0021، 0022 و اصلاحات مرتبط |
+| #24 | integration/phase1-pr22-pr23 | Ready for review، باز، 63 commits، 42 فایل؛ CI run #262 موفق | یکپارچه‌سازی PR22/23 + اصلاحات؛ Merge به Preview هنوز انجام نشده |
 | #25 | docs/salonos-operating-system-2027-01-01 | **Merged**؛ merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b` | اسناد حاکمیتی/منطق محصول در integration ثبت شدند؛ branch موقت هنوز حذف نشده است |
 
 تعداد ahead/behind و SHA از اطلاعات فعلی PR #24 و مقایسه GitHub ثبت شده است. وضعیت CI باید با run واقعی همان SHA اثبات شود.
@@ -99,3 +99,14 @@
 - ابزار GitHub متصل عملیات Delete Ref ندارد؛ شاخه‌های اضافی و PRهای جایگزین‌شده هنوز حذف/بسته نشده‌اند. برای حذف واقعی branch، دسترسی Delete Ref لازم است.
 
 - آخرین HEAD پس از تکمیل اسناد: `b474f8ae29ea6dbad11b56e490e4de987ba53364`؛ backup نهایی `backup/2027-01-01-governance-final` از همین SHA ساخته شد.
+
+
+## 10. CI و وضعیت PR پس از اصلاح قالب‌بندی — 2027-01-01
+
+- PR #24 از Draft خارج شد و اکنون Ready for review است؛ هنوز Merge نشده است.
+- اجرای CI #254 با run `53146020858` روی SHA `a29055f768d47692a3aa8d3d0bead52c2feca563` موفق شد: Vitest، Build، TypeScript، PGlite و ESLint.
+- اجرای جدیدتر CI #262 با run `53146353317` روی SHA `c35a3369063bbbefcced9a576e38b02c9b4f1d65` نیز موفق شد: همه مراحل فوق موفق.
+- هر دو اجرای موفق PGlite در workflow فعلی فقط check-0018، check-0019 و check-0020 را اجرا می‌کنند؛ 0021 و 0022 را پوشش نمی‌دهند.
+- PR #21 بسته شد؛ PRهای #22 و #23 تا پذیرش PR #24 باز مانده‌اند تا مسیر جایگزین پیش از پذیرش نهایی از دست نرود.
+- `integration/phase1-pr22-pr23` اکنون 67 commit ahead و صفر behind نسبت به Preview است. PR #25 در این branch ادغام شده، اما Preview/VPS هنوز روی نسخه قبلی‌اند.
+- موجودی GitHub در این snapshot: 24 branch. هیچ branch ref حذف نشده؛ ابزار Delete Ref در اتصال فعلی وجود ندارد.
