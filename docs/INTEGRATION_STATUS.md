@@ -1,6 +1,6 @@
 # وضعیت یکپارچه‌سازی و محیط‌ها — SalonOS
 
-> Snapshot خواندنی GitHub: 2027-01-01  
+> Snapshot خواندنی GitHub: 2027-01-01 (به‌روزرسانی پس از ادغام PR #25)  
 > این سند وضعیت را از شواهد قابل مشاهده در GitHub ثبت می‌کند. وضعیت VPS، Supabase و Production در مواردی که صریحاً «تأییدنشده» آمده، از این snapshot قابل اثبات نیست.
 
 ## 1. مرجع فعلی کد و PR
@@ -9,14 +9,14 @@
 |---|---|---|
 | Repository | jabery123/glowtime-matchmaker | عمومی؛ دسترسی خواندن/نوشتن GitHub متصل است |
 | Default branch | main | SHA مشاهده‌شده: 4244136؛ محتوای سند مادر در این branch پیدا نشد؛ مرجع اجرایی تلقی نشود |
-| خط مبنای یکپارچه‌سازی اخیر | integration/phase1-pr22-pr23 | HEAD: 0c35cf54b0fff0b42cc322f2fcd10dfd64caaa2e |
-| PR یکپارچه | #24 | Draft، باز، Merge نشده |
+| خط مبنای یکپارچه‌سازی اخیر | integration/phase1-pr22-pr23 | HEAD: e0b9c8e60b0980033fc7f96a699c41307851df35 |
+| PR یکپارچه | #24 | Draft، باز، Merge نشده؛ HEAD=e0b9c8e؛ 50 commit ahead / 0 behind نسبت به Preview |
 | Base PR #24 | preview/salonos-orchid-integration | SHA: e6b41a0be6f19f279c31ccbedf72c2ab83daa6c4 |
 | فاصله PR #24 از Preview | 10 commits ahead، صفر behind | مقایسه مستقیم GitHub |
 | شاخه Preview | preview/salonos-orchid-integration | ref به e6b41a0 در بررسی GitHub resolve شد |
-| شاخه مستندات این مأموریت | docs/salonos-operating-system-2027-01-01 | PR #25 باز و Draft به مقصد integration/phase1-pr22-pr23؛ HEAD: live PR #25 head (verify from GitHub before next work) |
+| PR اسناد/حاکمیت | #25 | با موفقیت در integration ادغام شد؛ merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b`؛ شاخه موقت مستندات هنوز موجود و حذف‌نشده است |
 
-**قانون:** تا زمانی که PR #24 پذیرفته و ادغام نشده، تغییرات آن در Preview/VPS موجود فرض نشود. هیچ Merge یا Deploy در این مأموریت انجام نشده است.
+**قانون:** PR #25 فقط در شاخه integration ادغام شده است. PR #24 هنوز Draft و Merge‌نشده است؛ هیچ‌یک از تغییرات آن در Preview/VPS موجود فرض نشود. هیچ Deploy یا Migration محیطی انجام نشده است.
 
 ## 2. PRهای باز مشاهده‌شده
 
@@ -27,13 +27,13 @@
 | #22 | task/phase1-auth-digits-booking-hardening | باز، غیر Draft، 6 commit، 13 فایل | تغییرات 0021 و ارقام؛ در PR24 یکپارچه شده؛ بعد از تأیید PR24 باید با توضیح بسته شود |
 | #23 | task/phase1-homepage-content-management | Draft، باز، 4 commit، 14 فایل | HOME-CMS؛ در PR24 یکپارچه شده؛ بعد از تأیید PR24 باید با توضیح بسته شود |
 | #24 | integration/phase1-pr22-pr23 | Draft، باز، 10 commit، 32 فایل | شاخه یکپارچه کد برای پذیرش؛ شامل 0021، 0022 و اصلاحات مرتبط |
-| #25 | docs/salonos-operating-system-2027-01-01 | Draft، باز، 13 فایل؛ head/mergeability از PR زنده بررسی شود | اسناد حاکمیتی/منطق محصول؛ مقصد integration/phase1-pr22-pr23؛ بدون تغییر کد اجرایی |
+| #25 | docs/salonos-operating-system-2027-01-01 | **Merged**؛ merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b` | اسناد حاکمیتی/منطق محصول در integration ثبت شدند؛ branch موقت هنوز حذف نشده است |
 
 تعداد ahead/behind و SHA از اطلاعات فعلی PR #24 و مقایسه GitHub ثبت شده است. وضعیت CI باید با run واقعی همان SHA اثبات شود.
 
 ## 3. وضعیت CI
 
-- اجرای workflow روی commit فعلی PR24 یعنی 0c35cf54: run 53002332429 با نتیجه failure. Job اصلی: Vitest موفق، Production build موفق، TypeScript ناموفق؛ PGlite و ESLint به‌دلیل توقف TypeScript skip شدند. خطا: src/lib/registration.server.ts(35,25): TS2322 — مقدار review_required در نوع خروجی مجاز نیست. این خطا از log واقعی Actions خوانده شد.
+- اجرای workflow روی SHA قدیمی `0c35cf54`: run `53002332429` با نتیجه failure؛ Vitest و Production build موفق، TypeScript ناموفق با TS2322 برای `review_required`؛ PGlite و ESLint skip شدند. اصلاح نوع در commit `e0b9c8e60b0980033fc7f96a699c41307851df35` ثبت شده است. برای این SHA جدید هنوز run یا status تازه‌ای در GitHub برنگشته؛ بنابراین CI فعلاً **Pending / اثبات‌نشده** است.
 - گزارش Hark در تاریخ 2026-12-31 درباره runهای قرمز/خطای TypeScript باید با صفحه Actions و SHA دقیق تطبیق داده شود؛ این snapshot به‌تنهایی آن را نه تأیید و نه رد می‌کند.
 - CI موفق commit قدیمی‌تر، اثبات سبز بودن HEAD فعلی نیست.
 - اجرای مجدد CI فقط در صورت تغییر کد/نیاز پذیرش یا پس از رفع خطای مشخص انجام شود؛ تکرار بی‌دلیل ممنوع است.
@@ -87,3 +87,13 @@
 - این سند جایگزین query زنده Supabase، deployment metadata یا browser acceptance نیست.
 - اطلاعات Staging و VPS که به گزارش‌های قبلی استناد دارند، با برچسب «گزارش قبلی» حفظ شده‌اند.
 - هر تغییر وضعیت باید با SHA، محیط، زمان و شاهد مستقیم ثبت شود.
+
+
+## 9. به‌روزرسانی اجرایی پس از PR #25 و اصلاح TypeScript
+
+- PR #25 با merge commit `760ef10e645900dfbc97e9d77dcdc584406d0a2b` در `integration/phase1-pr22-pr23` ادغام شد.
+- اصلاح TypeScript در commit `e0b9c8e60b0980033fc7f96a699c41307851df35` فقط union نوع `Result` را با مقدار `review_required` که از قبل در منطق سرور و UI مصرف می‌شد هم‌راستا کرد.
+- Backup جدید از همین HEAD ساخته شد: `backup/2027-01-01-post-pr25-pr24-type-fix`.
+- مقایسه تازه Preview با integration: `integration/phase1-pr22-pr23` برابر 50 commit ahead و صفر behind نسبت به `preview/salonos-orchid-integration @ e6b41a0` است.
+- روی SHA جدید هنوز workflow run یا combined status در GitHub مشاهده نشده است؛ هیچ تستی بعد از اصلاح ادعا نمی‌شود.
+- ابزار GitHub متصل عملیات Delete Ref ندارد؛ شاخه‌های اضافی و PRهای جایگزین‌شده هنوز حذف/بسته نشده‌اند. برای حذف واقعی branch، دسترسی Delete Ref لازم است.
