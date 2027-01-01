@@ -559,3 +559,10 @@ The Primio and Base44 reviews identified the following items. Treat these as a b
 - فهرست 20 شاخه اولیه و backup جدید در docs/BRANCH_DISPOSITION.md ثبت شد. حذف شاخه‌ها هنوز انجام نشده؛ ابتدا محتوای یکتا و PRهای مرتبط باید تعیین تکلیف شوند.
 - وضعیت Staging/Production و commit runtime VPS در این مأموریت تغییر/تأیید نشده‌اند.
 - تصمیم محصول: تعارض منابع رزرو از محدودیت استفاده مشتری جداست؛ رزرو برای دیگران و سیاست ضدسوءاستفاده تا تعیین مدل رزروکننده/دریافت‌کننده و تصمیم مالک باز می‌ماند.
+
+
+## 2027-01-01 — PR #25 and branch disposition follow-up
+
+- PR #25 created: docs-only Draft PR from docs/salonos-operating-system-2027-01-01 to integration/phase1-pr22-pr23; latest observed head ac7c7b8c; 29 commits, 13 files; GitHub reports mergeable=true at this check.
+- Branch review refined: main is the default branch and is 12 ahead/217 behind the integration baseline; project-initialization is one commit ahead of main and its only unique file is docs/recovery/BRANCH_STATE.md. The deploy/arvan-vps Dockerfile/workflow are older/different from the versions in Preview; qa branch-ci is older than current integration workflow. No branch deletion was executed.
+- GitHub tools available in this session do not expose delete-ref or tag creation. Branch deletion is therefore recorded as pending; do not claim that any branch has been deleted. Branches with unique assets remain preserved until a deletion-capable connection or owner/admin action is available.
